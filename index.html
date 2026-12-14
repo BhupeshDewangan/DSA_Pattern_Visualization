@@ -5522,7 +5522,556 @@ function toggleTheme() {
 
 
 
+<script>
+/* ===== PACK 6: patterns 22, 23, 24, 25 -> 15 variants each (needs Pack 1 engine above) ===== */
+(function () {
+  if (!window.VX) { console.error('Variant Pack 6 needs Pack 1 (VX engine) pasted above it.'); return; }
+  const { add: A, N, W, J, R, T, C, rg, IVP } = VX;
+  const asc = (x, y) => x - y, all = a => rg(0, a.length - 1);
+  const stl = document.createElement('style'); stl.textContent = 'html[data-theme="light"] svg [fill="#9f1239"]{fill:#fecdd3}'; document.head.appendChild(stl);
 
+  /* ---------- helpers ---------- */
+  const OPS = (s, mx) => { const o = String(s || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, mx || 10).map(x => { const p = x.split(/\s+/); return { op: p[0].toLowerCase(), a: p.slice(1), raw: x }; }); if (!o.length) throw new Error('Enter comma-separated operations.'); return o; };
+  const OL = (ops, i) => C('ops:', ops.map((o, j) => (j === i ? '▶ ' : '') + o.raw));
+  const PD = (s, n) => String(s || '').split(',').map(p => p.trim().split('-').map(x => Number(x))).filter(x => x.length === n && !x.some(y => isNaN(y)));
+  const PL = (s, mr, mc) => { const g = String(s || '').split('|').map(r => r.split(',').map(x => x.trim()).filter(x => x !== '').map(x => Number(x)).filter(x => !isNaN(x)).slice(0, mc || 5).sort(asc)).filter(r => r.length).slice(0, mr || 4); if (!g.length) throw new Error('Use | between lists, e.g. 1,4,7 | 2,5,8 | 3,6,9'); return g; };
+  const RW = (L, cf, nm) => '<div style="display:inline-flex;flex-direction:column;">' + L.map((r, li) => `<div class="arow" style="justify-content:flex-start;padding:3px 0;align-items:center;flex-wrap:nowrap;"><span style="font-size:10px;font-weight:700;color:var(--muted);width:44px;flex-shrink:0;">${nm || 'list'} ${li}</span>` + r.map((x, j) => `<div class="abox ${cf(li, j) || ''}" style="flex-shrink:0;">${esc(x)}</div>`).join('') + '</div>').join('') + '</div>';
+  const LL = (vals, col, lab) => { col = col || {}; lab = lab || {}; const has = (x, i) => (Array.isArray(x) ? x : [x]).indexOf(i) > -1;
+    return '<div class="arow" style="gap:4px;align-items:flex-start;">' + vals.map((v, i) => { let c = ''; const l = []; for (const k in col) if (has(col[k], i)) c = k; for (const k in lab) if (has(lab[k], i)) l.push(k);
+      return `<div class="acell"><div class="abox ${c}" style="border-radius:50%;">${esc(v)}</div><span style="font-size:10px;font-weight:800;min-height:14px;color:#a5b4fc;">${esc(l.join(' '))}</span></div><span style="margin-top:11px;color:var(--muted);font-weight:800;">→</span>`; }).join('') + '<span style="margin-top:12px;font-family:var(--mono);font-size:11px;font-weight:700;color:var(--muted);">null</span></div>'; };
+  const NC = { '': ['#1e293b', '#475569'], emerald: ['#065f46', '#10b981'], amber: ['#b45309', '#fbbf24'], indigo: ['#312e81', '#818cf8'], rose: ['#9f1239', '#f43f5e'] };
+  const pick = (col, i) => { let c = ''; for (const k in (col || {})) if ((Array.isArray(col[k]) ? col[k] : [col[k]]).indexOf(i) > -1) c = k; return NC[c] ? c : ''; };
+  const TPOS = [[200, 24], [110, 78], [290, 78], [65, 132], [155, 132], [245, 132], [335, 132]];
+  const TR = (v, col) => { let h = '<svg viewBox="0 0 400 160" style="width:100%;max-width:380px;">';
+    v.forEach((x, i) => { if (i && x !== null) { const p = TPOS[(i - 1) >> 1]; h += `<line x1="${p[0]}" y1="${p[1]}" x2="${TPOS[i][0]}" y2="${TPOS[i][1]}" stroke="#475569" stroke-width="2.5"/>`; } });
+    v.forEach((x, i) => { if (x !== null) { const c = NC[pick(col, i)]; h += `<g><circle cx="${TPOS[i][0]}" cy="${TPOS[i][1]}" r="17" fill="${c[0]}" stroke="${c[1]}" stroke-width="3"/><text x="${TPOS[i][0]}" y="${TPOS[i][1] + 5}" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">${esc(x)}</text></g>`; } });
+    return h + '</svg>'; };
+
+  /* =================== 22 · DESIGN & DATA STRUCTURES (+13) =================== */
+  const DS = 'design';
+  A(DS, 'Queue using Two Stacks', { ops: 'push 1, push 2, peek, pop, push 3, pop, pop' },
+    ['class MyQueue:', '  def __init__(self): self.inp = []; self.out = []', '  def push(self, x): self.inp.append(x)', '  def _move(self):', '    if not self.out:', '      while self.inp: self.out.append(self.inp.pop())  # reverse once = FIFO order', '  def pop(self): self._move(); return self.out.pop()', '  def peek(self): self._move(); return self.out[-1]'],
+    ['class MyQueue { stack<int> in, out;', 'public:', '  void push(int x) { in.push(x); }', '  void move() {', '    if (out.empty())', '      while (!in.empty()) { out.push(in.top()); in.pop(); } } // reverse once = FIFO order', '  int pop() { move(); int x = out.top(); out.pop(); return x; }', '  int peek() { move(); return out.top(); } };'],
+    (I, S) => { const ops = OPS(I.ops), inp = [], out = [], log = [], D = i => OL(ops, i) + C('in-stack (top →):', inp) + C('out-stack (top →):', out) + C('outputs:', log);
+      ops.forEach((o, i) => { if (o.op === 'push') { inp.push(Number(o.a[0])); S(2, `push(${o.a[0]}) -> onto the in-stack. O(1).`, { Op: o.raw }, D(i)); return; }
+        if (o.op !== 'pop' && o.op !== 'peek') throw new Error('Use: push x, pop, peek');
+        if (!out.length) { if (!inp.length) { log.push(o.op + '()=empty'); S(4, `${o.op}() on an empty queue.`, { Op: o.raw }, D(i)); return; } while (inp.length) out.push(inp.pop()); S(5, 'The out-stack is empty -> pour everything over from the in-stack: the order reverses, so the oldest is now on top.', { Op: o.raw }, D(i)); }
+        if (o.op === 'pop') { const x = out.pop(); log.push('pop()=' + x); S(6, `pop() -> ${x} (the oldest element).`, { Returns: x }, D(i)); } else { const x = out[out.length - 1]; log.push('peek()=' + x); S(7, `peek() -> ${x}.`, { Returns: x }, D(i)); } });
+      return log.join('   ') || 'no outputs'; });
+
+  A(DS, 'Stack using One Queue', { ops: 'push 1, push 2, top, pop, push 3, pop' },
+    ['class MyStack:', '  def __init__(self): self.q = deque()', '  def push(self, x):', '    self.q.append(x)', '    for _ in range(len(self.q) - 1): self.q.append(self.q.popleft())  # rotate: newest to the front', '  def pop(self): return self.q.popleft()', '  def top(self): return self.q[0]'],
+    ['class MyStack { queue<int> q;', 'public:', '  void push(int x) {', '    q.push(x);', '    for (int i = 0; i + 1 < (int)q.size(); i++) { q.push(q.front()); q.pop(); } } // rotate: newest to the front', '  int pop() { int x = q.front(); q.pop(); return x; }', '  int top() { return q.front(); } };'],
+    (I, S) => { const ops = OPS(I.ops), q = [], log = [], D = i => OL(ops, i) + C('queue (front →):', q) + C('outputs:', log);
+      ops.forEach((o, i) => { if (o.op === 'push') { q.push(Number(o.a[0])); for (let k = 0; k < q.length - 1; k++) q.push(q.shift()); S(4, `push(${o.a[0]}): enqueue, then rotate the ${q.length - 1} older item(s) behind it -> the newest is at the front.`, { Op: o.raw }, D(i)); }
+        else if (o.op === 'pop') { const x = q.length ? q.shift() : 'empty'; log.push('pop()=' + x); S(5, `pop() -> dequeue the front = ${x} (the newest).`, { Returns: x }, D(i)); }
+        else if (o.op === 'top') { const x = q.length ? q[0] : 'empty'; log.push('top()=' + x); S(6, `top() -> front of the queue = ${x}.`, { Returns: x }, D(i)); }
+        else throw new Error('Use: push x, pop, top'); });
+      return log.join('   ') || 'no outputs'; });
+
+  A(DS, 'RandomizedSet (Insert / Delete / GetRandom O(1))', { ops: 'insert 10, insert 20, insert 30, remove 10, insert 40, getRandom' },
+    ['class RandomizedSet:', '  def __init__(self): self.vals = []; self.pos = {}  # value -> index in vals', '  def insert(self, v):', '    if v in self.pos: return False', '    self.pos[v] = len(self.vals); self.vals.append(v); return True', '  def remove(self, v):', '    if v not in self.pos: return False', '    i = self.pos[v]; last = self.vals[-1]', '    self.vals[i] = last; self.pos[last] = i  # move the last value into the hole', '    self.vals.pop(); del self.pos[v]; return True', '  def getRandom(self): return random.choice(self.vals)'],
+    ['class RandomizedSet { vector<int> vals; unordered_map<int,int> pos; // value -> index in vals', 'public:', '  bool insert(int v) {', '    if (pos.count(v)) return false;', '    pos[v] = vals.size(); vals.push_back(v); return true; }', '  bool remove(int v) {', '    if (!pos.count(v)) return false;', '    int i = pos[v], last = vals.back();', '    vals[i] = last; pos[last] = i; // move the last value into the hole', '    vals.pop_back(); pos.erase(v); return true; }', '  int getRandom() { return vals[rand() % vals.size()]; } };'],
+    (I, S) => { const ops = OPS(I.ops), vals = [], pos = {}, log = [], D = (i, hl) => OL(ops, i) + T('vals (array)') + R(vals, hl || {}) + C('pos {value: index}:', Object.keys(pos).map(k => k + ': ' + pos[k])) + C('outputs:', log);
+      ops.forEach((o, i) => { const v = Number(o.a[0]);
+        if (o.op === 'insert') { if (pos[v] !== undefined) { log.push(`insert(${v})=false`); S(3, `${v} is already present -> false.`, { Op: o.raw }, D(i, { amber: pos[v] })); } else { pos[v] = vals.length; vals.push(v); log.push(`insert(${v})=true`); S(4, `Append ${v} at index ${pos[v]} and record its index.`, { Op: o.raw }, D(i, { emerald: pos[v] })); } }
+        else if (o.op === 'remove') { if (pos[v] === undefined) { log.push(`remove(${v})=false`); S(6, `${v} is not present -> false.`, { Op: o.raw }, D(i)); } else { const k = pos[v], last = vals[vals.length - 1]; S(8, `Hole at index ${k}: move the last value ${last} into it (no shifting).`, { Op: o.raw }, D(i, { rose: k, indigo: vals.length - 1 })); vals[k] = last; pos[last] = k; vals.pop(); delete pos[v]; log.push(`remove(${v})=true`); S(9, 'Pop the last slot and delete the old key -> O(1).', { Size: vals.length }, D(i, { emerald: k })); } }
+        else if (o.op === 'getrandom') { const x = vals.length ? vals[Math.floor(Math.random() * vals.length)] : 'empty'; log.push('getRandom()=' + x); S(10, `getRandom(): pick a random index of the array -> ${x} (every value is equally likely).`, { Returns: x }, D(i, { amber: vals.indexOf(x) })); }
+        else throw new Error('Use: insert x, remove x, getRandom'); });
+      return log.join('   '); });
+
+  A(DS, 'Design HashMap (Buckets + Chaining)', { ops: 'put 1 10, put 6 60, put 11 110, get 6, remove 1, get 1', buckets: 5 },
+    ['class MyHashMap:', '  def __init__(self, n): self.b = [[] for _ in range(n)]', '  def _find(self, k):', '    bucket = self.b[k % len(self.b)]  # hash = key mod bucket count', '    for pair in bucket:', '      if pair[0] == k: return bucket, pair', '    return bucket, None', '  def put(self, k, v): bucket, p = self._find(k); p.__setitem__(1, v) if p else bucket.append([k, v])', '  def get(self, k): _, p = self._find(k); return p[1] if p else -1', '  def remove(self, k): bucket, p = self._find(k); p and bucket.remove(p)'],
+    ['class MyHashMap { vector<list<pair<int,int>>> b;', 'public: MyHashMap(int n) : b(n) {}', '  list<pair<int,int>>::iterator find(int k, list<pair<int,int>>& bucket) {', '    // bucket = b[k % b.size()]  (hash = key mod bucket count)', '    for (auto it = bucket.begin(); it != bucket.end(); ++it)', '      if (it->first == k) return it;', '    return bucket.end(); }', '  void put(int k, int v) { auto& bk = b[k % b.size()]; auto it = find(k, bk); if (it != bk.end()) it->second = v; else bk.push_back({k, v}); }', '  int get(int k) { auto& bk = b[k % b.size()]; auto it = find(k, bk); return it == bk.end() ? -1 : it->second; }', '  void remove(int k) { auto& bk = b[k % b.size()]; auto it = find(k, bk); if (it != bk.end()) bk.erase(it); } };'],
+    (I, S) => { const ops = OPS(I.ops), nb = Math.max(2, Math.min(6, Math.floor(+I.buckets) || 5)), b = rg(0, nb - 1).map(() => []), log = [];
+      const D = (i, hb) => OL(ops, i) + b.map((bk, k) => C(`bucket ${k}${k === hb ? ' ◀' : ''}:`, bk.map(p => p[0] + '→' + p[1]))).join('') + C('outputs:', log);
+      ops.forEach((o, i) => { const k = Number(o.a[0]), h = ((k % nb) + nb) % nb, bk = b[h], p = bk.find(x => x[0] === k);
+        if (o.op === 'put') { if (p) p[1] = Number(o.a[1]); else bk.push([k, Number(o.a[1])]); S(7, `put(${k}, ${o.a[1]}): hash = ${k} mod ${nb} = ${h} -> ${p ? 'key exists, update its value' : 'append to that bucket'}.`, { Bucket: h }, D(i, h)); }
+        else if (o.op === 'get') { const r = p ? p[1] : -1; log.push(`get(${k})=${r}`); S(8, `get(${k}): scan only bucket ${h} -> ${r}.`, { Bucket: h, Returns: r }, D(i, h)); }
+        else if (o.op === 'remove') { if (p) bk.splice(bk.indexOf(p), 1); S(9, `remove(${k}): bucket ${h} -> ${p ? 'pair deleted' : 'key not found'}.`, { Bucket: h }, D(i, h)); }
+        else throw new Error('Use: put k v, get k, remove k'); });
+      return log.join('   ') || 'no get() calls'; });
+
+  A(DS, 'Circular Queue (Ring Buffer)', { ops: 'enqueue 1, enqueue 2, enqueue 3, enqueue 4, dequeue, enqueue 4, front, rear', k: 3 },
+    ['class MyCircularQueue:', '  def __init__(self, k): self.a = [None] * k; self.head = 0; self.size = 0', '  def enqueue(self, x):', '    if self.size == len(self.a): return False  # full', '    self.a[(self.head + self.size) % len(self.a)] = x; self.size += 1; return True', '  def dequeue(self):', '    if self.size == 0: return False  # empty', '    self.head = (self.head + 1) % len(self.a); self.size -= 1; return True', '  def front(self): return -1 if self.size == 0 else self.a[self.head]', '  def rear(self): return -1 if self.size == 0 else self.a[(self.head + self.size - 1) % len(self.a)]'],
+    ['class MyCircularQueue { vector<int> a; int head = 0, size = 0;', 'public: MyCircularQueue(int k) : a(k) {}', '  bool enQueue(int x) {', '    if (size == (int)a.size()) return false; // full', '    a[(head + size) % a.size()] = x; size++; return true; }', '  bool deQueue() {', '    if (size == 0) return false; // empty', '    head = (head + 1) % a.size(); size--; return true; }', '  int Front() { return size == 0 ? -1 : a[head]; }', '  int Rear() { return size == 0 ? -1 : a[(head + size - 1) % a.size()]; } };'],
+    (I, S) => { const ops = OPS(I.ops), k = Math.max(1, Math.min(6, Math.floor(+I.k) || 3)), a = Array(k).fill('·'), log = []; let head = 0, size = 0;
+      const D = (i, hl) => OL(ops, i) + R(a, Object.assign({ indigo: rg(0, size - 1).map(x => (head + x) % k) }, hl || {}), size ? { head, tail: (head + size - 1) % k } : {}) + T(`size ${size} / ${k}`) + C('outputs:', log);
+      ops.forEach((o, i) => {
+        if (o.op === 'enqueue') { if (size === k) { log.push('enqueue=false'); S(3, 'The queue is full -> false.', { Op: o.raw }, D(i)); } else { const p = (head + size) % k; a[p] = Number(o.a[0]); size++; log.push('enqueue=true'); S(4, `Write ${o.a[0]} at (head + size) mod k = ${p}.`, { Slot: p }, D(i, { emerald: p })); } }
+        else if (o.op === 'dequeue') { if (!size) { log.push('dequeue=false'); S(6, 'The queue is empty -> false.', { Op: o.raw }, D(i)); } else { const p = head; a[p] = '·'; head = (head + 1) % k; size--; log.push('dequeue=true'); S(7, `Drop slot ${p}; head moves to ${head} (wraps around).`, { Head: head }, D(i, { rose: p })); } }
+        else if (o.op === 'front') { const x = size ? a[head] : -1; log.push('front=' + x); S(8, `front() -> ${x}.`, { Returns: x }, D(i)); }
+        else if (o.op === 'rear') { const x = size ? a[(head + size - 1) % k] : -1; log.push('rear=' + x); S(9, `rear() -> ${x}.`, { Returns: x }, D(i)); }
+        else throw new Error('Use: enqueue x, dequeue, front, rear'); });
+      return log.join('   '); });
+
+  A(DS, 'Trie (Prefix Tree)', { ops: 'insert apple, search apple, search app, startsWith app, insert app, search app' },
+    ['class Trie:', '  def __init__(self): self.root = {}', '  def insert(self, word):', '    node = self.root', '    for ch in word: node = node.setdefault(ch, {})  # create the path', "    node['$'] = True  # end-of-word marker", '  def _walk(self, s):', '    node = self.root', '    for ch in s:', '      if ch not in node: return None', '      node = node[ch]', '    return node', "  def search(self, word): n = self._walk(word); return n is not None and '$' in n", '  def startsWith(self, prefix): return self._walk(prefix) is not None'],
+    ['struct Node { Node* next[26] = {}; bool end = false; };', 'class Trie { Node* root = new Node();', 'public: void insert(const string& word) {', '    Node* node = root;', "    for (char ch : word) { if (!node->next[ch - 'a']) node->next[ch - 'a'] = new Node(); node = node->next[ch - 'a']; } // create the path", '    node->end = true; } // end-of-word marker', '  Node* walk(const string& s) {', '    Node* node = root;', '    for (char ch : s) {', "      if (!node->next[ch - 'a']) return nullptr;", "      node = node->next[ch - 'a']; }", '    return node; }', '  bool search(const string& word) { Node* n = walk(word); return n && n->end; }', '  bool startsWith(const string& prefix) { return walk(prefix) != nullptr; } };'],
+    (I, S) => { const ops = OPS(I.ops, 8), words = [], log = [], bad = 'Use: insert word, search word, startsWith prefix';
+      const D = (i, w, n, ok) => OL(ops, i) + R(w.split(''), ok ? { emerald: rg(0, n - 1) } : { indigo: rg(0, n - 1), rose: n < w.length ? n : -1 }) + C('words stored in the trie:', words) + C('outputs:', log);
+      ops.forEach((o, i) => { const w = (o.a[0] || '').toLowerCase().slice(0, 8); if (!w) throw new Error(bad);
+        let n = 0; while (n < w.length && words.some(x => x.slice(0, n + 1) === w.slice(0, n + 1))) n++;
+        if (o.op === 'insert') { if (words.indexOf(w) < 0) words.push(w); S(4, `insert("${w}"): ${n} letter(s) already have nodes, create ${w.length - n} new node(s), mark the last one as a word end.`, { Reused: n, Created: w.length - n }, D(i, w, w.length, true)); }
+        else if (o.op === 'search') { const r = words.indexOf(w) > -1; log.push(`search(${w})=${r}`); S(12, n < w.length ? `search("${w}"): the path breaks after ${n} letter(s) -> false.` : `search("${w}"): the path exists and the last node ${r ? 'IS' : 'is NOT'} marked as a word end -> ${r}.`, { Returns: r }, D(i, w, n, r)); }
+        else if (o.op === 'startswith') { const r = n === w.length; log.push(`startsWith(${w})=${r}`); S(13, r ? `startsWith("${w}"): the whole path exists -> true (no end marker needed).` : `startsWith("${w}"): the path breaks after ${n} letter(s) -> false.`, { Returns: r }, D(i, w, n, r)); }
+        else throw new Error(bad); });
+      return log.join('   ') || 'no queries'; });
+
+  A(DS, 'Browser History', { ops: 'visit google, visit youtube, back 1, visit github, back 5, forward 1', home: 'leetcode' },
+    ['class BrowserHistory:', '  def __init__(self, home): self.h = [home]; self.i = 0', '  def visit(self, url):', '    self.h = self.h[:self.i + 1] + [url]; self.i += 1  # drop the forward history', '  def back(self, steps):', '    self.i = max(0, self.i - steps); return self.h[self.i]', '  def forward(self, steps):', '    self.i = min(len(self.h) - 1, self.i + steps); return self.h[self.i]'],
+    ['class BrowserHistory { vector<string> h; int i = 0;', 'public: BrowserHistory(string home) { h.push_back(home); }', '  void visit(string url) {', '    h.resize(i + 1); h.push_back(url); i++; } // drop the forward history', '  string back(int steps) {', '    i = max(0, i - steps); return h[i]; }', '  string forward(int steps) {', '    i = min((int)h.size() - 1, i + steps); return h[i]; } };'],
+    (I, S) => { const ops = OPS(I.ops), log = []; let h = [String(I.home || 'home').trim() || 'home'], cur = 0;
+      const D = i => OL(ops, i) + C('history:', h.map((u, k) => (k === cur ? '▶ ' : '') + u)) + C('outputs:', log);
+      ops.forEach((o, i) => {
+        if (o.op === 'visit') { const cut = h.length - cur - 1; h = h.slice(0, cur + 1).concat(o.a[0] || 'page'); cur++; S(3, `visit(${o.a[0]}): ${cut ? `drop ${cut} forward page(s), then ` : ''}append and move there.`, { Index: cur }, D(i)); }
+        else if (o.op === 'back') { cur = Math.max(0, cur - (Math.floor(+o.a[0]) || 1)); log.push('back=' + h[cur]); S(5, `back(${o.a[0] || 1}) -> index ${cur}: ${h[cur]}.`, { Returns: h[cur] }, D(i)); }
+        else if (o.op === 'forward') { cur = Math.min(h.length - 1, cur + (Math.floor(+o.a[0]) || 1)); log.push('forward=' + h[cur]); S(7, `forward(${o.a[0] || 1}) -> index ${cur}: ${h[cur]}.`, { Returns: h[cur] }, D(i)); }
+        else throw new Error('Use: visit url, back n, forward n'); });
+      return log.join('   ') || 'no back/forward calls'; });
+
+  A(DS, 'Hit Counter (Queue of Timestamps)', { ops: 'hit 1, hit 2, hit 3, get 4, hit 300, get 300, get 301', window: 300 },
+    ['class HitCounter:', '  def __init__(self): self.q = deque()', '  def hit(self, t): self.q.append(t)', '  def getHits(self, t):', '    while self.q and self.q[0] <= t - 300: self.q.popleft()  # too old', '    return len(self.q)'],
+    ['class HitCounter { queue<int> q;', 'public:', '  void hit(int t) { q.push(t); }', '  int getHits(int t) {', '    while (!q.empty() && q.front() <= t - 300) q.pop(); // too old', '    return q.size(); } };'],
+    (I, S) => { const ops = OPS(I.ops), win = Math.max(1, Math.floor(+I.window) || 300), q = [], log = [], D = i => OL(ops, i) + C('queue of timestamps (oldest first):', q) + C('outputs:', log);
+      ops.forEach((o, i) => { const t = Number(o.a[0]);
+        if (o.op === 'hit') { q.push(t); S(2, `hit(${t}) -> append the timestamp.`, { Size: q.length }, D(i)); }
+        else if (o.op === 'get' || o.op === 'gethits') { let d = 0; while (q.length && q[0] <= t - win) { q.shift(); d++; } log.push(`getHits(${t})=${q.length}`); S(d ? 4 : 5, `getHits(${t}): drop ${d} timestamp(s) <= ${t - win} (older than the window) -> ${q.length} hit(s).`, { Returns: q.length }, D(i)); }
+        else throw new Error('Use: hit t, get t'); });
+      return log.join('   ') || 'no get calls'; });
+
+  A(DS, 'Time Based Key-Value Store', { ops: 'set a x 1, set a y 4, get a 3, get a 5, get a 0' },
+    ['class TimeMap:', '  def __init__(self): self.d = defaultdict(list)  # key -> [(time, value)] in time order', '  def set(self, key, value, t): self.d[key].append((t, value))', '  def get(self, key, t):', "    arr = self.d[key]; lo, hi, ans = 0, len(arr) - 1, ''", '    while lo <= hi:  # last entry with time <= t', '      mid = (lo + hi) // 2', '      if arr[mid][0] <= t: ans = arr[mid][1]; lo = mid + 1', '      else: hi = mid - 1', '    return ans'],
+    ['class TimeMap { unordered_map<string, vector<pair<int,string>>> d; // key -> [(time, value)] in time order', 'public:', '  void set(string key, string value, int t) { d[key].push_back({t, value}); }', '  string get(string key, int t) {', '    auto& arr = d[key]; int lo = 0, hi = (int)arr.size() - 1; string ans = "";', '    while (lo <= hi) { // last entry with time <= t', '      int mid = lo + (hi - lo) / 2;', '      if (arr[mid].first <= t) { ans = arr[mid].second; lo = mid + 1; }', '      else hi = mid - 1; }', '    return ans; } };'],
+    (I, S) => { const ops = OPS(I.ops), d = {}, log = [], D = i => OL(ops, i) + Object.keys(d).map(k => C(`"${k}" (time:value):`, d[k].map(p => p[0] + ':' + p[1]))).join('') + C('outputs:', log);
+      ops.forEach((o, i) => { const key = o.a[0];
+        if (o.op === 'set') { const t = Number(o.a[2]); (d[key] = d[key] || []).push([t, o.a[1]]); d[key].sort((x, y) => x[0] - y[0]); S(2, `set("${key}", "${o.a[1]}", t = ${t}) -> append to the list of that key (timestamps only increase).`, { Key: key }, D(i)); }
+        else if (o.op === 'get') { const t = Number(o.a[1]), arr = d[key] || []; let lo = 0, hi = arr.length - 1, ans = '', probes = 0; while (lo <= hi) { const mid = (lo + hi) >> 1; probes++; if (arr[mid][0] <= t) { ans = arr[mid][1]; lo = mid + 1; } else hi = mid - 1; }
+          log.push(`get(${key},${t})="${ans}"`); S(7, `get("${key}", t = ${t}): binary search for the last entry with time <= ${t} (${probes} probe(s)) -> "${ans}".`, { Returns: ans || '""' }, D(i)); }
+        else throw new Error('Use: set key value time, get key time'); });
+      return log.join('   ') || 'no get calls'; });
+
+  A(DS, 'Moving Average from Data Stream', { ops: 'next 1, next 10, next 3, next 5', size: 3 },
+    ['class MovingAverage:', '  def __init__(self, size): self.size = size; self.q = deque(); self.total = 0', '  def next(self, val):', '    self.q.append(val); self.total += val', '    if len(self.q) > self.size: self.total -= self.q.popleft()  # drop the oldest', '    return self.total / len(self.q)'],
+    ['class MovingAverage { int size; queue<int> q; double total = 0;', 'public: MovingAverage(int size) : size(size) {}', '  double next(int val) {', '    q.push(val); total += val;', '    if ((int)q.size() > size) { total -= q.front(); q.pop(); } // drop the oldest', '    return total / q.size(); } };'],
+    (I, S) => { const ops = OPS(I.ops), size = Math.max(1, Math.floor(+I.size) || 3), q = [], log = []; let tot = 0;
+      ops.forEach((o, i) => { if (o.op !== 'next') throw new Error('Use: next x'); const v = Number(o.a[0]); q.push(v); tot += v; let d = null; if (q.length > size) { d = q.shift(); tot -= d; } const avg = +(tot / q.length).toFixed(2); log.push(avg);
+        S(d === null ? 3 : 4, `next(${v}): add it${d !== null ? `, drop the oldest (${d})` : ''} -> sum ${tot} / ${q.length} = ${avg}.`, { Sum: tot, Avg: avg }, OL(ops, i) + C('window queue (oldest first):', q) + T(`running sum = ${tot}`) + C('averages:', log)); });
+      return J(log); });
+
+  A(DS, 'Two Sum III (Add / Find)', { ops: 'add 1, add 3, add 5, find 4, find 7, find 6' },
+    ['class TwoSum:', '  def __init__(self): self.cnt = {}', '  def add(self, x): self.cnt[x] = self.cnt.get(x, 0) + 1', '  def find(self, target):', '    for x in self.cnt:', '      y = target - x', '      if y in self.cnt and (y != x or self.cnt[x] > 1): return True', '    return False'],
+    ['class TwoSum { unordered_map<long long,int> cnt;', 'public:', '  void add(int x) { cnt[x]++; }', '  bool find(int target) {', '    for (auto& [x, c] : cnt) {', '      long long y = (long long)target - x;', '      if (cnt.count(y) && (y != x || c > 1)) return true; }', '    return false; } };'],
+    (I, S) => { const ops = OPS(I.ops), cnt = {}, log = [], D = i => OL(ops, i) + C('count {value: times}:', Object.keys(cnt).map(k => k + ': ' + cnt[k])) + C('outputs:', log);
+      ops.forEach((o, i) => { const v = Number(o.a[0]);
+        if (o.op === 'add') { cnt[v] = (cnt[v] || 0) + 1; S(2, `add(${v}) -> count[${v}] = ${cnt[v]}. O(1).`, {}, D(i)); }
+        else if (o.op === 'find') { let hit = null; for (const k of Object.keys(cnt)) { const x = Number(k), y = v - x; if (cnt[y] !== undefined && (y !== x || cnt[x] > 1)) { hit = [x, y]; break; } }
+          log.push(`find(${v})=${!!hit}`); S(hit ? 6 : 7, hit ? `find(${v}): ${hit[0]} needs ${hit[1]}, which is in the map -> true.` : `find(${v}): no stored value has its complement -> false.`, { Returns: !!hit }, D(i)); }
+        else throw new Error('Use: add x, find target'); });
+      return log.join('   ') || 'no find calls'; });
+
+  A(DS, 'Stack with Increment (Lazy Trick)', { ops: 'push 1, push 2, push 3, inc 2 100, pop, pop, pop', max: 3 },
+    ['class CustomStack:', '  def __init__(self, n): self.n = n; self.st = []; self.add = []  # add[i] = lazy bonus for items 0..i', '  def push(self, x):', '    if len(self.st) < self.n: self.st.append(x); self.add.append(0)', '  def increment(self, k, val):', '    i = min(k, len(self.st)) - 1', '    if i >= 0: self.add[i] += val  # O(1): note it only at the top of the range', '  def pop(self):', '    if not self.st: return -1', '    bonus = self.add.pop()', '    if self.add: self.add[-1] += bonus  # pass the bonus down', '    return self.st.pop() + bonus'],
+    ['class CustomStack { int n; vector<int> st, add; // add[i] = lazy bonus for items 0..i', 'public: CustomStack(int n) : n(n) {}', '  void push(int x) {', '    if ((int)st.size() < n) { st.push_back(x); add.push_back(0); } }', '  void increment(int k, int val) {', '    int i = min(k, (int)st.size()) - 1;', '    if (i >= 0) add[i] += val; } // O(1): note it only at the top of the range', '  int pop() {', '    if (st.empty()) return -1;', '    int bonus = add.back(); add.pop_back();', '    if (!add.empty()) add.back() += bonus; // pass the bonus down', '    int x = st.back() + bonus; st.pop_back(); return x; } };'],
+    (I, S) => { const ops = OPS(I.ops), cap = Math.max(1, Math.min(6, Math.floor(+I.max) || 3)), st = [], add = [], log = [];
+      const D = i => OL(ops, i) + T('stack (bottom → top)') + R(st) + T('lazy bonus per position') + R(add) + C('outputs:', log);
+      ops.forEach((o, i) => {
+        if (o.op === 'push') { if (st.length < cap) { st.push(Number(o.a[0])); add.push(0); S(3, `push(${o.a[0]}).`, { Size: st.length }, D(i)); } else S(3, `push(${o.a[0]}): the stack is full (max ${cap}) -> ignored.`, { Size: st.length }, D(i)); }
+        else if (o.op === 'inc' || o.op === 'increment') { const k = Math.floor(+o.a[0]) || 0, v = Number(o.a[1]) || 0, j = Math.min(k, st.length) - 1; if (j >= 0) add[j] += v; S(6, j >= 0 ? `increment(bottom ${k}, +${v}): just note +${v} at position ${j} (the top of that range) -> O(1).` : 'increment on an empty stack -> nothing.', { Position: j }, D(i)); }
+        else if (o.op === 'pop') { if (!st.length) { log.push('pop=-1'); S(8, 'pop() on an empty stack -> -1.', {}, D(i)); } else { const b = add.pop(); if (add.length) add[add.length - 1] += b; const x = st.pop() + b; log.push('pop=' + x); S(10, `pop(): value + bonus ${b} = ${x}; the bonus is passed down to the element below.`, { Returns: x }, D(i)); } }
+        else throw new Error('Use: push x, inc k val, pop'); });
+      return log.join('   ') || 'no pops'; });
+
+  A(DS, 'Maximum Frequency Stack', { ops: 'push 5, push 7, push 5, push 7, push 4, push 5, pop, pop, pop, pop' },
+    ['class FreqStack:', '  def __init__(self): self.freq = {}; self.group = defaultdict(list); self.maxf = 0', '  def push(self, x):', '    f = self.freq[x] = self.freq.get(x, 0) + 1', '    self.maxf = max(self.maxf, f); self.group[f].append(x)  # one stack per frequency', '  def pop(self):', '    x = self.group[self.maxf].pop(); self.freq[x] -= 1', '    if not self.group[self.maxf]: self.maxf -= 1', '    return x'],
+    ['class FreqStack { unordered_map<int,int> freq; unordered_map<int, stack<int>> group; int maxf = 0;', 'public:', '  void push(int x) {', '    int f = ++freq[x];', '    maxf = max(maxf, f); group[f].push(x); } // one stack per frequency', '  int pop() {', '    int x = group[maxf].top(); group[maxf].pop(); freq[x]--;', '    if (group[maxf].empty()) maxf--;', '    return x; } };'],
+    (I, S) => { const ops = OPS(I.ops, 12), freq = {}, group = {}, log = []; let mx = 0;
+      const D = i => OL(ops, i) + C('freq:', Object.keys(freq).filter(k => freq[k]).map(k => k + ': ' + freq[k])) + rg(1, Math.max(mx, 1)).map(f => C(`stack for frequency ${f} (top →):`, group[f] || [])).join('') + C('outputs:', log);
+      ops.forEach((o, i) => {
+        if (o.op === 'push') { const x = Number(o.a[0]), f = freq[x] = (freq[x] || 0) + 1; mx = Math.max(mx, f); (group[f] = group[f] || []).push(x); S(4, `push(${x}): its frequency becomes ${f} -> also push it on the stack for frequency ${f}.`, { maxFreq: mx }, D(i)); }
+        else if (o.op === 'pop') { if (!mx) { log.push('pop=empty'); S(6, 'pop() on an empty stack.', {}, D(i)); return; } const x = group[mx].pop(); freq[x]--; const drop = !group[mx].length; if (drop) mx--; log.push('pop=' + x); S(drop ? 7 : 6, `pop(): take the top of the highest-frequency stack -> ${x} (most frequent; most recent among ties).`, { Returns: x, maxFreq: mx }, D(i)); }
+        else throw new Error('Use: push x, pop'); });
+      return log.join('   ') || 'no pops'; });
+
+  /* =================== 23 · TWO HEAPS (+13) =================== */
+  const TH = 'two-heaps';
+  A(TH, 'Sliding Window Median', { arr: '1, 3, -1, -3, 5, 3, 6, 7', k: 3 },
+    ['small, large, res = SortedList(), SortedList(), []  # lower half / upper half (heaps that allow removal)', 'for i, x in enumerate(nums):', '  if not small or x <= small[-1]: small.add(x)  # insert into the right half', '  else: large.add(x)', '  if i >= k: (small if nums[i - k] in small else large).remove(nums[i - k])  # value leaving the window', '  while len(small) > len(large) + 1: large.add(small.pop())  # rebalance sizes', '  while len(small) < len(large): small.add(large.pop(0))', '  if i >= k - 1: res.append(small[-1] if k % 2 else (small[-1] + large[0]) / 2)', 'return res'],
+    ['multiset<int> small, large; vector<double> res; // lower half / upper half (heaps that allow removal)', 'for (int i = 0; i < (int)nums.size(); i++) {', '  if (small.empty() || nums[i] <= *small.rbegin()) small.insert(nums[i]); // insert into the right half', '  else large.insert(nums[i]);', '  if (i >= k) { auto it = small.find(nums[i - k]); if (it != small.end()) small.erase(it); else large.erase(large.find(nums[i - k])); } // value leaving the window', '  while (small.size() > large.size() + 1) { large.insert(*small.rbegin()); small.erase(prev(small.end())); } // rebalance sizes', '  while (small.size() < large.size()) { small.insert(*large.begin()); large.erase(large.begin()); }', '  if (i >= k - 1) res.push_back(k % 2 ? *small.rbegin() : ((double)*small.rbegin() + *large.begin()) / 2); }', 'return res;'],
+    (I, S) => { const a = N(I.arr), k = Math.max(1, Math.min(a.length, Math.floor(+I.k) || 3)), lo = [], hi = [], res = [];
+      a.forEach((x, i) => { const toLo = !lo.length || x <= lo[lo.length - 1]; (toLo ? lo : hi).push(x); let out = null;
+        if (i >= k) { out = a[i - k]; const p = lo.indexOf(out), q = hi.indexOf(out); if (p > -1) lo.splice(p, 1); else if (q > -1) hi.splice(q, 1); }
+        lo.sort(asc); hi.sort(asc); while (lo.length > hi.length + 1) hi.unshift(lo.pop()); while (lo.length < hi.length) lo.push(hi.shift());
+        let med = null; if (i >= k - 1) { med = k % 2 ? lo[lo.length - 1] : (lo[lo.length - 1] + hi[0]) / 2; res.push(med); }
+        S(med === null ? (toLo ? 2 : 3) : 7, `Add ${x} to the ${toLo ? 'lower' : 'upper'} half${out !== null ? `, remove ${out} (it left the window)` : ''}, rebalance${med !== null ? ` -> median = ${med}` : ' (window not full yet)'}.`, { i, Median: med === null ? '-' : med }, VX.Wn(a, Math.max(0, i - k + 1), i, { emerald: i }) + C('small · lower half (max last):', lo) + C('large · upper half (min first):', hi) + C('medians:', res)); });
+      return J(res); });
+
+  A(TH, 'Next Interval (Two Max-Heaps)', { intervals: '2-3, 3-4, 5-6' },
+    ['ends = [(-e, i) for i, (s, e) in enumerate(iv)]; starts = [(-s, i) for i, (s, e) in enumerate(iv)]', 'heapify(ends); heapify(starts); res = [-1] * len(iv)', 'while ends:', '  e, i = heappop(ends); e = -e  # largest end first', '  best = None', '  while starts and -starts[0][0] >= e: best = heappop(starts)  # keep the smallest start >= end', '  if best: res[i] = best[1]; heappush(starts, best)  # it may serve the next interval too', 'return res'],
+    ['priority_queue<pair<int,int>> ends, starts; int n = iv.size(); // max-heaps of (end, i) and (start, i)', 'for (int i = 0; i < n; i++) { ends.push({iv[i][1], i}); starts.push({iv[i][0], i}); } vector<int> res(n, -1);', 'while (!ends.empty()) {', '  auto [e, i] = ends.top(); ends.pop(); // largest end first', '  pair<int,int> best = {0, -1};', '  while (!starts.empty() && starts.top().first >= e) { best = starts.top(); starts.pop(); } // keep the smallest start >= end', '  if (best.second != -1) { res[i] = best.second; starts.push(best); } } // it may serve the next interval too', 'return res;'],
+    (I, S) => { const iv = IVP(I.intervals), n = iv.length, res = iv.map(() => -1), ends = rg(0, n - 1).sort((x, y) => iv[y][1] - iv[x][1]), starts = rg(0, n - 1).sort((x, y) => iv[y][0] - iv[x][0]);
+      const sh = i => `[${iv[i]}]`, D = () => C('intervals:', iv.map((x, i) => `${i}: [${x}]`)) + C('max-heap by START (top first):', starts.map(sh)) + C('answer (index of the next interval):', res);
+      S(1, 'Two max-heaps: one ordered by end, one by start. Handle the interval with the largest end first.', {}, D());
+      ends.forEach(i => { const e = iv[i][1]; let best = null, popped = 0; while (starts.length && iv[starts[0]][0] >= e) { best = starts.shift(); popped++; }
+        if (best !== null) { res[i] = best; starts.unshift(best); }
+        S(best !== null ? 6 : 5, `Interval ${sh(i)} ends at ${e}: popped ${popped} start(s) >= ${e}; ${best !== null ? `the last one popped, ${sh(best)}, is the closest -> answer ${best} (pushed back for reuse).` : 'none qualifies -> -1.'}`, { Interval: i, Next: res[i] }, D()); });
+      return J(res); });
+
+  A(TH, 'Meeting Rooms III (Free Heap + Busy Heap)', { intervals: '0-10, 1-5, 2-7, 3-4', rooms: 2 },
+    ['free = list(range(n)); busy = []; count = [0] * n  # free: min-heap of room ids, busy: min-heap of (end, room)', 'for s, e in sorted(meetings):', '  while busy and busy[0][0] <= s:  # rooms that finished', '    heappush(free, heappop(busy)[1])', '  if free: room = heappop(free); heappush(busy, (e, room))  # start on time', '  else: end, room = heappop(busy); heappush(busy, (end + e - s, room))  # delayed: wait for the earliest room', '  count[room] += 1', 'return count.index(max(count))'],
+    ['priority_queue<int, vector<int>, greater<int>> freeR; priority_queue<pair<long long,int>, vector<pair<long long,int>>, greater<>> busy; vector<int> count(n); for (int r = 0; r < n; r++) freeR.push(r);', 'sort(meetings.begin(), meetings.end()); for (auto& m : meetings) { long long s = m[0], e = m[1]; int room;', '  while (!busy.empty() && busy.top().first <= s) { // rooms that finished', '    freeR.push(busy.top().second); busy.pop(); }', '  if (!freeR.empty()) { room = freeR.top(); freeR.pop(); busy.push({e, room}); } // start on time', '  else { auto [end, r] = busy.top(); busy.pop(); room = r; busy.push({end + e - s, room}); } // delayed: wait for the earliest room', '  count[room]++; }', 'return max_element(count.begin(), count.end()) - count.begin();'],
+    (I, S) => { const ms = IVP(I.intervals).sort((x, y) => x[0] - y[0]), n = Math.max(1, Math.min(4, Math.floor(+I.rooms) || 2)), cnt = Array(n).fill(0), free = rg(0, n - 1), busy = [];
+      const D = () => C('free rooms (min-heap by id):', free) + C('busy (end time, room) - earliest first:', busy.map(b => `(${b[0]}, room ${b[1]})`)) + C('meetings per room:', cnt.map((c, r) => `room ${r}: ${c}`));
+      ms.forEach(([s, e]) => { while (busy.length && busy[0][0] <= s) { free.push(busy.shift()[1]); free.sort(asc); }
+        let room, ln, msg; if (free.length) { room = free.shift(); busy.push([e, room]); ln = 4; msg = `Meeting [${s},${e}]: room ${room} is free (lowest id) -> runs on time.`; }
+        else { const b = busy.shift(); room = b[1]; busy.push([b[0] + e - s, room]); ln = 5; msg = `Meeting [${s},${e}]: no free room -> wait for room ${room} (free at ${b[0]}), runs ${b[0]}..${b[0] + e - s}.`; }
+        busy.sort((x, y) => x[0] - y[0] || x[1] - y[1]); cnt[room]++; S(ln, msg, { Room: room }, D()); });
+      const best = cnt.indexOf(Math.max(...cnt)); S(7, `Room ${best} hosted the most meetings (${cnt[best]}).`, { Result: best }, D()); return 'Busiest room = ' + best; });
+
+  A(TH, 'Total Cost to Hire K Workers (Front + Back Heaps)', { arr: '17, 12, 10, 2, 7, 2, 11, 20, 8', k: 3, candidates: 4 },
+    ['i, j = 0, len(costs) - 1; left, right = [], []; total = 0', 'for _ in range(k):', '  while len(left) < c and i <= j: heappush(left, costs[i]); i += 1  # refill the front pool', '  while len(right) < c and i <= j: heappush(right, costs[j]); j -= 1  # refill the back pool', '  if left and (not right or left[0] <= right[0]): total += heappop(left)  # tie -> front', '  else: total += heappop(right)', 'return total'],
+    ['int i = 0, j = (int)costs.size() - 1; priority_queue<int, vector<int>, greater<int>> left, right; long long total = 0;', 'for (int r = 0; r < k; r++) {', '  while ((int)left.size() < c && i <= j) left.push(costs[i++]); // refill the front pool', '  while ((int)right.size() < c && i <= j) right.push(costs[j--]); // refill the back pool', '  if (!left.empty() && (right.empty() || left.top() <= right.top())) { total += left.top(); left.pop(); } // tie -> front', '  else { total += right.top(); right.pop(); } }', 'return total;'],
+    (I, S) => { const c = N(I.arr, 9), k = Math.max(1, Math.min(c.length, Math.floor(+I.k) || 1)), cd = Math.max(1, Math.floor(+I.candidates) || 1), left = [], right = [], hired = [], srt = (x, y) => x[0] - y[0] || x[1] - y[1]; let i = 0, j = c.length - 1, tot = 0;
+      const D = () => R(c, { indigo: left.map(x => x[1]), amber: right.map(x => x[1]), dim: hired.slice() }, { i, j }) + C('front pool (min-heap):', left.map(x => x[0])) + C('back pool (min-heap):', right.map(x => x[0]));
+      for (let r = 0; r < k; r++) { while (left.length < cd && i <= j) { left.push([c[i], i]); i++; } while (right.length < cd && i <= j) { right.push([c[j], j]); j--; } left.sort(srt); right.sort(srt);
+        const fromL = left.length > 0 && (!right.length || left[0][0] <= right[0][0]), lm = left[0] ? left[0][0] : '-', rm = right[0] ? right[0][0] : '-', p = fromL ? left.shift() : right.shift(); tot += p[0]; hired.push(p[1]);
+        S(fromL ? 4 : 5, `Round ${r + 1}: front min ${lm}, back min ${rm} -> hire ${p[0]} from the ${fromL ? 'front' : 'back'} pool. Total = ${tot}.`, { Hired: p[0], Total: tot }, D()); }
+      S(6, `Total cost of ${k} hire(s) = ${tot}.`, { Total: tot }, R(c, { emerald: hired.slice() })); return 'Total cost = ' + tot; });
+
+  A(TH, 'Stock Price Fluctuation (Lazy Max + Min Heaps)', { ops: 'update 1 10, update 2 5, current, maximum, update 1 3, maximum, update 4 2, minimum' },
+    ['class StockPrice:', '  def __init__(self): self.at = {}; self.latest = 0; self.hi = []; self.lo = []  # max-heap, min-heap of (price, time)', '  def update(self, t, p):', '    self.at[t] = p; self.latest = max(self.latest, t)', '    heappush(self.hi, (-p, t)); heappush(self.lo, (p, t))  # old entries stay (lazy)', '  def current(self): return self.at[self.latest]', '  def maximum(self):', '    while self.at[self.hi[0][1]] != -self.hi[0][0]: heappop(self.hi)  # stale price -> drop', '    return -self.hi[0][0]', '  def minimum(self):', '    while self.at[self.lo[0][1]] != self.lo[0][0]: heappop(self.lo)', '    return self.lo[0][0]'],
+    ['class StockPrice { unordered_map<int,int> at; int latest = 0;', '  priority_queue<pair<int,int>> hi; priority_queue<pair<int,int>, vector<pair<int,int>>, greater<>> lo; // (price, time)', 'public: void update(int t, int p) {', '    at[t] = p; latest = max(latest, t);', '    hi.push({p, t}); lo.push({p, t}); } // old entries stay (lazy)', '  int current() { return at[latest]; }', '  int maximum() {', '    while (at[hi.top().second] != hi.top().first) hi.pop(); // stale price -> drop', '    return hi.top().first; }', '  int minimum() {', '    while (at[lo.top().second] != lo.top().first) lo.pop();', '    return lo.top().first; } };'],
+    (I, S) => { const ops = OPS(I.ops), at = {}, hi = [], lo = [], log = []; let latest = 0; const sh = p => `${p[0]}@t${p[1]}${at[p[1]] !== p[0] ? ' ✗' : ''}`;
+      const D = i => OL(ops, i) + C('price at time:', Object.keys(at).map(t => `t${t}: ${at[t]}`)) + C('max-heap, top first (✗ = stale):', hi.map(sh)) + C('min-heap, top first:', lo.map(sh)) + C('outputs:', log);
+      ops.forEach((o, i) => {
+        if (o.op === 'update') { const t = Number(o.a[0]), p = Number(o.a[1]); at[t] = p; latest = Math.max(latest, t); hi.push([p, t]); hi.sort((x, y) => y[0] - x[0]); lo.push([p, t]); lo.sort((x, y) => x[0] - y[0]);
+          S(4, `update(t = ${t}, price ${p}): record it and push into BOTH heaps. An older entry for t = ${t} stays inside (marked ✗) until it reaches a top.`, { Latest: latest }, D(i)); }
+        else if (o.op === 'current') { log.push('current=' + at[latest]); S(5, `current() -> price at the latest time ${latest} = ${at[latest]}.`, { Returns: at[latest] }, D(i)); }
+        else if (o.op === 'maximum' || o.op === 'minimum') { const h = o.op === 'maximum' ? hi : lo; let d = 0; while (h.length && at[h[0][1]] !== h[0][0]) { h.shift(); d++; } const r = h.length ? h[0][0] : 'n/a'; log.push(o.op + '=' + r);
+          S(o.op === 'maximum' ? 8 : 11, `${o.op}(): pop ${d} stale top(s) whose price no longer matches -> ${r}.`, { Returns: r }, D(i)); }
+        else throw new Error('Use: update t price, current, maximum, minimum'); });
+      return log.join('   ') || 'no queries'; });
+
+  A(TH, 'Median Stream (Compare, Then Balance)', { arr: '5, 2, 8, 1, 9' },
+    ['small, large = [], []  # max-heap (negated), min-heap', 'def add(x):', '  if not small or x <= -small[0]: heappush(small, -x)  # belongs to the lower half', '  else: heappush(large, x)', '  if len(small) > len(large) + 1: heappush(large, -heappop(small))  # too many below', '  elif len(large) > len(small): heappush(small, -heappop(large))  # too many above', 'def median(): return -small[0] if len(small) > len(large) else (-small[0] + large[0]) / 2'],
+    ['priority_queue<int> small; priority_queue<int, vector<int>, greater<int>> large;', 'void add(int x) {', '  if (small.empty() || x <= small.top()) small.push(x); // belongs to the lower half', '  else large.push(x);', '  if (small.size() > large.size() + 1) { large.push(small.top()); small.pop(); } // too many below', '  else if (large.size() > small.size()) { small.push(large.top()); large.pop(); } } // too many above', 'double median() { return small.size() > large.size() ? small.top() : (small.top() + large.top()) / 2.0; }'],
+    (I, S) => { const a = N(I.arr, 7), lo = [], hi = [], meds = [], desc = (x, y) => y - x;
+      const D = (i, m) => R(a, { dim: rg(0, i - 1), amber: i }) + C('small · max-heap (top first):', lo) + C('large · min-heap (top first):', hi) + (m !== undefined ? T('median = ' + m) : '');
+      a.forEach((x, i) => { const toS = !lo.length || x <= lo[0]; if (toS) { lo.push(x); lo.sort(desc); } else { hi.push(x); hi.sort(asc); }
+        S(toS ? 2 : 3, `${x} ${toS ? '<= top of small -> lower half' : '> top of small -> upper half'}.`, { x }, D(i));
+        if (lo.length > hi.length + 1) { const m = lo.shift(); hi.push(m); hi.sort(asc); S(4, `small has 2 more than large -> move its max (${m}) across.`, {}, D(i)); }
+        else if (hi.length > lo.length) { const m = hi.shift(); lo.push(m); lo.sort(desc); S(5, `large is bigger -> move its min (${m}) across.`, {}, D(i)); }
+        const med = lo.length > hi.length ? lo[0] : (lo[0] + hi[0]) / 2; meds.push(med); S(6, `Median after ${i + 1} number(s) = ${med}.`, { Median: med }, D(i, med)); });
+      return 'Medians = ' + J(meds); });
+
+  A(TH, 'Sum of the K Smallest in a Stream', { arr: '5, 1, 9, 3, 7, 2', k: 3 },
+    ['small, large = [], []; total = 0  # small: max-heap of the k smallest, large: the rest', 'def add(x):', '  nonlocal total', '  heappush(small, -x); total += x', '  if len(small) > k:', '    big = -heappop(small); total -= big; heappush(large, big)  # evict the largest of the "small" group', '  return total'],
+    ['priority_queue<int> small; priority_queue<int, vector<int>, greater<int>> large; long long total = 0; // small: the k smallest', 'long long add(int x) {', '  // total is a member', '  small.push(x); total += x;', '  if ((int)small.size() > k) {', '    int big = small.top(); small.pop(); total -= big; large.push(big); } // evict the largest of the "small" group', '  return total; }'],
+    (I, S) => { const a = N(I.arr, 7), k = Math.max(1, Math.floor(+I.k) || 3), lo = [], hi = [], out = []; let tot = 0;
+      a.forEach((x, i) => { lo.push(x); lo.sort((p, q) => q - p); tot += x; let ev = null; if (lo.length > k) { ev = lo.shift(); tot -= ev; hi.push(ev); hi.sort(asc); } out.push(tot);
+        S(ev === null ? 3 : 5, `add(${x})${ev !== null ? `: the group has ${k + 1} values -> evict its largest (${ev}) to the "rest" heap` : ''}. Sum of the ${Math.min(k, i + 1)} smallest = ${tot}.`, { Sum: tot }, R(a, { dim: rg(0, i - 1), amber: i }) + C(`max-heap of the ${k} smallest (top first):`, lo) + C('min-heap of the rest (top first):', hi) + C('sums:', out)); });
+      return 'Sums = ' + J(out); });
+
+  A(TH, 'Longest Subarray with |max − min| ≤ Limit', { arr: '8, 2, 4, 7', limit: 4 },
+    ['hi, lo = [], []; L = best = 0  # max-heap and min-heap of (value, index), lazy deletion', 'for R, x in enumerate(nums):', '  heappush(hi, (-x, R)); heappush(lo, (x, R))', '  while -hi[0][0] - lo[0][0] > limit:  # window too wide', '    L += 1', '    while hi[0][1] < L: heappop(hi)  # tops that left the window', '    while lo[0][1] < L: heappop(lo)', '  best = max(best, R - L + 1)', 'return best'],
+    ['priority_queue<pair<int,int>> hi; priority_queue<pair<int,int>, vector<pair<int,int>>, greater<>> lo; int L = 0, best = 0; // (value, index), lazy deletion', 'for (int R = 0; R < (int)nums.size(); R++) {', '  hi.push({nums[R], R}); lo.push({nums[R], R});', '  while (hi.top().first - lo.top().first > limit) { // window too wide', '    L++;', '    while (hi.top().second < L) hi.pop(); // tops that left the window', '    while (lo.top().second < L) lo.pop(); }', '  best = max(best, R - L + 1); }', 'return best;'],
+    (I, S) => { const a = N(I.arr), lim = Math.max(0, +I.limit || 0); let l = 0, best = 0, bl = 0, br = -1;
+      for (let r = 0; r < a.length; r++) { let w = a.slice(l, r + 1), mx = Math.max(...w), mn = Math.min(...w);
+        while (mx - mn > lim) { S(4, `Window [${l}..${r}]: max ${mx} - min ${mn} = ${mx - mn} > ${lim} -> shrink from the left (stale heap tops get popped lazily).`, { L: l, R: r, max: mx, min: mn }, VX.Wn(a, l, r, { rose: l })); l++; w = a.slice(l, r + 1); mx = Math.max(...w); mn = Math.min(...w); }
+        if (r - l + 1 > best) { best = r - l + 1; bl = l; br = r; }
+        S(7, `Window [${l}..${r}]: max-heap top ${mx}, min-heap top ${mn}, spread ${mx - mn} <= ${lim} -> length ${r - l + 1}.`, { L: l, R: r, max: mx, min: mn, best }, VX.Wn(a, l, r, { emerald: r })); }
+      S(8, `Longest valid window = ${best}.`, { best }, R(a, { emerald: rg(bl, br) })); return 'Max length = ' + best; });
+
+  A(TH, 'Task Scheduler (Max-Heap + Cooldown Queue)', { tasks: 'A, A, A, B, B, B', n: 2 },
+    ['heap = [-c for c in Counter(tasks).values()]; heapify(heap)  # max-heap of remaining counts', 'cool = deque(); time = 0  # (count, time when available again)', 'while heap or cool:', '  time += 1', '  if heap:', '    c = heappop(heap) + 1  # run the most frequent task', '    if c: cool.append((c, time + n))', '  if cool and cool[0][1] == time: heappush(heap, cool.popleft()[0])  # cooldown finished', 'return time'],
+    ["int cnt[26] = {0}; for (char t : tasks) cnt[t - 'A']++; priority_queue<int> heap; for (int c : cnt) if (c) heap.push(c); // max-heap of remaining counts", 'queue<pair<int,int>> cool; int time = 0; // (count, time when available again)', 'while (!heap.empty() || !cool.empty()) {', '  time++;', '  if (!heap.empty()) {', '    int c = heap.top() - 1; heap.pop(); // run the most frequent task', '    if (c) cool.push({c, time + n}); }', '  if (!cool.empty() && cool.front().second == time) { heap.push(cool.front().first); cool.pop(); } } // cooldown finished', 'return time;'],
+    (I, S) => { const tk = String(I.tasks || '').split(',').map(x => x.trim().toUpperCase()).filter(Boolean).slice(0, 9), n = Math.max(0, Math.min(4, Math.floor(+I.n) || 0)); if (!tk.length) throw new Error('Enter tasks like: A, A, A, B, B, B'); const cnt = {}; tk.forEach(t => { cnt[t] = (cnt[t] || 0) + 1; });
+      const heap = Object.keys(cnt).map(t => [cnt[t], t]), cool = [], line = [], srt = () => heap.sort((x, y) => y[0] - x[0] || (x[1] < y[1] ? -1 : 1)); let time = 0; srt();
+      while ((heap.length || cool.length) && time < 40) { time++; let ran = 'idle'; if (heap.length) { const p = heap.shift(); ran = p[1]; if (p[0] - 1 > 0) cool.push([p[0] - 1, p[1], time + n]); } line.push(ran);
+        let back = null; if (cool.length && cool[0][2] === time) { const c = cool.shift(); heap.push([c[0], c[1]]); srt(); back = c[1]; }
+        S(ran === 'idle' ? 7 : 5, `t = ${time}: ${ran === 'idle' ? 'nothing is available -> idle' : 'run ' + ran + ' (most remaining)'}${back ? `; ${back} finished cooling and returns to the heap` : ''}.`, { Time: time, Ran: ran }, C('max-heap (count × task), top first:', heap.map(p => `${p[0]}×${p[1]}`)) + C('cooling (task → ready after t):', cool.map(c => `${c[1]} → ${c[2]}`)) + C('timeline:', line)); }
+      S(8, `All tasks done in ${time} time unit(s).`, { Time: time }, C('timeline:', line)); return 'Time = ' + time; });
+
+  A(TH, 'Single-Threaded CPU (Arrival Order + Min-Heap)', { tasks: '1-2, 2-4, 3-2, 4-1' },
+    ['order = sorted(range(len(tasks)), key=lambda i: tasks[i][0]); heap = []; res = []; t = 0; k = 0', 'while len(res) < len(tasks):', '  if not heap and t < tasks[order[k]][0]: t = tasks[order[k]][0]  # idle: jump ahead', '  while k < len(order) and tasks[order[k]][0] <= t:', '    i = order[k]; heappush(heap, (tasks[i][1], i)); k += 1  # arrived tasks', '  dur, i = heappop(heap); t += dur; res.append(i)  # shortest job first', 'return res'],
+    ['int n = tasks.size(), k = 0; long long t = 0; vector<int> order(n), res; iota(order.begin(), order.end(), 0); sort(order.begin(), order.end(), [&](int a, int b) { return tasks[a][0] < tasks[b][0]; }); priority_queue<pair<int,int>, vector<pair<int,int>>, greater<>> heap;', 'while ((int)res.size() < n) {', '  if (heap.empty() && t < tasks[order[k]][0]) t = tasks[order[k]][0]; // idle: jump ahead', '  while (k < n && tasks[order[k]][0] <= t) {', '    int i = order[k++]; heap.push({tasks[i][1], i}); } // arrived tasks', '  auto [dur, i] = heap.top(); heap.pop(); t += dur; res.push_back(i); } // shortest job first', 'return res;'],
+    (I, S) => { const ts = PD(I.tasks, 2).slice(0, 6); if (!ts.length) throw new Error('Use tasks like: 1-2, 2-4, 3-2, 4-1  (enqueueTime-duration)'); const order = rg(0, ts.length - 1).sort((x, y) => ts[x][0] - ts[y][0] || x - y), res = [], heap = []; let t = 0, k = 0;
+      const D = () => C('tasks (id: arrive, duration):', ts.map((x, i) => `${i}: ${x[0]}, ${x[1]}${res.indexOf(i) > -1 ? ' ✓' : ''}`)) + C('min-heap of available (duration, id), top first:', heap.map(h => `(${h[0]}, ${h[1]})`)) + C('order:', res);
+      while (res.length < ts.length) { if (!heap.length && t < ts[order[k]][0]) { t = ts[order[k]][0]; S(2, `The CPU is idle and nothing is available -> jump to t = ${t}.`, { t }, D()); }
+        while (k < order.length && ts[order[k]][0] <= t) { heap.push([ts[order[k]][1], order[k]]); k++; } heap.sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+        const h = heap.shift(); res.push(h[1]); S(5, `t = ${t}: among the arrived tasks pick the shortest -> task ${h[1]} (duration ${h[0]}). CPU busy until ${t + h[0]}.`, { t, Run: h[1] }, D()); t += h[0]; }
+      return 'Order = ' + J(res); });
+
+  A(TH, 'Percentile Tracker (Generalised Two Heaps)', { arr: '15, 20, 35, 40, 50, 10, 60', p: 75 },
+    ['small, large = [], []  # max-heap (negated) holds the lowest p%, min-heap the rest', 'def add(x):', '  heappush(small, -x); heappush(large, -heappop(small))  # keep the order', '  want = math.ceil(p / 100 * (len(small) + len(large)))  # target size of the lower part', '  while len(small) < want: heappush(small, -heappop(large))', '  return -small[0]  # p-th percentile so far'],
+    ['priority_queue<int> small; priority_queue<int, vector<int>, greater<int>> large; // small holds the lowest p%', 'int add(int x) {', '  small.push(x); large.push(small.top()); small.pop(); // keep the order', '  int want = ceil(p / 100.0 * (small.size() + large.size())); // target size of the lower part', '  while ((int)small.size() < want) { small.push(large.top()); large.pop(); }', '  return small.top(); } // p-th percentile so far'],
+    (I, S) => { const a = N(I.arr, 8), p = Math.max(1, Math.min(99, Math.floor(+I.p) || 75)), lo = [], hi = [], out = [], desc = (u, w) => w - u;
+      a.forEach((x, i) => { lo.push(x); lo.sort(desc); hi.push(lo.shift()); hi.sort(asc); const want = Math.ceil(p / 100 * (i + 1)); while (lo.length < want) { lo.push(hi.shift()); lo.sort(desc); } out.push(lo[0]);
+        S(4, `add(${x}): ${i + 1} value(s) -> the lower part must hold ceil(${p}% × ${i + 1}) = ${want}. ${p}th percentile = top of small = ${lo[0]}.`, { want, Percentile: lo[0] }, R(a, { dim: rg(0, i - 1), amber: i }) + C(`small · max-heap (lowest ${p}%), top first:`, lo) + C('large · min-heap (the rest), top first:', hi) + C('percentiles:', out)); });
+      return `P${p} after each insert = ` + J(out); });
+
+  A(TH, 'Orders in the Backlog (Buy Max-Heap + Sell Min-Heap)', { orders: '10-5-buy, 15-2-sell, 25-1-sell, 30-4-buy' },
+    ['buy, sell = [], []  # max-heap of buy prices (negated), min-heap of sell prices', 'for price, amount, kind in orders:', "  if kind == 'buy':", '    while amount and sell and sell[0][0] <= price:  # match the cheapest seller', '      p, a = heappop(sell); m = min(a, amount); amount -= m', '      if a > m: heappush(sell, (p, a - m))', '    if amount: heappush(buy, (-price, amount))', '  else:', '    while amount and buy and -buy[0][0] >= price:  # match the highest bidder', '      p, a = heappop(buy); m = min(a, amount); amount -= m', '      if a > m: heappush(buy, (p, a - m))', '    if amount: heappush(sell, (price, amount))', 'return sum(a for _, a in buy + sell)'],
+    ['priority_queue<pair<int,int>> buy; priority_queue<pair<int,int>, vector<pair<int,int>>, greater<>> sell; // (price, amount)', 'for (auto& o : orders) { int price = o[0], amount = o[1];', '  if (o[2] == 0) { // buy', '    while (amount && !sell.empty() && sell.top().first <= price) { // match the cheapest seller', '      auto [p, a] = sell.top(); sell.pop(); int m = min(a, amount); amount -= m;', '      if (a > m) sell.push({p, a - m}); }', '    if (amount) buy.push({price, amount});', '  } else {', '    while (amount && !buy.empty() && buy.top().first >= price) { // match the highest bidder', '      auto [p, a] = buy.top(); buy.pop(); int m = min(a, amount); amount -= m;', '      if (a > m) buy.push({p, a - m}); }', '    if (amount) sell.push({price, amount}); } }', '// answer: total amount left in buy + sell'],
+    (I, S) => { const od = String(I.orders || '').split(',').map(x => x.trim().split('-')).filter(p => p.length === 3 && !isNaN(Number(p[0])) && !isNaN(Number(p[1])) && /^(b|s)/i.test(p[2])).slice(0, 7).map(p => [Number(p[0]), Number(p[1]), /^b/i.test(p[2]) ? 'buy' : 'sell']); if (!od.length) throw new Error('Use orders like: 10-5-buy, 15-2-sell  (price-amount-type)'); const buy = [], sell = [];
+      const D = i => C('orders:', od.map((o, j) => (j === i ? '▶ ' : '') + `${o[2]} ${o[1]}@${o[0]}`)) + C('buy backlog · max-heap (amount@price), top first:', buy.map(b => `${b[1]}@${b[0]}`)) + C('sell backlog · min-heap (amount@price), top first:', sell.map(b => `${b[1]}@${b[0]}`));
+      od.forEach((o, i) => { const price = o[0], kind = o[2], other = kind === 'buy' ? sell : buy, ok = () => other.length && (kind === 'buy' ? other[0][0] <= price : other[0][0] >= price); let amt = o[1], matched = 0;
+        while (amt && ok()) { const m = Math.min(other[0][1], amt); amt -= m; matched += m; other[0][1] -= m; if (!other[0][1]) other.shift(); }
+        if (amt) { if (kind === 'buy') { buy.push([price, amt]); buy.sort((x, y) => y[0] - x[0]); } else { sell.push([price, amt]); sell.sort((x, y) => x[0] - y[0]); } }
+        S(kind === 'buy' ? (amt ? 6 : 4) : (amt ? 11 : 9), `${kind} ${o[1]} @ ${price}: matched ${matched} with the ${kind === 'buy' ? 'cheapest sellers' : 'highest bidders'}${amt ? `, ${amt} left -> goes to the ${kind} backlog` : ', fully executed'}.`, { Matched: matched, Left: amt }, D(i)); });
+      const tot = buy.concat(sell).reduce((s, b) => s + b[1], 0); S(12, `Orders left in the backlog = ${tot}.`, { Total: tot }, D(-1)); return 'Backlog = ' + tot; });
+
+  A(TH, 'Double-Ended Priority Queue (Min + Max, Lazy Deletion)', { ops: 'add 5, add 1, add 9, add 3, getMin, popMax, getMax, popMin, getMin' },
+    ['class MinMaxQueue:', '  def __init__(self): self.lo = []; self.hi = []; self.dead = set(); self.id = 0', '  def add(self, x): self.id += 1; heappush(self.lo, (x, self.id)); heappush(self.hi, (-x, self.id))', '  def _clean(self, h):', '    while h and h[0][1] in self.dead: heappop(h)  # removed through the other heap', '  def getMin(self): self._clean(self.lo); return self.lo[0][0]', '  def getMax(self): self._clean(self.hi); return -self.hi[0][0]', '  def popMin(self): self._clean(self.lo); x, i = heappop(self.lo); self.dead.add(i); return x', '  def popMax(self): self._clean(self.hi); x, i = heappop(self.hi); self.dead.add(i); return -x'],
+    ['class MinMaxQueue { using P = pair<int,int>;', '  priority_queue<P, vector<P>, greater<P>> lo; priority_queue<P> hi; unordered_set<int> dead; int id = 0;', 'public: void add(int x) { id++; lo.push({x, id}); hi.push({x, id}); }', '  template <class H> void clean(H& h) {', '    while (!h.empty() && dead.count(h.top().second)) h.pop(); } // removed through the other heap', '  int getMin() { clean(lo); return lo.top().first; }', '  int getMax() { clean(hi); return hi.top().first; }', '  int popMin() { clean(lo); P p = lo.top(); lo.pop(); dead.insert(p.second); return p.first; }', '  int popMax() { clean(hi); P p = hi.top(); hi.pop(); dead.insert(p.second); return p.first; } };'],
+    (I, S) => { const ops = OPS(I.ops), lo = [], hi = [], dead = {}, log = []; let id = 0; const sh = p => p[0] + (dead[p[1]] ? ' ✗' : '');
+      const D = i => OL(ops, i) + C('min-heap, top first (✗ = removed through the other heap):', lo.map(sh)) + C('max-heap, top first:', hi.map(sh)) + C('outputs:', log);
+      ops.forEach((o, i) => { if (o.op === 'add') { id++; const x = Number(o.a[0]); lo.push([x, id]); lo.sort((p, q) => p[0] - q[0]); hi.push([x, id]); hi.sort((p, q) => q[0] - p[0]); S(2, `add(${x}): push the same item (with an id) into both heaps.`, {}, D(i)); return; }
+        if (!/^(get|pop)(min|max)$/.test(o.op)) throw new Error('Use: add x, getMin, getMax, popMin, popMax'); const isMin = /min$/.test(o.op), pop = /^pop/.test(o.op), h = isMin ? lo : hi; let d = 0; while (h.length && dead[h[0][1]]) { h.shift(); d++; }
+        if (!h.length) { log.push(o.raw + '=empty'); S(4, `${o.raw}: the queue is empty.`, {}, D(i)); return; } const x = h[0][0]; if (pop) { dead[h[0][1]] = 1; h.shift(); } log.push(o.raw + '=' + x);
+        S(pop ? (isMin ? 7 : 8) : (isMin ? 5 : 6), `${o.raw}: ${d ? `drop ${d} dead top(s) first; ` : ''}returns ${x}${pop ? ' and marks its id dead, so the other heap skips it later' : ''}.`, { Returns: x }, D(i)); });
+      return log.join('   ') || 'no queries'; });
+
+  /* =================== 24 · K-WAY MERGE (+13) =================== */
+  const KW = 'k-way-merge', PQ3 = 'priority_queue<array<int,3>, vector<array<int,3>>, greater<>> pq; for (int i = 0; i < (int)lists.size(); i++) if (!lists[i].empty()) pq.push({lists[i][0], i, 0});';
+  const heads = (L, ptr, desc) => { const h = []; L.forEach((r, li) => { if (ptr[li] >= 0 && ptr[li] < r.length) h.push({ v: r[ptr[li]], l: li }); }); return h.sort((x, y) => (desc ? y.v - x.v : x.v - y.v) || x.l - y.l); };
+  const kwRun = (L, S, desc, each) => { const ptr = L.map(r => desc ? r.length - 1 : 0); let n = 0;
+    while (n < 60) { const h = heads(L, ptr, desc); if (!h.length) return; const top = h[0], j = ptr[top.l]; ptr[top.l] += desc ? -1 : 1; n++;
+      const D = () => RW(L, (li, k) => li === top.l && k === j ? 'amber' : ((desc ? k > ptr[li] : k < ptr[li]) ? 'dim' : (k === ptr[li] ? 'indigo' : ''))) + C((desc ? 'Max' : 'Min') + '-heap (current heads):', heads(L, ptr, desc).map(o => o.v));
+      if (each(top.v, top.l, n, D)) return; } };
+  const total = L => L.reduce((s, r) => s + r.length, 0);
+
+  A(KW, 'Merge Two Sorted Lists (K = 2)', { a: '1, 2, 4', b: '1, 3, 4' },
+    ['dummy = tail = ListNode()', 'while a and b:', '  if a.val <= b.val: tail.next = a; a = a.next', '  else: tail.next = b; b = b.next', '  tail = tail.next', 'tail.next = a or b  # attach the leftover', 'return dummy.next'],
+    ['ListNode dummy, *tail = &dummy;', 'while (a && b) {', '  if (a->val <= b->val) { tail->next = a; a = a->next; }', '  else { tail->next = b; b = b->next; }', '  tail = tail->next; }', 'tail->next = a ? a : b; // attach the leftover', 'return dummy.next;'],
+    (I, S) => { const a = N(I.a, 6).sort(asc), b = N(I.b, 6).sort(asc), res = []; let i = 0, j = 0;
+      const D = () => T('list a') + LL(a, { dim: rg(0, i - 1), indigo: i }, { a: i }) + T('list b') + LL(b, { dim: rg(0, j - 1), amber: j }, { b: j }) + T('merged (after the dummy)') + LL(res, { emerald: res.length - 1 }, { tail: res.length - 1 });
+      S(0, 'A dummy node avoids special cases; "tail" always points at the last merged node.', {}, D());
+      while (i < a.length && j < b.length) { if (a[i] <= b[j]) { res.push(a[i++]); S(2, `${res[res.length - 1]} (from a) <= head of b -> link it.`, {}, D()); } else { res.push(b[j++]); S(3, `${res[res.length - 1]} (from b) is smaller -> link it.`, {}, D()); } }
+      const rest = a.slice(i).concat(b.slice(j)); rest.forEach(x => res.push(x)); i = a.length; j = b.length; S(5, rest.length ? `One list is empty -> attach the rest (${rest.join(', ')}) in one step.` : 'Both lists are empty.', { Result: J(res) }, D()); return J(res); });
+
+  A(KW, 'Merge K Lists Pairwise (Divide & Conquer)', { lists: '1,4,7 | 2,5,8 | 3,6,9 | 0,10' },
+    ['def merge_all(lists):', '  while len(lists) > 1:', '    nxt = []', '    for i in range(0, len(lists), 2):', '      nxt.append(merge(lists[i], lists[i + 1]) if i + 1 < len(lists) else lists[i])  # merge neighbours', '    lists = nxt  # half as many lists each round', '  return lists[0]'],
+    ['vector<int> mergeAll(vector<vector<int>> lists) {', '  while (lists.size() > 1) {', '    vector<vector<int>> nxt;', '    for (size_t i = 0; i < lists.size(); i += 2)', '      nxt.push_back(i + 1 < lists.size() ? merge2(lists[i], lists[i + 1]) : lists[i]); // merge neighbours', '    lists = nxt; } // half as many lists each round', '  return lists[0]; }'],
+    (I, S) => { let L = PL(I.lists, 6, 4), round = 0;
+      S(0, `${L.length} sorted lists -> merge neighbours pairwise; the number of lists halves every round.`, { Lists: L.length }, RW(L, () => ''));
+      while (L.length > 1) { round++; const nx = []; for (let i = 0; i < L.length; i += 2) nx.push(i + 1 < L.length ? L[i].concat(L[i + 1]).sort(asc) : L[i]);
+        S(4, `Round ${round}: ${L.length} lists -> ${nx.length}. Every element is touched once per round, so the total work is N × log K.`, { Round: round, Lists: nx.length }, RW(nx, li => ['indigo', 'amber', 'emerald'][li % 3])); L = nx; }
+      S(6, 'One list left -> done.', { Result: J(L[0]) }, R(L[0], { emerald: all(L[0]) })); return J(L[0]); });
+
+  A(KW, 'Smallest Range Covering K Lists', { lists: '4,10,15,24,26 | 0,9,12,20 | 5,18,22,30' },
+    ['heap = [(lst[0], i, 0) for i, lst in enumerate(lists)]; heapify(heap)', 'hi = max(lst[0] for lst in lists); best = (-inf, inf)', 'while True:', '  lo, i, j = heappop(heap)  # smallest current head', '  if hi - lo < best[1] - best[0]: best = (lo, hi)', '  if j + 1 == len(lists[i]): return best  # one list is exhausted', '  nxt = lists[i][j + 1]; hi = max(hi, nxt)', '  heappush(heap, (nxt, i, j + 1))'],
+    [PQ3, 'int hi = INT_MIN; for (auto& l : lists) hi = max(hi, l[0]); pair<int,int> best = {0, INT_MAX};', 'while (true) {', '  auto [lo, i, j] = pq.top(); pq.pop(); // smallest current head', '  if (hi - lo < best.second - best.first) best = {lo, hi};', '  if (j + 1 == (int)lists[i].size()) return best; // one list is exhausted', '  int nxt = lists[i][j + 1]; hi = max(hi, nxt);', '  pq.push({nxt, i, j + 1}); }'],
+    (I, S) => { const L = PL(I.lists, 4, 5), ptr = L.map(() => 0); let hi = Math.max(...L.map(r => r[0])), best = [-Infinity, Infinity], g = 0;
+      while (g++ < 40) { const top = heads(L, ptr, false)[0], lo = top.v, imp = hi - lo < best[1] - best[0]; if (imp) best = [lo, hi]; const done = ptr[top.l] + 1 === L[top.l].length;
+        S(done ? 5 : (imp ? 4 : 6), `Heads span [${lo}, ${hi}] (min from list ${top.l})${imp ? ' -> new best range' : ''}. ${done ? `List ${top.l} has no more elements -> stop.` : 'Advance the list that owns the minimum.'}`, { lo, hi, Best: `[${best}]` }, RW(L, (li, j) => j === ptr[li] ? (li === top.l ? 'amber' : 'indigo') : (j < ptr[li] ? 'dim' : '')) + T(`best range = [${best[0]}, ${best[1]}]`));
+        if (done) break; ptr[top.l]++; hi = Math.max(hi, L[top.l][ptr[top.l]]); }
+      return `Smallest range = [${best[0]}, ${best[1]}]`; });
+
+  A(KW, 'K Pairs with Smallest Sums', { a: '1, 7, 11', b: '2, 4, 6', k: 3 },
+    ['heap = [(a[i] + b[0], i, 0) for i in range(min(k, len(a)))]; heapify(heap); res = []', 'while heap and len(res) < k:', '  s, i, j = heappop(heap)  # smallest pair sum', '  res.append((a[i], b[j]))', '  if j + 1 < len(b): heappush(heap, (a[i] + b[j + 1], i, j + 1))  # next pair in row i', 'return res'],
+    ['priority_queue<array<int,3>, vector<array<int,3>>, greater<>> pq; for (int i = 0; i < min(k, (int)a.size()); i++) pq.push({a[i] + b[0], i, 0}); vector<pair<int,int>> res;', 'while (!pq.empty() && (int)res.size() < k) {', '  auto [s, i, j] = pq.top(); pq.pop(); // smallest pair sum', '  res.push_back({a[i], b[j]});', '  if (j + 1 < (int)b.size()) pq.push({a[i] + b[j + 1], i, j + 1}); } // next pair in row i', 'return res;'],
+    (I, S) => { const a = N(I.a, 5).sort(asc), b = N(I.b, 5).sort(asc), k = Math.max(1, Math.min(a.length * b.length, Math.floor(+I.k) || 3)), res = [], heap = rg(0, Math.min(k, a.length) - 1).map(i => [a[i] + b[0], i, 0]), srt = () => heap.sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+      const D = (pi, pj) => T('a') + R(a, { amber: pi }) + T('b') + R(b, { amber: pj }) + C('min-heap (sum = a + b), top first:', heap.map(h => `${h[0]} = ${a[h[1]]}+${b[h[2]]}`)) + C('result:', res);
+      srt(); S(0, 'Row i = (a[i], b[0]), (a[i], b[1]) ... is sorted by sum -> this is a K-way merge of rows. Start with the first pair of each row.', { k }, D(-1, -1));
+      while (heap.length && res.length < k) { const h = heap.shift(), i = h[1], j = h[2]; res.push(`(${a[i]}, ${b[j]})`); if (j + 1 < b.length) heap.push([a[i] + b[j + 1], i, j + 1]); srt();
+        S(4, `Pop the smallest sum ${h[0]} = (${a[i]}, ${b[j]})${j + 1 < b.length ? `; push the next pair of row ${i}: (${a[i]}, ${b[j + 1]})` : ''}.`, { Pair: res[res.length - 1] }, D(i, j)); }
+      return res.join(' '); });
+
+  A(KW, 'Kth Smallest Number in M Sorted Lists', { lists: '2,6,8 | 3,6,7 | 1,3,4', k: 5 },
+    ['heap = [(lst[0], i, 0) for i, lst in enumerate(lists) if lst]; heapify(heap)', 'while heap:', '  val, i, j = heappop(heap); k -= 1', '  if k == 0: return val', '  if j + 1 < len(lists[i]): heappush(heap, (lists[i][j + 1], i, j + 1))'],
+    [PQ3, 'while (!pq.empty()) {', '  auto [val, i, j] = pq.top(); pq.pop(); k--;', '  if (k == 0) return val;', '  if (j + 1 < (int)lists[i].size()) pq.push({lists[i][j + 1], i, j + 1}); }'],
+    (I, S) => { const L = PL(I.lists), k = Math.max(1, Math.min(total(L), Math.floor(+I.k) || 1)); let ans;
+      kwRun(L, S, false, (v, li, n, D) => { if (n === k) { ans = v; S(3, `Pop #${n} = ${v} -> this is the kth smallest.`, { k, Answer: v }, D()); return true; } S(4, `Pop #${n} = ${v} (list ${li}); push its successor. ${k - n} more to go.`, { Pop: v }, D()); return false; });
+      return 'Kth smallest = ' + ans; });
+
+  A(KW, 'Ugly Number II (Merge 3 Streams)', { n: 10 },
+    ['ugly = [1]; i2 = i3 = i5 = 0  # three sorted streams: ugly*2, ugly*3, ugly*5', 'while len(ugly) < n:', '  nxt = min(ugly[i2] * 2, ugly[i3] * 3, ugly[i5] * 5)  # smallest head of the 3 streams', '  ugly.append(nxt)', '  if nxt == ugly[i2] * 2: i2 += 1  # advance every stream that produced it', '  if nxt == ugly[i3] * 3: i3 += 1', '  if nxt == ugly[i5] * 5: i5 += 1', 'return ugly[-1]'],
+    ['vector<long long> ugly = {1}; int i2 = 0, i3 = 0, i5 = 0; // three sorted streams: ugly*2, ugly*3, ugly*5', 'while ((int)ugly.size() < n) {', '  long long nxt = min({ugly[i2] * 2, ugly[i3] * 3, ugly[i5] * 5}); // smallest head of the 3 streams', '  ugly.push_back(nxt);', '  if (nxt == ugly[i2] * 2) i2++; // advance every stream that produced it', '  if (nxt == ugly[i3] * 3) i3++;', '  if (nxt == ugly[i5] * 5) i5++; }', 'return ugly.back();'],
+    (I, S) => { const n = Math.max(1, Math.min(15, Math.floor(+I.n) || 10)), u = [1]; let i2 = 0, i3 = 0, i5 = 0;
+      S(0, 'Every ugly number is an earlier ugly number × 2, × 3 or × 5 -> three sorted streams to merge.', { n }, R(u, { emerald: 0 }));
+      while (u.length < n) { const c = [u[i2] * 2, u[i3] * 3, u[i5] * 5], nx = Math.min(...c), who = []; u.push(nx); if (nx === c[0]) { i2++; who.push('×2'); } if (nx === c[1]) { i3++; who.push('×3'); } if (nx === c[2]) { i5++; who.push('×5'); }
+        S(3, `Stream heads: ×2 -> ${c[0]}, ×3 -> ${c[1]}, ×5 -> ${c[2]}. Take ${nx}; advance ${who.join(' and ')}${who.length > 1 ? ' (same value: all of them move, so no duplicate)' : ''}.`, { Next: nx }, R(u, { emerald: u.length - 1 }, { i2, i3, i5 })); }
+      return `Ugly number #${n} = ${u[n - 1]}`; });
+
+  A(KW, 'Merge Sorted Array In-Place (From the Back)', { a: '1, 2, 3', b: '2, 5, 6' },
+    ['i, j, k = m - 1, n - 1, m + n - 1  # a has n empty slots at the end', 'while j >= 0:', '  if i >= 0 and a[i] > b[j]: a[k] = a[i]; i -= 1', '  else: a[k] = b[j]; j -= 1', '  k -= 1', 'return a'],
+    ['int i = m - 1, j = n - 1, k = m + n - 1; // a has n empty slots at the end', 'while (j >= 0) {', '  if (i >= 0 && a[i] > b[j]) a[k] = a[i--];', '  else a[k] = b[j--];', '  k--; }', 'return a;'],
+    (I, S) => { const x = N(I.a, 5).sort(asc), y = N(I.b, 5).sort(asc), m = x.length, n = y.length, a = x.concat(y.map(() => '·')); let i = m - 1, j = n - 1, k = m + n - 1;
+      const D = () => T('a (with empty slots at the end)') + R(a, { emerald: rg(k + 1, m + n - 1), indigo: i }, { i, k }) + T('b') + R(y, { dim: rg(j + 1, n - 1), amber: j }, { j });
+      S(0, 'Fill from the BACK: the biggest remaining value goes to slot k, so nothing in a is overwritten too early.', { i, j, k }, D());
+      while (j >= 0) { const fromA = i >= 0 && a[i] > y[j], v = fromA ? a[i] : y[j]; a[k] = v; if (fromA) i--; else j--; k--; S(fromA ? 2 : 3, `${v} (from ${fromA ? 'a' : 'b'}) is the larger tail -> write it at slot ${k + 1}.`, { i, j, k }, D()); }
+      S(5, 'b is used up; whatever is left in a is already in place.', { Result: J(a) }, R(a, { emerald: all(a) })); return J(a); });
+
+  A(KW, 'Intersection of K Sorted Arrays', { lists: '1,2,3,4,5 | 1,2,5,7,9 | 1,3,4,5,8' },
+    ['ptr = [0] * len(lists); res = []', 'while all(ptr[i] < len(lists[i]) for i in range(len(lists))):', '  heads = [lists[i][ptr[i]] for i in range(len(lists))]', '  mx = max(heads)', '  if min(heads) == mx: res.append(mx); ptr = [p + 1 for p in ptr]  # all heads equal', '  else: ptr = [p + (lists[i][p] < mx) for i, p in enumerate(ptr)]  # advance the smaller heads', 'return res'],
+    ['int K = lists.size(); vector<int> ptr(K, 0), res;', 'while (true) { bool ok = true; for (int i = 0; i < K; i++) if (ptr[i] >= (int)lists[i].size()) ok = false; if (!ok) break;', '  int mx = INT_MIN, mn = INT_MAX; for (int i = 0; i < K; i++) { mx = max(mx, lists[i][ptr[i]]); mn = min(mn, lists[i][ptr[i]]); }', '  // mx = largest head, mn = smallest head', '  if (mn == mx) { res.push_back(mx); for (int& p : ptr) p++; } // all heads equal', '  else for (int i = 0; i < K; i++) if (lists[i][ptr[i]] < mx) ptr[i]++; } // advance the smaller heads', 'return res;'],
+    (I, S) => { const L = PL(I.lists), ptr = L.map(() => 0), res = []; let g = 0;
+      while (L.every((r, li) => ptr[li] < r.length) && g++ < 40) { const hd = L.map((r, li) => r[ptr[li]]), mx = Math.max(...hd), same = Math.min(...hd) === mx;
+        S(same ? 4 : 5, same ? `All heads equal ${mx} -> it is in every list: record it and advance all pointers.` : `Heads ${J(hd)}: the largest is ${mx} -> every smaller head can never match it, advance those.`, { Heads: J(hd) }, RW(L, (li, j) => j === ptr[li] ? (same ? 'emerald' : (hd[li] < mx ? 'rose' : 'indigo')) : (j < ptr[li] ? 'dim' : '')) + C('intersection:', res.concat(same ? [mx] : [])));
+        if (same) { res.push(mx); L.forEach((r, li) => { ptr[li]++; }); } else L.forEach((r, li) => { if (r[ptr[li]] < mx) ptr[li]++; }); }
+      S(6, 'One list is exhausted -> no more common values.', { Result: J(res) }, C('intersection:', res)); return J(res); });
+
+  A(KW, 'Union of K Sorted Arrays (No Duplicates)', { lists: '1,3,5 | 1,2,5 | 2,6' },
+    ['heap = [(lst[0], i, 0) for i, lst in enumerate(lists) if lst]; heapify(heap); res = []', 'while heap:', '  val, i, j = heappop(heap)', '  if not res or res[-1] != val: res.append(val)  # skip duplicates', '  if j + 1 < len(lists[i]): heappush(heap, (lists[i][j + 1], i, j + 1))', 'return res'],
+    [PQ3 + ' vector<int> res;', 'while (!pq.empty()) {', '  auto [val, i, j] = pq.top(); pq.pop();', '  if (res.empty() || res.back() != val) res.push_back(val); // skip duplicates', '  if (j + 1 < (int)lists[i].size()) pq.push({lists[i][j + 1], i, j + 1}); }', 'return res;'],
+    (I, S) => { const L = PL(I.lists), res = [];
+      kwRun(L, S, false, (v, li, n, D) => { const dup = res.length > 0 && res[res.length - 1] === v; if (!dup) res.push(v); S(dup ? 4 : 3, dup ? `Pop ${v} (list ${li}): same as the last output -> skip the duplicate.` : `Pop ${v} (list ${li}) -> new value, append.`, { Pop: v }, D() + C('union:', res)); return false; });
+      return J(res); });
+
+  A(KW, 'Median of K Sorted Arrays (Pop to the Middle)', { lists: '1,5,9 | 2,6 | 3,7,8' },
+    ['total = sum(len(l) for l in lists); heap = [(l[0], i, 0) for i, l in enumerate(lists) if l]; heapify(heap)', 'prev = cur = None', 'for _ in range(total // 2 + 1):  # pop until the middle', '  prev = cur; cur, i, j = heappop(heap)', '  if j + 1 < len(lists[i]): heappush(heap, (lists[i][j + 1], i, j + 1))', 'return cur if total % 2 else (prev + cur) / 2'],
+    ['int total = 0; for (auto& l : lists) total += l.size(); ' + PQ3, 'int prev = 0, cur = 0;', 'for (int t = 0; t < total / 2 + 1; t++) { // pop until the middle', '  prev = cur; auto [v, i, j] = pq.top(); pq.pop(); cur = v;', '  if (j + 1 < (int)lists[i].size()) pq.push({lists[i][j + 1], i, j + 1}); }', 'return total % 2 ? cur : (prev + cur) / 2.0;'],
+    (I, S) => { const L = PL(I.lists), tot = total(L), need = Math.floor(tot / 2) + 1; let prev = null, cur = null;
+      kwRun(L, S, false, (v, li, n, D) => { prev = cur; cur = v; const last = n === need; S(last ? 5 : 3, `Pop #${n} = ${v}${last ? ` -> reached the middle (${need} pops for ${tot} values).` : '.'}`, { Pop: v, Left: need - n }, D()); return last; });
+      const med = tot % 2 ? cur : (prev + cur) / 2; return `Median = ${med}` + (tot % 2 ? '' : `  (average of ${prev} and ${cur})`); });
+
+  A(KW, 'Employee Free Time (K Sorted Schedules)', { schedules: '1-3, 6-7 | 2-4 | 2-5, 9-12' },
+    ['heap = [(s[0][0], i, 0) for i, s in enumerate(schedule)]; heapify(heap)', 'end = heap[0][0]; res = []', 'while heap:', '  start, i, j = heappop(heap)  # next interval by start time', '  if start > end: res.append([end, start])  # nobody is busy', '  end = max(end, schedule[i][j][1])', '  if j + 1 < len(schedule[i]): heappush(heap, (schedule[i][j + 1][0], i, j + 1))', 'return res'],
+    ['priority_queue<array<int,3>, vector<array<int,3>>, greater<>> pq; for (int i = 0; i < (int)schedule.size(); i++) pq.push({schedule[i][0][0], i, 0});', 'int end = pq.top()[0]; vector<vector<int>> res;', 'while (!pq.empty()) {', '  auto [start, i, j] = pq.top(); pq.pop(); // next interval by start time', '  if (start > end) res.push_back({end, start}); // nobody is busy', '  end = max(end, schedule[i][j][1]);', '  if (j + 1 < (int)schedule[i].size()) pq.push({schedule[i][j + 1][0], i, j + 1}); }', 'return res;'],
+    (I, S) => { const sc = String(I.schedules || '').split('|').filter(r => r.trim()).slice(0, 4).map(r => IVP(r).sort((x, y) => x[0] - y[0])); if (!sc.length) throw new Error('Use | between employees, e.g. 1-3, 6-7 | 2-4 | 2-5, 9-12'); const ptr = sc.map(() => 0), res = []; let end = Math.min(...sc.map(r => r[0][0]));
+      const next = () => { let b = -1; sc.forEach((r, i) => { if (ptr[i] < r.length && (b < 0 || r[ptr[i]][0] < sc[b][ptr[b]][0])) b = i; }); return b; };
+      for (let i = next(); i >= 0; i = next()) { const iv = sc[i][ptr[i]], gap = iv[0] > end; if (gap) res.push([end, iv[0]]);
+        S(gap ? 4 : 5, `Pop [${iv}] (employee ${i}): ${gap ? `everyone was free from ${end} until it starts -> free slot [${end}, ${iv[0]}]` : `it starts at ${iv[0]} <= busy-until ${end} -> no gap`}. Busy until ${Math.max(end, iv[1])}.`, { End: Math.max(end, iv[1]) }, sc.map((r, e) => C(`employee ${e}:`, r.map((x, j) => (e === i && j === ptr[e] ? '▶ ' : (j < ptr[e] ? '✓ ' : '')) + `[${x}]`))).join('') + C('free time:', res.map(x => `[${x}]`))); end = Math.max(end, iv[1]); ptr[i]++; }
+      return res.map(x => `[${x}]`).join(' ') || 'no common free time'; });
+
+  A(KW, 'Kth Smallest Prime Fraction', { arr: '1, 2, 3, 5', k: 3 },
+    ['heap = [(a[0] / a[j], 0, j) for j in range(1, len(a))]; heapify(heap)  # one sorted row per denominator', 'for _ in range(k - 1):', '  _, i, j = heappop(heap)', '  if i + 1 < j: heappush(heap, (a[i + 1] / a[j], i + 1, j))  # next fraction with the same denominator', '_, i, j = heap[0]', 'return [a[i], a[j]]'],
+    ['auto cmp = [&](array<int,2>& x, array<int,2>& y) { return a[x[0]] * a[y[1]] > a[y[0]] * a[x[1]]; }; priority_queue<array<int,2>, vector<array<int,2>>, decltype(cmp)> pq(cmp); for (int j = 1; j < (int)a.size(); j++) pq.push({0, j}); // one sorted row per denominator', 'for (int t = 0; t < k - 1; t++) {', '  auto [i, j] = pq.top(); pq.pop();', '  if (i + 1 < j) pq.push({i + 1, j}); } // next fraction with the same denominator', 'auto [i, j] = pq.top();', 'return {a[i], a[j]};'],
+    (I, S) => { const a = [...new Set(N(I.arr, 5).map(x => Math.abs(Math.floor(x))).filter(x => x > 0))].sort(asc); if (a.length < 2) throw new Error('Need at least 2 distinct positive numbers.'); const tot = a.length * (a.length - 1) / 2, k = Math.max(1, Math.min(tot, Math.floor(+I.k) || 1)), heap = rg(1, a.length - 1).map(j => [0, j]), val = h => a[h[0]] / a[h[1]], srt = () => heap.sort((x, y) => val(x) - val(y)), popped = [], fr = h => `${a[h[0]]}/${a[h[1]]}`;
+      const D = () => R(a) + C('min-heap of fractions (one per denominator), top first:', heap.map(fr)) + C('popped:', popped);
+      srt(); S(0, 'For a fixed denominator a[j], the fractions a[0]/a[j] < a[1]/a[j] < ... form a sorted row -> merge the rows.', { k }, D());
+      for (let t = 0; t < k - 1; t++) { const h = heap.shift(); popped.push(fr(h)); const more = h[0] + 1 < h[1]; if (more) heap.push([h[0] + 1, h[1]]); srt(); S(3, `Pop ${fr(h)}${more ? `; push the next fraction with denominator ${a[h[1]]}: ${a[h[0] + 1]}/${a[h[1]]}` : ''}.`, { Popped: t + 1 }, D()); }
+      S(5, `After ${k - 1} pop(s) the heap top ${fr(heap[0])} is the kth smallest fraction.`, { Answer: fr(heap[0]) }, D()); return fr(heap[0]); });
+
+  A(KW, 'Kth Largest Across Sorted Lists (Max-Heap of Tails)', { lists: '1,4,7 | 2,5,8 | 3,6,9', k: 4 },
+    ['heap = [(-lst[-1], i, len(lst) - 1) for i, lst in enumerate(lists) if lst]; heapify(heap)  # max-heap of the TAILS', 'while heap:', '  val, i, j = heappop(heap); k -= 1', '  if k == 0: return -val', '  if j > 0: heappush(heap, (-lists[i][j - 1], i, j - 1))  # step backwards in that list'],
+    ['priority_queue<array<int,3>> pq; for (int i = 0; i < (int)lists.size(); i++) if (!lists[i].empty()) pq.push({lists[i].back(), i, (int)lists[i].size() - 1}); // max-heap of the TAILS', 'while (!pq.empty()) {', '  auto [val, i, j] = pq.top(); pq.pop(); k--;', '  if (k == 0) return val;', '  if (j > 0) pq.push({lists[i][j - 1], i, j - 1}); } // step backwards in that list'],
+    (I, S) => { const L = PL(I.lists), k = Math.max(1, Math.min(total(L), Math.floor(+I.k) || 1)); let ans;
+      kwRun(L, S, true, (v, li, n, D) => { if (n === k) { ans = v; S(3, `Pop #${n} = ${v} -> this is the kth largest.`, { k, Answer: v }, D()); return true; } S(4, `Pop #${n} = ${v} (tail of list ${li}); step backwards in that list. ${k - n} more to go.`, { Pop: v }, D()); return false; });
+      return 'Kth largest = ' + ans; });
+
+  /* =================== 25 · DIVIDE & CONQUER (+13) =================== */
+  const DC = 'divide-conquer', out = (a, lo, hi) => rg(0, lo - 1).concat(rg(hi + 1, a.length - 1));
+  A(DC, 'Quick Sort (Partition)', { arr: '5, 2, 8, 1, 9, 3' },
+    ['def quick_sort(lo, hi):', '  if lo >= hi: return', '  pivot = a[hi]; i = lo  # Lomuto partition', '  for j in range(lo, hi):', '    if a[j] < pivot: a[i], a[j] = a[j], a[i]; i += 1', '  a[i], a[hi] = a[hi], a[i]  # pivot lands in its final place', '  quick_sort(lo, i - 1); quick_sort(i + 1, hi)'],
+    ['void quickSort(vector<int>& a, int lo, int hi) {', '  if (lo >= hi) return;', '  int pivot = a[hi], i = lo; // Lomuto partition', '  for (int j = lo; j < hi; j++)', '    if (a[j] < pivot) swap(a[i++], a[j]);', '  swap(a[i], a[hi]); // pivot lands in its final place', '  quickSort(a, lo, i - 1); quickSort(a, i + 1, hi); }'],
+    (I, S) => { const a = N(I.arr, 8), fixed = [];
+      const qs = (lo, hi) => { if (lo > hi) return; if (lo === hi) { fixed.push(lo); return; } const p = a[hi]; let i = lo; for (let j = lo; j < hi; j++) if (a[j] < p) { const t = a[i]; a[i] = a[j]; a[j] = t; i++; } a[hi] = a[i]; a[i] = p; fixed.push(i);
+        S(5, `Partition [${lo}..${hi}] around pivot ${p}: smaller values to its left, larger to its right -> ${p} is final at index ${i}.`, { lo, hi, Pivot: p }, R(a, { dim: out(a, lo, hi), indigo: rg(lo, i - 1), amber: rg(i + 1, hi), emerald: fixed.slice() }, { pivot: i })); qs(lo, i - 1); qs(i + 1, hi); };
+      S(0, 'Pick a pivot, partition around it, then sort the two sides independently.', {}, R(a)); qs(0, a.length - 1); S(6, 'Every element has been a pivot or a single leftover -> sorted.', { Result: J(a) }, R(a, { emerald: all(a) })); return J(a); });
+
+  A(DC, 'Quickselect (Kth Largest)', { arr: '3, 2, 1, 5, 6, 4', k: 2 },
+    ['target = len(a) - k; lo, hi = 0, len(a) - 1  # index of the answer in sorted order', 'while True:', '  pivot = a[hi]; i = lo', '  for j in range(lo, hi):', '    if a[j] < pivot: a[i], a[j] = a[j], a[i]; i += 1', '  a[i], a[hi] = a[hi], a[i]', '  if i == target: return a[i]', '  if i < target: lo = i + 1  # answer is on the right', '  else: hi = i - 1'],
+    ['int target = (int)a.size() - k, lo = 0, hi = (int)a.size() - 1; // index of the answer in sorted order', 'while (true) {', '  int pivot = a[hi], i = lo;', '  for (int j = lo; j < hi; j++)', '    if (a[j] < pivot) swap(a[i++], a[j]);', '  swap(a[i], a[hi]);', '  if (i == target) return a[i];', '  if (i < target) lo = i + 1; // answer is on the right', '  else hi = i - 1; }'],
+    (I, S) => { const a = N(I.arr, 8), k = Math.max(1, Math.min(a.length, Math.floor(+I.k) || 1)), tg = a.length - k; let lo = 0, hi = a.length - 1, g = 0;
+      S(0, `The kth largest sits at index n - k = ${tg} of the sorted array. Partition until a pivot lands exactly there.`, { target: tg }, R(a, {}, { target: tg }));
+      while (g++ < 20) { const p = a[hi]; let i = lo; for (let j = lo; j < hi; j++) if (a[j] < p) { const t = a[i]; a[i] = a[j]; a[j] = t; i++; } a[hi] = a[i]; a[i] = p;
+        const D = c => R(a, { dim: out(a, lo, hi), [c]: i }, { pivot: i, target: tg });
+        if (i === tg) { S(6, `Pivot ${p} landed at index ${i} = target -> answer.`, { Answer: p }, D('emerald')); return `Kth largest (k = ${k}) = ${p}`; }
+        S(i < tg ? 7 : 8, `Pivot ${p} landed at index ${i} ${i < tg ? '<' : '>'} target ${tg} -> keep only the ${i < tg ? 'right' : 'left'} part (the other side is never sorted).`, { lo, hi, Pivot: i }, D('amber')); if (i < tg) lo = i + 1; else hi = i - 1; }
+      return 'n/a'; });
+
+  A(DC, 'Binary Search (Recursive)', { arr: '1, 3, 5, 7, 9, 11, 13', target: 11 },
+    ['def search(lo, hi):', '  if lo > hi: return -1', '  mid = (lo + hi) // 2', '  if a[mid] == target: return mid', '  if a[mid] < target: return search(mid + 1, hi)  # conquer only the right half', '  return search(lo, mid - 1)'],
+    ['int search(vector<int>& a, int lo, int hi, int target) {', '  if (lo > hi) return -1;', '  int mid = lo + (hi - lo) / 2;', '  if (a[mid] == target) return mid;', '  if (a[mid] < target) return search(a, mid + 1, hi, target); // conquer only the right half', '  return search(a, lo, mid - 1, target); }'],
+    (I, S) => { const a = N(I.arr).sort(asc), t = +I.target; let depth = 0;
+      const go = (lo, hi) => { depth++; if (lo > hi) { S(1, `search(${lo}, ${hi}): empty range -> -1.`, { Depth: depth }, R(a, { dim: all(a) })); return -1; } const mid = (lo + hi) >> 1, D = c => R(a, { dim: out(a, lo, hi), [c]: mid }, { lo, mid, hi });
+        if (a[mid] === t) { S(3, `search(${lo}, ${hi}): a[${mid}] = ${t} -> found.`, { Depth: depth }, D('emerald')); return mid; }
+        const right = a[mid] < t; S(right ? 4 : 5, `search(${lo}, ${hi}): a[${mid}] = ${a[mid]} ${right ? '<' : '>'} ${t} -> recurse into the ${right ? 'right' : 'left'} half only.`, { Depth: depth }, D('amber')); return right ? go(mid + 1, hi) : go(lo, mid - 1); };
+      const r = go(0, a.length - 1); return r < 0 ? '-1 (not found)' : `Index = ${r} (recursion depth ${depth})`; });
+
+  A(DC, 'Maximum Subarray (Left / Right / Crossing)', { arr: '-2, 1, -3, 4, -1, 2, 1, -5' },
+    ['def solve(lo, hi):', '  if lo == hi: return a[lo]', '  mid = (lo + hi) // 2', '  left = solve(lo, mid); right = solve(mid + 1, hi)', '  s = 0; bl = -inf', '  for i in range(mid, lo - 1, -1): s += a[i]; bl = max(bl, s)  # best suffix of the left half', '  s = 0; br = -inf', '  for i in range(mid + 1, hi + 1): s += a[i]; br = max(br, s)  # best prefix of the right half', '  return max(left, right, bl + br)  # the crossing case'],
+    ['int solve(vector<int>& a, int lo, int hi) {', '  if (lo == hi) return a[lo];', '  int mid = lo + (hi - lo) / 2;', '  int left = solve(a, lo, mid), right = solve(a, mid + 1, hi);', '  int s = 0, bl = INT_MIN;', '  for (int i = mid; i >= lo; i--) { s += a[i]; bl = max(bl, s); } // best suffix of the left half', '  s = 0; int br = INT_MIN;', '  for (int i = mid + 1; i <= hi; i++) { s += a[i]; br = max(br, s); } // best prefix of the right half', '  return max({left, right, bl + br}); } // the crossing case'],
+    (I, S) => { const a = N(I.arr, 8);
+      const go = (lo, hi) => { if (lo === hi) return a[lo]; const mid = (lo + hi) >> 1, l = go(lo, mid), r = go(mid + 1, hi); let s = 0, bl = -Infinity, br = -Infinity, li = mid, ri = mid + 1; for (let i = mid; i >= lo; i--) { s += a[i]; if (s > bl) { bl = s; li = i; } } s = 0; for (let i = mid + 1; i <= hi; i++) { s += a[i]; if (s > br) { br = s; ri = i; } }
+        const best = Math.max(l, r, bl + br); S(8, `[${lo}..${hi}]: left best ${l}, right best ${r}, crossing = best suffix ${bl} + best prefix ${br} = ${bl + br} -> ${best}.`, { lo, hi, Left: l, Right: r, Cross: bl + br, Best: best }, R(a, { dim: out(a, lo, hi), indigo: rg(lo, mid), amber: rg(mid + 1, hi), emerald: rg(li, ri) }, { mid })); return best; };
+      S(0, 'The best subarray is entirely in the left half, entirely in the right half, or crosses the middle (green = best crossing part).', {}, R(a)); return 'Max sum = ' + go(0, a.length - 1); });
+
+  A(DC, 'Pow(x, n) — Fast Exponentiation', { x: 2, n: 10 },
+    ['def power(x, n):', '  if n == 0: return 1', '  half = power(x, n // 2)  # solve half the exponent once', '  if n % 2 == 0: return half * half', '  return half * half * x'],
+    ['long long power(long long x, int n) {', '  if (n == 0) return 1;', '  long long half = power(x, n / 2); // solve half the exponent once', '  if (n % 2 == 0) return half * half;', '  return half * half * x; }'],
+    (I, S) => { const x = +I.x || 2, n = Math.max(0, Math.min(30, Math.floor(+I.n) || 0)), chain = []; let calls = 0; const D = e => C('call chain (exponents):', chain.map(c => c === e ? '▶ ' + c : c));
+      const go = e => { calls++; chain.push(e); if (e === 0) { S(1, 'Base case: anything to the power 0 is 1.', { Returns: 1 }, D(e)); return 1; } S(2, `power(${x}, ${e}) needs power(${x}, ${e >> 1}) first.`, { n: e, Calls: calls }, D(e));
+        const h = go(e >> 1), r = e % 2 ? h * h * x : h * h; S(e % 2 ? 4 : 3, `power(${x}, ${e}) = half × half${e % 2 ? ' × x' : ''} = ${h} × ${h}${e % 2 ? ' × ' + x : ''} = ${r}.`, { n: e, Returns: r }, D(e)); return r; };
+      const r = go(n); return `${x}^${n} = ${r}  (${calls} calls instead of ${n} multiplications)`; });
+
+  A(DC, 'Majority Element (Divide & Conquer)', { arr: '2, 2, 1, 1, 1, 2, 2' },
+    ['def major(lo, hi):', '  if lo == hi: return a[lo]', '  mid = (lo + hi) // 2', '  L = major(lo, mid); R = major(mid + 1, hi)', '  if L == R: return L', '  return L if a[lo:hi + 1].count(L) > a[lo:hi + 1].count(R) else R  # recount only when the halves disagree'],
+    ['int major(vector<int>& a, int lo, int hi) {', '  if (lo == hi) return a[lo];', '  int mid = lo + (hi - lo) / 2;', '  int L = major(a, lo, mid), R = major(a, mid + 1, hi);', '  if (L == R) return L;', '  return count(a.begin() + lo, a.begin() + hi + 1, L) > count(a.begin() + lo, a.begin() + hi + 1, R) ? L : R; } // recount only when the halves disagree'],
+    (I, S) => { const a = N(I.arr, 8);
+      const go = (lo, hi) => { if (lo === hi) return a[lo]; const mid = (lo + hi) >> 1, l = go(lo, mid), r = go(mid + 1, hi); let w = l;
+        if (l !== r) { const seg = a.slice(lo, hi + 1), cl = seg.filter(x => x === l).length, cr = seg.filter(x => x === r).length; w = cl > cr ? l : r; S(5, `[${lo}..${hi}]: the halves disagree (${l} vs ${r}) -> count both in this range: ${l} × ${cl}, ${r} × ${cr} -> ${w}.`, { lo, hi, Winner: w }, R(a, { dim: out(a, lo, hi), indigo: rg(lo, mid), amber: rg(mid + 1, hi) }, { mid })); }
+        else S(4, `[${lo}..${hi}]: both halves say ${l} -> no counting needed.`, { lo, hi, Winner: w }, R(a, { dim: out(a, lo, hi), emerald: rg(lo, hi) }, { mid })); return w; };
+      S(0, 'If a value is the majority of the whole range, it must be the majority of at least one half.', {}, R(a)); return 'Majority = ' + go(0, a.length - 1); });
+
+  A(DC, 'Reverse Pairs (Count While Merging)', { arr: '1, 3, 2, 3, 1' },
+    ['def sort_count(lo, hi):  # sorts a[lo..hi], returns the number of reverse pairs', '  if lo >= hi: return 0', '  mid = (lo + hi) // 2', '  cnt = sort_count(lo, mid) + sort_count(mid + 1, hi); j = mid + 1', '  for i in range(lo, mid + 1):  # both halves are sorted: j only moves forward', '    while j <= hi and a[i] > 2 * a[j]: j += 1', '    cnt += j - (mid + 1)', '  a[lo:hi + 1] = sorted(a[lo:hi + 1])  # merge step', '  return cnt'],
+    ['long long sortCount(vector<int>& a, int lo, int hi) { // sorts a[lo..hi], returns the number of reverse pairs', '  if (lo >= hi) return 0;', '  int mid = lo + (hi - lo) / 2;', '  long long cnt = sortCount(a, lo, mid) + sortCount(a, mid + 1, hi); int j = mid + 1;', '  for (int i = lo; i <= mid; i++) { // both halves are sorted: j only moves forward', '    while (j <= hi && a[i] > 2LL * a[j]) j++;', '    cnt += j - (mid + 1); }', '  inplace_merge(a.begin() + lo, a.begin() + mid + 1, a.begin() + hi + 1); // merge step', '  return cnt; }'],
+    (I, S) => { const a = N(I.arr, 8), o = a.slice(); let tot = 0;
+      const go = (lo, hi) => { if (lo >= hi) return; const mid = (lo + hi) >> 1; go(lo, mid); go(mid + 1, hi); let j = mid + 1, c = 0; for (let i = lo; i <= mid; i++) { while (j <= hi && a[i] > 2 * a[j]) j++; c += j - (mid + 1); } tot += c;
+        const lh = a.slice(lo, mid + 1), rh = a.slice(mid + 1, hi + 1), m = a.slice(lo, hi + 1).sort(asc);
+        S(6, `[${lo}..${hi}]: left ${J(lh)} and right ${J(rh)} are sorted -> one forward sweep finds ${c} pair(s) with left > 2 × right. Total = ${tot}.`, { lo, hi, Cross: c, Total: tot }, R(a, { dim: out(a, lo, hi), indigo: rg(lo, mid), amber: rg(mid + 1, hi) }, { mid }));
+        for (let k = 0; k < m.length; k++) a[lo + k] = m[k]; };
+      S(0, 'Count pairs (i < j) with a[i] > 2 × a[j] while merge-sorting.', {}, R(a)); go(0, a.length - 1); S(8, `Reverse pairs = ${tot}.`, { Total: tot }, R(o)); return 'Reverse pairs = ' + tot; });
+
+  A(DC, 'Min & Max with Fewer Comparisons (Tournament)', { arr: '7, 2, 9, 4, 1, 8' },
+    ['def min_max(lo, hi):', '  if lo == hi: return a[lo], a[lo]', '  if hi == lo + 1: return min(a[lo], a[hi]), max(a[lo], a[hi])', '  mid = (lo + hi) // 2', '  l1, h1 = min_max(lo, mid); l2, h2 = min_max(mid + 1, hi)', '  return min(l1, l2), max(h1, h2)  # only 2 comparisons to combine'],
+    ['pair<int,int> minMax(vector<int>& a, int lo, int hi) {', '  if (lo == hi) return {a[lo], a[lo]};', '  if (hi == lo + 1) return {min(a[lo], a[hi]), max(a[lo], a[hi])};', '  int mid = lo + (hi - lo) / 2;', '  auto [l1, h1] = minMax(a, lo, mid); auto [l2, h2] = minMax(a, mid + 1, hi);', '  return {min(l1, l2), max(h1, h2)}; } // only 2 comparisons to combine'],
+    (I, S) => { const a = N(I.arr, 8); let cmp = 0;
+      const go = (lo, hi) => { if (lo === hi) return [a[lo], a[lo]]; if (hi === lo + 1) { cmp++; const r = [Math.min(a[lo], a[hi]), Math.max(a[lo], a[hi])]; S(2, `Pair [${a[lo]}, ${a[hi]}]: one comparison -> min ${r[0]}, max ${r[1]}.`, { Comparisons: cmp }, R(a, { dim: out(a, lo, hi), amber: [lo, hi] })); return r; }
+        const mid = (lo + hi) >> 1, x = go(lo, mid), y = go(mid + 1, hi); cmp += 2; const r = [Math.min(x[0], y[0]), Math.max(x[1], y[1])];
+        S(5, `[${lo}..${hi}]: combine (min ${x[0]}, max ${x[1]}) with (min ${y[0]}, max ${y[1]}) using 2 comparisons -> min ${r[0]}, max ${r[1]}.`, { Comparisons: cmp }, R(a, { dim: out(a, lo, hi), indigo: rg(lo, mid), amber: rg(mid + 1, hi) }, { mid })); return r; };
+      const r = go(0, a.length - 1); S(5, `min = ${r[0]}, max = ${r[1]} with ${cmp} comparison(s) (a naive scan needs ${2 * (a.length - 1)}).`, { min: r[0], max: r[1] }, R(a, { indigo: a.indexOf(r[0]), emerald: a.indexOf(r[1]) })); return `min = ${r[0]}, max = ${r[1]}`; });
+
+  A(DC, 'Sort List (Merge Sort on a Linked List)', { arr: '4, 2, 1, 3' },
+    ['def sort_list(head):', '  if not head or not head.next: return head', '  slow, fast = head, head.next', '  while fast and fast.next: slow = slow.next; fast = fast.next.next  # find the middle', '  second = slow.next; slow.next = None  # cut', '  return merge(sort_list(head), sort_list(second))'],
+    ['ListNode* sortList(ListNode* head) {', '  if (!head || !head->next) return head;', '  ListNode *slow = head, *fast = head->next;', '  while (fast && fast->next) { slow = slow->next; fast = fast->next->next; } // find the middle', '  ListNode* second = slow->next; slow->next = nullptr; // cut', '  return merge(sortList(head), sortList(second)); }'],
+    (I, S) => { const a = N(I.arr, 7);
+      const go = (arr, depth) => { if (arr.length <= 1) return arr; const mid = (arr.length + 1) >> 1, x = arr.slice(0, mid), y = arr.slice(mid);
+        S(4, `Level ${depth}: slow/fast pointers find the middle -> cut ${J(arr)} into ${J(x)} and ${J(y)}.`, { Depth: depth }, T('first half') + LL(x, { indigo: all(x) }) + T('second half') + LL(y, { amber: all(y) }));
+        const sx = go(x, depth + 1), sy = go(y, depth + 1), m = sx.concat(sy).sort(asc); S(5, `Level ${depth}: merge sorted ${J(sx)} and ${J(sy)} -> ${J(m)}.`, { Depth: depth }, T('merged') + LL(m, { emerald: all(m) })); return m; };
+      S(0, 'Merge sort suits linked lists: splitting and merging only rewire pointers.', {}, LL(a)); return J(go(a, 0)); });
+
+  A(DC, 'Different Ways to Add Parentheses', { expr: '2*3-4' },
+    ['def ways(s):', '  if s.isdigit(): return [int(s)]', '  res = []', '  for i, ch in enumerate(s):', "    if ch in '+-*':  # split at every operator", '      for a in ways(s[:i]):', '        for b in ways(s[i + 1:]):', "          res.append(a + b if ch == '+' else a - b if ch == '-' else a * b)", '  return res'],
+    ['vector<int> ways(string s) {', '  if (s.find_first_of("+-*") == string::npos) return {stoi(s)};', '  vector<int> res;', '  for (int i = 0; i < (int)s.size(); i++) { char ch = s[i];', "    if (ch == '+' || ch == '-' || ch == '*') // split at every operator", '      for (int a : ways(s.substr(0, i)))', '        for (int b : ways(s.substr(i + 1)))', "          res.push_back(ch == '+' ? a + b : ch == '-' ? a - b : a * b); }", '  return res; }'],
+    (I, S) => { const s = String(I.expr || '').replace(/[^0-9+\-*]/g, '').slice(0, 9); if (!/^\d+([+\-*]\d+)*$/.test(s)) throw new Error('Enter an expression like 2*3-4 (digits and + - * only).'); if ((s.match(/[+\-*]/g) || []).length > 3) throw new Error('Use at most 3 operators.'); let n = 0;
+      const go = e => { if (/^\d+$/.test(e)) return [Number(e)]; const res = []; for (let i = 0; i < e.length; i++) { const ch = e[i]; if ('+-*'.indexOf(ch) < 0) continue; const lf = go(e.slice(0, i)), rt = go(e.slice(i + 1)); lf.forEach(x => rt.forEach(y => res.push(ch === '+' ? x + y : ch === '-' ? x - y : x * y)));
+          if (n++ < 40) S(7, `In "${e}" split at "${ch}": left "${e.slice(0, i)}" gives ${J(lf)}, right "${e.slice(i + 1)}" gives ${J(rt)} -> combine every pair.`, { Expr: e, Split: ch }, R(e.split(''), { indigo: rg(0, i - 1), rose: i, amber: rg(i + 1, e.length - 1) }) + C(`results for "${e}" so far:`, res)); }
+        return res; };
+      const r = go(s).sort(asc); S(8, `${r.length} way(s) to parenthesise "${s}".`, { Count: r.length }, C('all results:', r)); return J(r); });
+
+  A(DC, 'Build Tree from Preorder + Inorder', { preorder: '3, 9, 20, 15, 7', inorder: '9, 3, 15, 20, 7' },
+    ['def build(pre, ino):', '  if not pre: return None', '  root = TreeNode(pre[0])  # first preorder value is the root', '  k = ino.index(pre[0])  # everything left of it in inorder = left subtree', '  root.left = build(pre[1:k + 1], ino[:k])', '  root.right = build(pre[k + 1:], ino[k + 1:])', '  return root'],
+    ['TreeNode* build(vector<int> pre, vector<int> ino) {', '  if (pre.empty()) return nullptr;', '  TreeNode* root = new TreeNode(pre[0]); // first preorder value is the root', '  int k = find(ino.begin(), ino.end(), pre[0]) - ino.begin(); // everything left of it in inorder = left subtree', '  root->left = build({pre.begin() + 1, pre.begin() + k + 1}, {ino.begin(), ino.begin() + k});', '  root->right = build({pre.begin() + k + 1, pre.end()}, {ino.begin() + k + 1, ino.end()});', '  return root; }'],
+    (I, S) => { const pre = N(I.preorder, 7), ino = N(I.inorder, 7); if (pre.length !== ino.length || pre.slice().sort(asc).join() !== ino.slice().sort(asc).join() || new Set(pre).size !== pre.length) throw new Error('preorder and inorder must contain the same distinct values.'); const v = Array(7).fill(null), done = [];
+      const go = (p, q, idx) => { if (!p.length) return; if (idx >= 7) throw new Error('This tree is deeper than 3 levels - the view draws 3 levels only.'); const root = p[0], k = q.indexOf(root); if (k < 0) throw new Error('These two traversals do not describe the same tree.'); v[idx] = root; done.push(idx);
+        S(3, `Root = first preorder value ${root}. In inorder, ${J(q.slice(0, k))} is its left subtree and ${J(q.slice(k + 1))} its right subtree.`, { Root: root, LeftSize: k }, T('preorder') + R(p, { emerald: 0, indigo: rg(1, k), amber: rg(k + 1, p.length - 1) }) + T('inorder') + R(q, { indigo: rg(0, k - 1), emerald: k, amber: rg(k + 1, q.length - 1) }) + TR(v, { emerald: done.slice(), amber: idx })); go(p.slice(1, k + 1), q.slice(0, k), 2 * idx + 1); go(p.slice(k + 1), q.slice(k + 1), 2 * idx + 2); };
+      go(pre, ino, 0); S(6, 'Tree rebuilt: preorder picks the roots, inorder splits left / right.', { Nodes: pre.length }, TR(v, { emerald: done.slice() })); return 'Level order: ' + v.filter(x => x !== null).join(', '); });
+
+  A(DC, 'Longest Substring with At Least K Repeating', { str: 'ababbc', k: 2 },
+    ['def longest(s):', '  if len(s) < k: return 0', '  for ch in set(s):', '    if s.count(ch) < k:  # ch can never be inside a valid substring', '      return max(longest(part) for part in s.split(ch))  # divide at that character', '  return len(s)  # every character appears >= k times'],
+    ['int longest(const string& s, int k) {', '  if ((int)s.size() < k) return 0;', "  int cnt[26] = {0}; for (char ch : s) cnt[ch - 'a']++;", "  for (int i = 0; i < (int)s.size(); i++) if (cnt[s[i] - 'a'] < k) { // s[i] can never be inside a valid substring", '    int best = 0, st = 0; for (int j = 0; j <= (int)s.size(); j++) if (j == (int)s.size() || s[j] == s[i]) { best = max(best, longest(s.substr(st, j - st), k)); st = j + 1; } return best; } // divide at that character', '  return s.size(); } // every character appears >= k times'],
+    (I, S) => { const s0 = W(I.str, 10), k = Math.max(1, Math.floor(+I.k) || 2); let n = 0;
+      const go = s => { if (s.length < k) { if (s.length && n++ < 30) S(1, `"${s}" is shorter than k = ${k} -> 0.`, { Part: s }, R(s.split(''), { dim: rg(0, s.length - 1) })); return 0; } const cnt = {}; s.split('').forEach(c => { cnt[c] = (cnt[c] || 0) + 1; }); const bad = Object.keys(cnt).find(c => cnt[c] < k);
+        if (!bad) { if (n++ < 30) S(5, `In "${s}" every character appears >= ${k} times -> valid, length ${s.length}.`, { Part: s, Length: s.length }, R(s.split(''), { emerald: rg(0, s.length - 1) })); return s.length; }
+        const parts = s.split(bad); if (n++ < 30) S(4, `In "${s}" the character "${bad}" appears only ${cnt[bad]} time(s) < ${k} -> it can never be inside the answer. Split there: ${parts.filter(Boolean).map(p => '"' + p + '"').join(', ') || 'nothing left'}.`, { Part: s, Split: bad }, R(s.split(''), { rose: s.split('').map((c, i) => c === bad ? i : -1) })); return Math.max(0, ...parts.map(p => go(p))); };
+      const ans = go(s0); S(5, `Longest valid substring = ${ans}.`, { Result: ans }, R(s0.split(''))); return 'Length = ' + ans; });
+
+  A(DC, 'Tower of Hanoi', { n: 3 },
+    ['def hanoi(n, src, dst, tmp):', '  if n == 0: return', '  hanoi(n - 1, src, tmp, dst)  # move the n-1 smaller disks out of the way', '  moves.append((n, src, dst))  # move the biggest disk', '  hanoi(n - 1, tmp, dst, src)  # put the n-1 disks back on top'],
+    ['void hanoi(int n, char src, char dst, char tmp) {', '  if (n == 0) return;', '  hanoi(n - 1, src, tmp, dst); // move the n-1 smaller disks out of the way', '  moves.push_back({n, src, dst}); // move the biggest disk', '  hanoi(n - 1, tmp, dst, src); } // put the n-1 disks back on top'],
+    (I, S) => { const n = Math.max(1, Math.min(4, Math.floor(+I.n) || 3)), pegs = { A: rg(1, n).reverse(), B: [], C: [] }; let mv = 0;
+      const D = () => ['A', 'B', 'C'].map(p => C(`peg ${p} (bottom → top):`, pegs[p])).join('');
+      S(0, `Move ${n} disks from A to C. To move n disks: move n-1 out of the way, move the biggest, then put the n-1 back on top.`, { n }, D());
+      const go = (k, src, dst, tmp) => { if (!k) return; go(k - 1, src, tmp, dst); pegs[dst].push(pegs[src].pop()); mv++; S(3, `Move ${mv}: disk ${k} from ${src} to ${dst}.`, { Move: mv, Disk: k }, D()); go(k - 1, tmp, dst, src); };
+      go(n, 'A', 'C', 'B'); return `${mv} moves (2^${n} - 1)`; });
+
+  loadPattern(curPid);
+})();
+</script>
 
 
 
