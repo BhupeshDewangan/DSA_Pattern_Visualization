@@ -5047,6 +5047,481 @@ function toggleTheme() {
 
 
 
+<script>
+/* ===== PACK 5: patterns 18, 19, 20, 21 -> 15 variants each (needs Pack 1 engine above) ===== */
+(function () {
+  if (!window.VX) { console.error('Variant Pack 5 needs Pack 1 (VX engine) pasted above it.'); return; }
+  const { add: A, N, W, J, R, T, C, rg } = VX;
+  const asc = (x, y) => x - y, sm = a => a.reduce((x, y) => x + y, 0), all = a => rg(0, a.length - 1);
+  const stl = document.createElement('style'); stl.textContent = 'html[data-theme="light"] svg [fill="#9f1239"]{fill:#fecdd3}'; document.head.appendChild(stl);
+
+  /* ---------- tree helpers ---------- */
+  const NC = { '': ['#1e293b', '#475569'], emerald: ['#065f46', '#10b981'], amber: ['#b45309', '#fbbf24'], indigo: ['#312e81', '#818cf8'], rose: ['#9f1239', '#f43f5e'] };
+  const pick = (col, i) => { let c = ''; for (const k in (col || {})) if ((Array.isArray(col[k]) ? col[k] : [col[k]]).indexOf(i) > -1) c = k; return NC[c] ? c : ''; };
+  const node = (x, y, text, c, sub) => `<g><circle cx="${x}" cy="${y}" r="17" fill="${NC[c][0]}" stroke="${NC[c][1]}" stroke-width="3"/><text x="${x}" y="${y + 5}" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">${esc(text)}</text>${sub !== undefined && sub !== '' ? `<text x="${x}" y="${y + 31}" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="bold">${esc(sub)}</text>` : ''}</g>`;
+  const TPOS = [[200, 24], [110, 78], [290, 78], [65, 132], [155, 132], [245, 132], [335, 132]];
+  const PT = s => { const v = String(s || '').split(',').map(x => x.trim()).filter(x => x !== '').slice(0, 7).map(x => /^(x|null|#|-)$/i.test(x) ? null : Number(x));
+    if (!v.length || v[0] === null || v.some(x => x !== null && isNaN(x))) throw new Error('Enter up to 7 values in level order, e.g. 8, 4, 12, 2, 6, 10, 14  (x = no node)');
+    v.forEach((x, i) => { if (i && v[(i - 1) >> 1] === null) v[i] = null; }); return v; };
+  const TR = (v, col, lab) => { lab = lab || {}; let h = '<svg viewBox="0 0 400 172" style="width:100%;max-width:380px;">';
+    v.forEach((x, i) => { if (i && x !== null) { const p = TPOS[(i - 1) >> 1]; h += `<line x1="${p[0]}" y1="${p[1]}" x2="${TPOS[i][0]}" y2="${TPOS[i][1]}" stroke="#475569" stroke-width="2.5"/>`; } });
+    v.forEach((x, i) => { if (x !== null) h += node(TPOS[i][0], TPOS[i][1], x, pick(col, i), lab[i]); });
+    return h + '</svg>'; };
+  const bstOK = v => (function go(i, lo, hi) { return i >= v.length || v[i] === null || (v[i] > lo && v[i] < hi && go(2 * i + 1, lo, v[i]) && go(2 * i + 2, v[i], hi)); })(0, -Infinity, Infinity);
+  const BV = s => { const v = PT(s); if (!bstOK(v)) throw new Error('These values are not a valid BST in level order. Try: 8, 4, 12, 2, 6, 10, 14'); return v; };
+
+  /* =================== 18 · KADANE (+13) =================== */
+  const KD = 'kadane';
+  A(KD, 'Maximum Product Subarray', { arr: '2, 3, -2, 4, -1' },
+    ['hi = lo = best = nums[0]', 'for x in nums[1:]:', '  if x < 0: hi, lo = lo, hi  # a negative swaps the roles', '  hi = max(x, hi * x)', '  lo = min(x, lo * x)', '  best = max(best, hi)', 'return best'],
+    ['int hi = nums[0], lo = nums[0], best = nums[0];', 'for (int i = 1; i < (int)nums.size(); i++) { int x = nums[i];', '  if (x < 0) swap(hi, lo); // a negative swaps the roles', '  hi = max(x, hi * x);', '  lo = min(x, lo * x);', '  best = max(best, hi); }', 'return best;'],
+    (I, S) => { const a = N(I.arr); let hi = a[0], lo = a[0], best = a[0];
+      S(0, `Start: max product = min product = best = ${a[0]}.`, { hi, lo, best }, R(a, { amber: 0 }));
+      for (let i = 1; i < a.length; i++) { const x = a[i], sw = x < 0; if (sw) { const t = hi; hi = lo; lo = t; } hi = Math.max(x, hi * x); lo = Math.min(x, lo * x); best = Math.max(best, hi);
+        S(sw ? 2 : 3, `x = ${x}${sw ? ' is negative -> swap max/min first' : ''}: max ending here = ${hi}, min ending here = ${lo}. Best = ${best}.`, { i, hi, lo, best }, R(a, { dim: rg(0, i - 1), amber: i }, { i }) + T(`max-ending-here = ${hi}   |   min-ending-here = ${lo}   |   best = ${best}`)); }
+      S(6, `Maximum product = ${best}.`, { best }, R(a)); return 'Max product = ' + best; });
+
+  A(KD, 'Maximum Sum Circular Subarray', { arr: '5, -3, 5' },
+    ['total = 0; cur_max = cur_min = 0; best_max = -inf; best_min = inf', 'for x in nums:', '  cur_max = max(x, cur_max + x); best_max = max(best_max, cur_max)', '  cur_min = min(x, cur_min + x); best_min = min(best_min, cur_min)', '  total += x', 'if best_max < 0: return best_max  # all negative', 'return max(best_max, total - best_min)  # normal OR wrap-around'],
+    ['int total = 0, curMax = 0, curMin = 0, bestMax = INT_MIN, bestMin = INT_MAX;', 'for (int x : nums) {', '  curMax = max(x, curMax + x); bestMax = max(bestMax, curMax);', '  curMin = min(x, curMin + x); bestMin = min(bestMin, curMin);', '  total += x; }', 'if (bestMax < 0) return bestMax; // all negative', 'return max(bestMax, total - bestMin); // normal OR wrap-around'],
+    (I, S) => { const a = N(I.arr); let tot = 0, cM = 0, cm = 0, bM = -Infinity, bm = Infinity;
+      a.forEach((x, i) => { cM = Math.max(x, cM + x); bM = Math.max(bM, cM); cm = Math.min(x, cm + x); bm = Math.min(bm, cm); tot += x;
+        S(3, `x = ${x}: max-ending-here ${cM} (best ${bM}), min-ending-here ${cm} (best ${bm}), total ${tot}.`, { i, bestMax: bM, bestMin: bm, total: tot }, R(a, { dim: rg(0, i - 1), amber: i }, { i }) + T(`best max = ${bM}   |   best min = ${bm}   |   total = ${tot}`)); });
+      const wrap = tot - bm, ans = bM < 0 ? bM : Math.max(bM, wrap);
+      S(bM < 0 ? 5 : 6, bM < 0 ? `Everything is negative -> the answer is the largest single element ${bM}.` : `Normal best = ${bM}; wrap-around best = total - min subarray = ${tot} - (${bm}) = ${wrap}. Answer = ${ans}.`, { Result: ans }, R(a)); return 'Max circular sum = ' + ans; });
+
+  A(KD, 'Minimum Subarray Sum', { arr: '3, -4, 2, -3, -1, 7, -5' },
+    ['cur = best = nums[0]', 'for x in nums[1:]:', '  cur = min(x, cur + x)  # extend or restart (mirror of Kadane)', '  best = min(best, cur)', 'return best'],
+    ['int cur = nums[0], best = nums[0];', 'for (int i = 1; i < (int)nums.size(); i++) {', '  cur = min(nums[i], cur + nums[i]); // extend or restart (mirror of Kadane)', '  best = min(best, cur); }', 'return best;'],
+    (I, S) => { const a = N(I.arr); let cur = a[0], best = a[0], cs = 0, bs = 0, be = 0;
+      S(0, `Start: cur = best = ${a[0]}.`, { cur, best }, R(a, { amber: 0 }));
+      for (let i = 1; i < a.length; i++) { const ext = cur + a[i], rs = a[i] < ext; cur = rs ? a[i] : ext; if (rs) cs = i; if (cur < best) { best = cur; bs = cs; be = i; }
+        S(2, rs ? `The running sum was positive baggage -> restart at ${a[i]}.` : `Extend: cur = ${cur}.`, { i, cur, best }, R(a, { indigo: rg(cs, i - 1), amber: i }, { i }) + T(`cur = ${cur}   |   best (min) = ${best}`)); }
+      S(4, `Minimum subarray sum = ${best} from ${J(a.slice(bs, be + 1))}.`, { best }, R(a, { emerald: rg(bs, be) })); return 'Min sum = ' + best; });
+
+  A(KD, 'Maximum Absolute Sum of Any Subarray', { arr: '1, -3, 2, 3, -4' },
+    ['hi = lo = best = 0', 'for x in nums:', '  hi = max(0, hi + x)  # best positive run', '  lo = min(0, lo + x)  # best negative run', '  best = max(best, hi, -lo)', 'return best'],
+    ['int hi = 0, lo = 0, best = 0;', 'for (int x : nums) {', '  hi = max(0, hi + x); // best positive run', '  lo = min(0, lo + x); // best negative run', '  best = max({best, hi, -lo}); }', 'return best;'],
+    (I, S) => { const a = N(I.arr); let hi = 0, lo = 0, best = 0;
+      a.forEach((x, i) => { hi = Math.max(0, hi + x); lo = Math.min(0, lo + x); best = Math.max(best, hi, -lo);
+        S(4, `x = ${x}: best positive run = ${hi}, best negative run = ${lo} -> best |sum| = ${best}.`, { i, hi, lo, best }, R(a, { dim: rg(0, i - 1), amber: i }, { i }) + T(`hi = ${hi}   |   lo = ${lo}   |   best = ${best}`)); });
+      S(5, `Maximum absolute subarray sum = ${best}.`, { best }, R(a)); return 'Max |sum| = ' + best; });
+
+  A(KD, 'Longest Turbulent Subarray', { arr: '9, 4, 2, 10, 7, 8, 8, 1, 9' },
+    ['inc = dec = best = 1', 'for i in range(1, len(a)):', '  if a[i] > a[i - 1]: inc, dec = dec + 1, 1', '  elif a[i] < a[i - 1]: dec, inc = inc + 1, 1', '  else: inc = dec = 1  # equal: restart', '  best = max(best, inc, dec)', 'return best'],
+    ['int inc = 1, dec = 1, best = 1;', 'for (int i = 1; i < (int)a.size(); i++) {', '  if (a[i] > a[i - 1]) { inc = dec + 1; dec = 1; }', '  else if (a[i] < a[i - 1]) { dec = inc + 1; inc = 1; }', '  else inc = dec = 1; // equal: restart', '  best = max({best, inc, dec}); }', 'return best;'],
+    (I, S) => { const a = N(I.arr); let inc = 1, dec = 1, best = 1, bs = 0, be = 0;
+      for (let i = 1; i < a.length; i++) { let ln; if (a[i] > a[i - 1]) { inc = dec + 1; dec = 1; ln = 2; } else if (a[i] < a[i - 1]) { dec = inc + 1; inc = 1; ln = 3; } else { inc = dec = 1; ln = 4; }
+        const len = Math.max(inc, dec); if (len > best) { best = len; be = i; bs = i - len + 1; }
+        S(ln, ln === 4 ? 'Equal neighbours -> the turbulence breaks, restart.' : `${a[i - 1]} ${ln === 2 ? '<' : '>'} ${a[i]}: this ${ln === 2 ? 'rise' : 'fall'} extends a run that ended with a ${ln === 2 ? 'fall' : 'rise'} -> length ${len}.`, { i, inc, dec, best }, R(a, { indigo: rg(i - len + 1, i - 1), amber: i }, { i }) + T(`ends-with-rise = ${inc}   |   ends-with-fall = ${dec}   |   best = ${best}`)); }
+      S(6, `Longest turbulent subarray = ${best}.`, { best }, R(a, { emerald: rg(bs, be) })); return 'Max length = ' + best; });
+
+  A(KD, 'Max Subarray Sum with One Deletion', { arr: '1, -2, 0, 3' },
+    ['keep = nums[0]; drop = -inf; best = nums[0]  # keep: no deletion yet, drop: one deletion used', 'for x in nums[1:]:', '  drop = max(drop + x, keep)  # extend, or delete x itself', '  keep = max(keep + x, x)', '  best = max(best, keep, drop)', 'return best'],
+    ['long long keep = nums[0], drop = LLONG_MIN / 2, best = nums[0]; // keep: no deletion yet, drop: one deletion used', 'for (int i = 1; i < (int)nums.size(); i++) { long long x = nums[i];', '  drop = max(drop + x, keep); // extend, or delete x itself', '  keep = max(keep + x, x);', '  best = max({best, keep, drop}); }', 'return best;'],
+    (I, S) => { const a = N(I.arr), sh = x => x === -Infinity ? '-∞' : x; let keep = a[0], drop = -Infinity, best = a[0];
+      S(0, `keep = best sum ending here with no deletion = ${a[0]}; drop = with exactly one deletion (not possible yet).`, { keep, drop: '-inf', best }, R(a, { amber: 0 }));
+      for (let i = 1; i < a.length; i++) { const x = a[i], d1 = drop + x, nd = Math.max(d1, keep), nk = Math.max(keep + x, x); best = Math.max(best, nk, nd);
+        S(2, `x = ${x}: drop = max(extend ${sh(d1)}, delete x itself -> ${keep}) = ${nd}; keep = max(${keep} + ${x}, ${x}) = ${nk}.`, { i, keep: nk, drop: nd, best }, R(a, { dim: rg(0, i - 1), amber: i }, { i }) + T(`keep = ${nk}   |   drop = ${nd}   |   best = ${best}`)); drop = nd; keep = nk; }
+      S(5, `Best sum with at most one deletion = ${best}.`, { best }, R(a)); return 'Max sum = ' + best; });
+
+  A(KD, 'Best Sightseeing Pair', { arr: '8, 1, 5, 2, 6' },
+    ['best_left = v[0] + 0; best = -inf  # best (v[i] + i) so far', 'for j in range(1, len(v)):', '  best = max(best, best_left + v[j] - j)', '  best_left = max(best_left, v[j] + j)', 'return best'],
+    ['int bestLeft = v[0] + 0, best = INT_MIN; // best (v[i] + i) so far', 'for (int j = 1; j < (int)v.size(); j++) {', '  best = max(best, bestLeft + v[j] - j);', '  bestLeft = max(bestLeft, v[j] + j); }', 'return best;'],
+    (I, S) => { const v = N(I.arr); if (v.length < 2) throw new Error('Need at least 2 spots.'); let bl = v[0], bi = 0, best = -Infinity, pi = 0, pj = 1;
+      for (let j = 1; j < v.length; j++) { const sc = bl + v[j] - j; if (sc > best) { best = sc; pi = bi; pj = j; }
+        S(2, `j = ${j}: best left part (v[i] + i) = ${bl} from i = ${bi}; right part v[j] - j = ${v[j] - j} -> score ${sc}. Best = ${best}.`, { j, bestLeft: bl, Score: sc, best }, R(v, { indigo: bi, amber: j }, { i: bi, j })); if (v[j] + j > bl) { bl = v[j] + j; bi = j; } }
+      S(4, `Best pair (i = ${pi}, j = ${pj}): ${v[pi]} + ${v[pj]} + ${pi} - ${pj} = ${best}.`, { best }, R(v, { emerald: [pi, pj] })); return 'Max score = ' + best; });
+
+  const runs = (a, S, ext, gain, first, unit) => { let cur = first(a[0]), best = cur, cs = 0, bs = 0, be = cur ? 0 : -1;
+    S(0, `Start: ${unit} = ${cur}.`, { cur, best }, R(a, { amber: 0 }));
+    for (let i = 1; i < a.length; i++) { const e = ext(a, i); if (e) cur += gain(a[i]); else { cur = first(a[i]); cs = i; } if (cur > best) { best = cur; bs = cs; be = i; }
+      S(2, e ? `Index ${i} continues the run -> ${unit} = ${cur}.` : `Index ${i} cannot continue the run -> start over, ${unit} = ${cur}.`, { i, cur, best }, R(a, { indigo: rg(cs, i - 1), [e ? 'emerald' : 'rose']: i }, { i }) + T(`current ${unit} = ${cur}   |   best = ${best}`)); }
+    S(4, `Best ${unit} = ${best}.`, { best }, R(a, { emerald: rg(bs, be) })); return best; };
+
+  A(KD, 'Longest Continuous Increasing Run', { arr: '1, 3, 5, 4, 7' },
+    ['cur = best = 1', 'for i in range(1, len(a)):', '  cur = cur + 1 if a[i] > a[i - 1] else 1  # extend or restart', '  best = max(best, cur)', 'return best'],
+    ['int cur = 1, best = 1;', 'for (int i = 1; i < (int)a.size(); i++) {', '  cur = a[i] > a[i - 1] ? cur + 1 : 1; // extend or restart', '  best = max(best, cur); }', 'return best;'],
+    (I, S) => 'Max length = ' + runs(N(I.arr), S, (a, i) => a[i] > a[i - 1], () => 1, () => 1, 'run length'));
+
+  A(KD, 'Max Consecutive Ones', { arr: '1, 1, 0, 1, 1, 1' },
+    ['cur = best = 0', 'for x in nums:', '  cur = cur + 1 if x == 1 else 0  # extend or reset', '  best = max(best, cur)', 'return best'],
+    ['int cur = 0, best = 0;', 'for (int x : nums) {', '  cur = x == 1 ? cur + 1 : 0; // extend or reset', '  best = max(best, cur); }', 'return best;'],
+    (I, S) => 'Max ones = ' + runs(N(I.arr).map(x => x ? 1 : 0), S, (a, i) => a[i] === 1 && a[i - 1] === 1, () => 1, x => x, 'streak of ones'));
+
+  A(KD, 'Flip One Subarray to Maximize 1s', { arr: '1, 0, 0, 1, 0, 0, 1' },
+    ['ones = sum(a); cur = gain = 0', 'for x in a:', '  v = 1 if x == 0 else -1  # flipping a 0 gains a one, flipping a 1 loses one', '  cur = max(v, cur + v)  # Kadane on the gain array', '  gain = max(gain, cur)', 'return ones + gain'],
+    ['int ones = accumulate(a.begin(), a.end(), 0), cur = 0, gain = 0;', 'for (int x : a) {', '  int v = x == 0 ? 1 : -1; // flipping a 0 gains a one, flipping a 1 loses one', '  cur = max(v, cur + v); // Kadane on the gain array', '  gain = max(gain, cur); }', 'return ones + gain;'],
+    (I, S) => { const a = N(I.arr).map(x => x ? 1 : 0), g = a.map(x => x ? -1 : 1), ones = sm(a); let cur = 0, gain = 0, cs = 0, bs = 0, be = -1;
+      S(0, `There are ${ones} ones now. Flipping a 0 gains +1, flipping a 1 costs -1 -> find the max-sum subarray of the gain array.`, { ones }, T('bits') + R(a) + T('gain if flipped') + R(g));
+      g.forEach((v, i) => { if (v > cur + v) { cur = v; cs = i; } else cur += v; if (cur > gain) { gain = cur; bs = cs; be = i; }
+        S(3, `gain[${i}] = ${v}: best gain ending here = ${cur}. Best overall = ${gain}.`, { i, cur, gain }, T('bits') + R(a, { amber: i }) + T('gain if flipped') + R(g, { indigo: rg(cs, i) }, { i })); });
+      S(5, gain ? `Flip indices ${bs}..${be} -> ${ones} + ${gain} = ${ones + gain} ones.` : 'No flip helps.', { Result: ones + gain }, R(a, { emerald: rg(bs, be) })); return 'Max ones = ' + (ones + gain); });
+
+  A(KD, 'Longest Subarray with Positive Product', { arr: '1, -2, -3, 4' },
+    ['pos = neg = best = 0  # longest subarray ending here with positive / negative product', 'for x in nums:', '  if x == 0: pos = neg = 0', '  elif x > 0: pos += 1; neg = neg + 1 if neg else 0', '  else: pos, neg = (neg + 1 if neg else 0), pos + 1  # a negative swaps the roles', '  best = max(best, pos)', 'return best'],
+    ['int pos = 0, neg = 0, best = 0; // longest subarray ending here with positive / negative product', 'for (int x : nums) {', '  if (x == 0) pos = neg = 0;', '  else if (x > 0) { pos++; neg = neg ? neg + 1 : 0; }', '  else { int p = neg ? neg + 1 : 0; neg = pos + 1; pos = p; } // a negative swaps the roles', '  best = max(best, pos); }', 'return best;'],
+    (I, S) => { const a = N(I.arr); let pos = 0, neg = 0, best = 0;
+      a.forEach((x, i) => { let ln; if (x === 0) { pos = neg = 0; ln = 2; } else if (x > 0) { pos++; neg = neg ? neg + 1 : 0; ln = 3; } else { const p = neg ? neg + 1 : 0; neg = pos + 1; pos = p; ln = 4; } best = Math.max(best, pos);
+        S(ln, ln === 2 ? 'Zero kills every product -> reset both lengths.' : (ln === 3 ? `Positive ${x}: both lengths grow (the negative one only if it exists).` : `Negative ${x}: a positive product becomes negative and vice versa -> swap roles.`), { i, pos, neg, best }, R(a, { indigo: rg(i - pos + 1, i - 1), amber: i }, { i }) + T(`positive-length = ${pos}   |   negative-length = ${neg}   |   best = ${best}`)); });
+      S(6, `Longest subarray with a positive product = ${best}.`, { best }, R(a)); return 'Max length = ' + best; });
+
+  A(KD, 'Maximum Ascending Subarray Sum', { arr: '10, 20, 30, 5, 10, 50' },
+    ['cur = best = nums[0]', 'for i in range(1, len(nums)):', '  cur = cur + nums[i] if nums[i] > nums[i - 1] else nums[i]  # extend or restart', '  best = max(best, cur)', 'return best'],
+    ['int cur = nums[0], best = nums[0];', 'for (int i = 1; i < (int)nums.size(); i++) {', '  cur = nums[i] > nums[i - 1] ? cur + nums[i] : nums[i]; // extend or restart', '  best = max(best, cur); }', 'return best;'],
+    (I, S) => 'Max sum = ' + runs(N(I.arr), S, (a, i) => a[i] > a[i - 1], x => x, x => x, 'ascending sum'));
+
+  A(KD, 'Arithmetic Slices (Count)', { arr: '1, 2, 3, 4, 6, 8' },
+    ['cur = total = 0  # cur = arithmetic slices ending at i', 'for i in range(2, len(a)):', '  if a[i] - a[i - 1] == a[i - 1] - a[i - 2]: cur += 1  # extends every slice ending at i-1, plus one new', '  else: cur = 0', '  total += cur', 'return total'],
+    ['int cur = 0, total = 0; // cur = arithmetic slices ending at i', 'for (int i = 2; i < (int)a.size(); i++) {', '  if (a[i] - a[i - 1] == a[i - 1] - a[i - 2]) cur++; // extends every slice ending at i-1, plus one new', '  else cur = 0;', '  total += cur; }', 'return total;'],
+    (I, S) => { const a = N(I.arr); let cur = 0, tot = 0;
+      if (a.length < 3) { S(5, 'Fewer than 3 numbers -> no arithmetic slice.', { total: 0 }, R(a)); return 'Slices = 0'; }
+      for (let i = 2; i < a.length; i++) { const ok = a[i] - a[i - 1] === a[i - 1] - a[i - 2]; cur = ok ? cur + 1 : 0; tot += cur;
+        S(ok ? 2 : 3, ok ? `Differences match (${a[i] - a[i - 1]}): ${cur} slice(s) end at index ${i}. Total = ${tot}.` : `Differences ${a[i - 1] - a[i - 2]} and ${a[i] - a[i - 1]} differ -> restart.`, { i, cur, total: tot }, R(a, { [ok ? 'emerald' : 'rose']: [i - 2, i - 1, i] }, { i })); }
+      S(5, `Arithmetic slices = ${tot}.`, { total: tot }, R(a)); return 'Slices = ' + tot; });
+
+  /* =================== 19 · CYCLIC SORT (+13) =================== */
+  const CY = 'cyclic-sort';
+  const place = (a, home, S, ln, D) => { let i = 0, g = 0, sw = 0;
+    while (i < a.length && g++ < 80) { const j = home(a[i]);
+      if (j >= 0 && j < a.length && a[j] !== a[i]) { S(ln.sw, `${a[i]} belongs at index ${j} -> swap it with ${a[j]}.`, { i, j }, D(i, j)); const t = a[i]; a[i] = a[j]; a[j] = t; sw++; }
+      else { S(ln.next, j < 0 || j >= a.length ? `${a[i]} has no home slot -> leave it, i++.` : (j === i ? `${a[i]} is at home -> i++.` : `The home of ${a[i]} (index ${j}) already holds ${a[j]} -> duplicate, i++.`), { i }, D(i, -1)); i++; } }
+    return sw; };
+  const DR = (a, h) => (i, j) => R(a, { emerald: a.map((x, k) => h(x) === k ? k : -1), amber: i, indigo: j }, { i, j });
+  const PY1 = ['i = 0; n = len(nums)', 'while i < n:', '  j = nums[i] - 1  # home index of this value', '  if nums[i] != nums[j]: nums[i], nums[j] = nums[j], nums[i]', '  else: i += 1'];
+  const CP1 = ['int i = 0, n = nums.size();', 'while (i < n) {', '  int j = nums[i] - 1; // home index of this value', '  if (nums[i] != nums[j]) swap(nums[i], nums[j]);', '  else i++; }'];
+  const PYB = ['i = 0; n = len(nums)', 'while i < n:', '  j = nums[i] - 1  # home index (only values 1..n have one)', '  if 0 <= j < n and nums[i] != nums[j]: nums[i], nums[j] = nums[j], nums[i]', '  else: i += 1'];
+  const CPB = ['int i = 0, n = nums.size();', 'while (i < n) {', '  long long j = (long long)nums[i] - 1; // home index (only values 1..n have one)', '  if (j >= 0 && j < n && nums[i] != nums[j]) swap(nums[i], nums[j]);', '  else i++; }'];
+  const PY0 = ['i = 0; n = len(nums)', 'while i < n:', '  j = nums[i]  # value v belongs at index v', '  if 0 <= j < n and nums[i] != nums[j]: nums[i], nums[j] = nums[j], nums[i]', '  else: i += 1'];
+  const CP0 = ['int i = 0, n = nums.size();', 'while (i < n) {', '  int j = nums[i]; // value v belongs at index v', '  if (j >= 0 && j < n && nums[i] != nums[j]) swap(nums[i], nums[j]);', '  else i++; }'];
+  const in1N = a => { if (a.some(x => x !== Math.floor(x) || x < 1 || x > a.length)) throw new Error('Need whole numbers in the range 1..N (N = array length).'); };
+
+  A(CY, 'Find the Duplicate (N+1 Numbers in 1..N)', { arr: '1, 3, 4, 2, 2' },
+    PY1.concat(['return nums[-1]  # the last slot has no owner: it holds the extra copy']), CP1.concat(['return nums[n - 1]; // the last slot has no owner: it holds the extra copy']),
+    (I, S) => { const a = N(I.arr, 8); if (a.length < 2 || a.some(x => x !== Math.floor(x) || x < 1 || x > a.length - 1)) throw new Error('Need n + 1 whole numbers, each in the range 1..n.'); const h = x => x - 1;
+      place(a, h, S, { sw: 3, next: 4 }, DR(a, h)); const d = a[a.length - 1];
+      S(5, `Values 1..n have home slots 0..n-1; the last slot has no owner, so it holds the extra copy: ${d}.`, { Duplicate: d }, R(a, { emerald: a.map((x, k) => x - 1 === k ? k : -1), rose: a.length - 1 })); return 'Duplicate = ' + d; });
+
+  const cyc1 = (I, S, mode) => { const a = N(I.arr, 8), n = a.length; in1N(a); const h = x => x - 1;
+    place(a, h, S, { sw: 3, next: 4 }, DR(a, h)); const wrong = rg(0, n - 1).filter(i => a[i] !== i + 1), fin = R(a, { emerald: rg(0, n - 1).filter(i => a[i] === i + 1), rose: wrong });
+    if (mode === 'miss') { const out = wrong.map(i => i + 1); S(5, `Indices whose value is not index + 1: ${J(wrong)} -> missing numbers ${J(out)}.`, { Missing: J(out) }, fin); return 'Missing = ' + J(out); }
+    if (mode === 'dup') { const out = wrong.map(i => a[i]); S(5, `Slots holding the wrong value contain the duplicates: ${J(out)}.`, { Duplicates: J(out) }, fin); return 'Duplicates = ' + J(out); }
+    if (!wrong.length) { S(6, 'Every slot is correct -> nothing duplicated or missing.', {}, fin); return 'No mismatch'; }
+    const i = wrong[0]; S(6, `Index ${i} holds ${a[i]} instead of ${i + 1} -> duplicate = ${a[i]}, missing = ${i + 1}.`, { Duplicate: a[i], Missing: i + 1 }, fin); return `[duplicate ${a[i]}, missing ${i + 1}]`; };
+
+  A(CY, 'Find All Missing Numbers', { arr: '4, 3, 2, 7, 8, 2, 3, 1' },
+    PY1.concat(['return [i + 1 for i in range(n) if nums[i] != i + 1]']), CP1.concat(['vector<int> res; for (int k = 0; k < n; k++) if (nums[k] != k + 1) res.push_back(k + 1); return res;']), (I, S) => cyc1(I, S, 'miss'));
+  A(CY, 'Find All Duplicates', { arr: '4, 3, 2, 7, 8, 2, 3, 1' },
+    PY1.concat(['return [nums[i] for i in range(n) if nums[i] != i + 1]']), CP1.concat(['vector<int> res; for (int k = 0; k < n; k++) if (nums[k] != k + 1) res.push_back(nums[k]); return res;']), (I, S) => cyc1(I, S, 'dup'));
+  A(CY, 'Set Mismatch (Duplicate + Missing)', { arr: '1, 2, 2, 4' },
+    PY1.concat(['for i in range(n):', '  if nums[i] != i + 1: return [nums[i], i + 1]  # [duplicate, missing]']), CP1.concat(['for (int k = 0; k < n; k++)', '  if (nums[k] != k + 1) return {nums[k], k + 1}; // {duplicate, missing}']), (I, S) => cyc1(I, S, 'pair'));
+
+  A(CY, 'First Missing Positive', { arr: '3, 4, -1, 1' },
+    PYB.concat(['for i in range(n):', '  if nums[i] != i + 1: return i + 1', 'return n + 1']), CPB.concat(['for (int k = 0; k < n; k++)', '  if (nums[k] != k + 1) return k + 1;', 'return n + 1;']),
+    (I, S) => { const a = N(I.arr, 8).map(x => Math.floor(x)), n = a.length, h = x => (x >= 1 && x <= n ? x - 1 : -1);
+      place(a, h, S, { sw: 3, next: 4 }, DR(a, h)); let ans = n + 1; for (let i = 0; i < n; i++) if (a[i] !== i + 1) { ans = i + 1; break; }
+      S(ans <= n ? 6 : 7, ans <= n ? `Index ${ans - 1} does not hold ${ans} -> first missing positive = ${ans}.` : `1..${n} are all present -> the answer is ${n + 1}.`, { Result: ans }, R(a, { emerald: rg(0, n - 1).filter(i => a[i] === i + 1), rose: ans - 1 })); return 'First missing positive = ' + ans; });
+
+  A(CY, 'First K Missing Positives', { arr: '3, -1, 4, 5, 5', k: 3 },
+    PYB.concat(['missing = []; extra = set()', 'for i in range(n):', '  if len(missing) < k and nums[i] != i + 1: missing.append(i + 1); extra.add(nums[i])', 'x = n + 1', 'while len(missing) < k:', '  if x not in extra: missing.append(x)', '  x += 1', 'return missing']),
+    CPB.concat(['vector<int> missing; unordered_set<int> extra;', 'for (int t = 0; t < n; t++)', '  if ((int)missing.size() < k && nums[t] != t + 1) { missing.push_back(t + 1); extra.insert(nums[t]); }', 'int x = n + 1;', 'while ((int)missing.size() < k) {', '  if (!extra.count(x)) missing.push_back(x);', '  x++; }', 'return missing;']),
+    (I, S) => { const a = N(I.arr, 8).map(x => Math.floor(x)), n = a.length, k = Math.max(1, Math.min(6, Math.floor(+I.k) || 1)), h = x => (x >= 1 && x <= n ? x - 1 : -1);
+      place(a, h, S, { sw: 3, next: 4 }, DR(a, h)); const miss = [], extra = [];
+      for (let i = 0; i < n && miss.length < k; i++) if (a[i] !== i + 1) { miss.push(i + 1); extra.push(a[i]); S(7, `Index ${i} holds ${a[i]}, not ${i + 1} -> ${i + 1} is missing (remember the intruder ${a[i]}).`, { Missing: J(miss) }, R(a, { emerald: rg(0, n - 1).filter(j => a[j] === j + 1), rose: i }, { i }) + C('missing:', miss)); }
+      for (let x = n + 1; miss.length < k; x++) { const skip = extra.indexOf(x) > -1; if (!skip) miss.push(x); S(10, skip ? `${x} is beyond the array but it IS present (it was an intruder) -> skip.` : `${x} is beyond the array and not present -> missing.`, { Missing: J(miss) }, R(a) + C('missing:', miss)); }
+      S(12, `First ${k} missing positives = ${J(miss)}.`, { Result: J(miss) }, C('missing:', miss)); return J(miss); });
+
+  A(CY, 'Missing Number (XOR Trick)', { arr: '3, 0, 1' },
+    ['x = len(nums)', 'for i, v in enumerate(nums):', '  x ^= i ^ v  # every index and value that both exist cancel out', 'return x'],
+    ['int x = nums.size();', 'for (int i = 0; i < (int)nums.size(); i++)', '  x ^= i ^ nums[i]; // every index and value that both exist cancel out', 'return x;'],
+    (I, S) => { const a = N(I.arr, 8).map(x => Math.abs(Math.floor(x))); let x = a.length;
+      S(0, `Start with x = n = ${x}. XOR every index and every value: pairs that both exist cancel (v ^ v = 0).`, { x }, R(a));
+      a.forEach((v, i) => { const o = x; x ^= i ^ v; S(2, `x = ${o} ^ ${i} ^ ${v} = ${x}.`, { i, v, x }, R(a, { dim: rg(0, i - 1), amber: i }, { i })); });
+      S(3, `Only the missing number has no partner -> ${x}.`, { Result: x }, R(a)); return 'Missing number = ' + x; });
+
+  A(CY, 'Find Duplicates by Sign Marking', { arr: '4, 3, 2, 7, 8, 2, 3, 1' },
+    ['res = []', 'for x in nums:', '  j = abs(x) - 1  # use the value as an index', '  if nums[j] < 0: res.append(abs(x))  # visited before -> duplicate', '  else: nums[j] = -nums[j]  # mark "seen"', 'return res'],
+    ['vector<int> res;', 'for (int x : nums) {', '  int j = abs(x) - 1; // use the value as an index', '  if (nums[j] < 0) res.push_back(abs(x)); // visited before -> duplicate', '  else nums[j] = -nums[j]; } // mark "seen"', 'return res;'],
+    (I, S) => { const a = N(I.arr, 8), n = a.length, res = []; in1N(a);
+      for (let i = 0; i < n; i++) { const v = Math.abs(a[i]), j = v - 1;
+        if (a[j] < 0) { res.push(v); S(3, `Value ${v} -> index ${j} is already negative -> ${v} was seen before: duplicate.`, { i, j }, R(a, { amber: i, rose: j }, { i, j }) + C('duplicates:', res)); }
+        else { a[j] = -a[j]; S(4, `Value ${v} -> flip the sign at index ${j} to mark "${v} seen".`, { i, j }, R(a, { amber: i, indigo: j }, { i, j }) + C('duplicates:', res)); } }
+      S(5, 'The array itself served as the hash set (O(1) extra space).', { Result: J(res) }, R(a) + C('duplicates:', res)); return 'Duplicates = ' + J(res); });
+
+  A(CY, 'Cyclic Sort (Values 0..N-1)', { arr: '2, 0, 3, 1, 4' },
+    PY0.concat(['return nums']), CP0.concat(['return nums;']),
+    (I, S) => { const a = N(I.arr, 8), n = a.length; if (a.some(x => x !== Math.floor(x) || x < 0 || x > n - 1)) throw new Error('Need whole numbers in the range 0..N-1.'); const h = x => x, sw = place(a, h, S, { sw: 3, next: 4 }, DR(a, h));
+      S(5, `Sorted with ${sw} swap(s).`, { Result: J(a) }, R(a, { emerald: all(a) })); return J(a); });
+
+  A(CY, 'Minimum Swaps to Sort (Cycle Count)', { arr: '4, 3, 1, 2' },
+    ['pos = sorted(range(len(a)), key=lambda i: a[i])  # pos[k] = index of the k-th smallest', 'seen = [False] * len(a); swaps = 0', 'for i in range(len(a)):', '  size = 0; j = i', '  while not seen[j]:', '    seen[j] = True; j = pos[j]; size += 1  # walk one cycle', '  if size > 1: swaps += size - 1  # a cycle of k needs k - 1 swaps', 'return swaps'],
+    ['int n = a.size(); vector<int> pos(n); iota(pos.begin(), pos.end(), 0); sort(pos.begin(), pos.end(), [&](int x, int y) { return a[x] < a[y]; });', 'vector<bool> seen(n); int swaps = 0;', 'for (int i = 0; i < n; i++) {', '  int size = 0, j = i;', '  while (!seen[j]) {', '    seen[j] = true; j = pos[j]; size++; } // walk one cycle', '  if (size > 1) swaps += size - 1; } // a cycle of k needs k - 1 swaps', 'return swaps;'],
+    (I, S) => { const a = N(I.arr, 8), n = a.length; if (new Set(a).size !== n) throw new Error('Use distinct numbers.'); const pos = rg(0, n - 1).sort((x, y) => a[x] - a[y]), seen = a.map(() => false); let swaps = 0;
+      S(0, 'pos[k] = where the k-th smallest currently sits. Following i -> pos[i] reveals cycles.', {}, T('array') + R(a) + T('pos') + R(pos));
+      for (let i = 0; i < n; i++) { if (seen[i]) continue; const cyc = []; let j = i; while (!seen[j]) { seen[j] = true; cyc.push(j); j = pos[j]; }
+        if (cyc.length > 1) swaps += cyc.length - 1;
+        S(6, cyc.length > 1 ? `Cycle ${cyc.join(' -> ')} -> back to ${i}: ${cyc.length} positions need ${cyc.length - 1} swap(s). Total = ${swaps}.` : `Index ${i} is already in place (a cycle of 1).`, { Cycle: cyc.length, Swaps: swaps }, T('array') + R(a, { [cyc.length > 1 ? 'amber' : 'emerald']: cyc }) + T('pos') + R(pos, { indigo: cyc })); }
+      const srt = a.slice().sort(asc); S(7, `Minimum swaps to sort = ${swaps}.`, { Swaps: swaps }, R(srt, { emerald: all(srt) })); return 'Min swaps = ' + swaps; });
+
+  A(CY, 'Array Nesting (Longest Index Cycle)', { arr: '5, 4, 0, 3, 1, 6, 2' },
+    ['best = 0; seen = [False] * len(nums)', 'for i in range(len(nums)):', '  size = 0; j = i', '  while not seen[j]:', '    seen[j] = True; j = nums[j]; size += 1  # follow i -> nums[i]', '  best = max(best, size)', 'return best'],
+    ['int best = 0, n = nums.size(); vector<bool> seen(n);', 'for (int i = 0; i < n; i++) {', '  int size = 0, j = i;', '  while (!seen[j]) {', '    seen[j] = true; j = nums[j]; size++; } // follow i -> nums[i]', '  best = max(best, size); }', 'return best;'],
+    (I, S) => { const a = N(I.arr, 8), n = a.length; if (a.some(x => x !== Math.floor(x) || x < 0 || x >= n) || new Set(a).size !== n) throw new Error('Need a permutation of 0..N-1.'); const seen = a.map(() => false); let best = 0, bc = [];
+      for (let i = 0; i < n; i++) { if (seen[i]) continue; const cyc = []; let j = i; while (!seen[j]) { seen[j] = true; cyc.push(j); j = a[j]; } if (cyc.length > best) { best = cyc.length; bc = cyc; }
+        S(4, `Start at ${i}: follow index -> value: ${cyc.join(' -> ')} -> ${i}. Cycle size ${cyc.length}. Best = ${best}.`, { Start: i, Size: cyc.length, best }, R(a, { dim: rg(0, n - 1).filter(k => seen[k] && cyc.indexOf(k) < 0), amber: cyc })); }
+      S(6, `Longest chain = ${best}.`, { best }, R(a, { emerald: bc })); return 'Max size = ' + best; });
+
+  A(CY, 'Smallest Missing Non-Negative (MEX)', { arr: '0, 3, 1, 4, 7' },
+    PY0.concat(['for i in range(n):', '  if nums[i] != i: return i', 'return n']), CP0.concat(['for (int k = 0; k < n; k++)', '  if (nums[k] != k) return k;', 'return n;']),
+    (I, S) => { const a = N(I.arr, 8).map(x => Math.floor(x)), n = a.length, h = x => (x >= 0 && x < n ? x : -1);
+      place(a, h, S, { sw: 3, next: 4 }, DR(a, h)); let ans = n; for (let i = 0; i < n; i++) if (a[i] !== i) { ans = i; break; }
+      S(ans < n ? 6 : 7, ans < n ? `Index ${ans} does not hold ${ans} -> smallest missing non-negative = ${ans}.` : `0..${n - 1} are all present -> the answer is ${n}.`, { Result: ans }, R(a, { emerald: rg(0, n - 1).filter(i => a[i] === i), rose: ans })); return 'MEX = ' + ans; });
+
+  A(CY, 'Disappeared Numbers by Sign Marking', { arr: '4, 3, 2, 7, 8, 2, 3, 1' },
+    ['for x in nums:', '  j = abs(x) - 1', '  if nums[j] > 0: nums[j] = -nums[j]  # mark value j + 1 as present', 'return [i + 1 for i, v in enumerate(nums) if v > 0]  # never marked = missing'],
+    ['for (int x : nums) {', '  int j = abs(x) - 1;', '  if (nums[j] > 0) nums[j] = -nums[j]; } // mark value j + 1 as present', 'vector<int> res; for (int i = 0; i < (int)nums.size(); i++) if (nums[i] > 0) res.push_back(i + 1); return res; // never marked = missing'],
+    (I, S) => { const a = N(I.arr, 8), n = a.length; in1N(a);
+      for (let i = 0; i < n; i++) { const v = Math.abs(a[i]), j = v - 1, was = a[j] > 0; if (was) a[j] = -a[j]; S(2, was ? `Value ${v} -> make index ${j} negative: "${v} is present".` : `Value ${v} -> index ${j} is already marked.`, { i, j }, R(a, { amber: i, indigo: j }, { i, j })); }
+      const out = rg(0, n - 1).filter(i => a[i] > 0).map(i => i + 1); S(3, `Indices still positive were never visited -> missing numbers ${J(out)}.`, { Missing: J(out) }, R(a, { rose: out.map(x => x - 1) })); return 'Missing = ' + J(out); });
+
+  /* =================== 20 · STRING & PALINDROME (+13) =================== */
+  const SP = 'string-palindrome';
+  A(SP, 'Valid Palindrome (Letters & Digits Only)', { str: 'No lemon, no melon' },
+    ['L, R = 0, len(s) - 1', 'while L < R:', '  if not s[L].isalnum(): L += 1  # skip punctuation / spaces', '  elif not s[R].isalnum(): R -= 1', '  elif s[L].lower() != s[R].lower(): return False', '  else: L += 1; R -= 1', 'return True'],
+    ['int L = 0, R = (int)s.size() - 1;', 'while (L < R) {', '  if (!isalnum(s[L])) L++; // skip punctuation / spaces', '  else if (!isalnum(s[R])) R--;', '  else if (tolower(s[L]) != tolower(s[R])) return false;', '  else { L++; R--; } }', 'return true;'],
+    (I, S) => { const s = String(I.str || '').slice(0, 18).split(''); if (!s.length) throw new Error('Enter some text.'); const al = c => /[a-z0-9]/i.test(c), sh = s.map(c => c === ' ' ? '␣' : c); let l = 0, r = s.length - 1;
+      while (l < r) {
+        if (!al(s[l])) { S(2, `"${sh[l]}" is not a letter/digit -> skip it (L++).`, { L: l, R: r }, R(sh, { rose: l, amber: r }, { L: l, R: r })); l++; }
+        else if (!al(s[r])) { S(3, `"${sh[r]}" is not a letter/digit -> skip it (R--).`, { L: l, R: r }, R(sh, { amber: l, rose: r }, { L: l, R: r })); r--; }
+        else if (s[l].toLowerCase() !== s[r].toLowerCase()) { S(4, `"${s[l]}" != "${s[r]}" -> not a palindrome.`, { L: l, R: r }, R(sh, { rose: [l, r] }, { L: l, R: r })); return 'False'; }
+        else { S(5, `"${s[l]}" matches "${s[r]}" (ignoring case) -> move inward.`, { L: l, R: r }, R(sh, { emerald: [l, r] }, { L: l, R: r })); l++; r--; } }
+      S(6, 'All letter/digit pairs matched.', { Result: 'True' }, R(sh, { emerald: all(sh) })); return 'True'; });
+
+  A(SP, 'Valid Palindrome II (Delete At Most One)', { str: 'abca' },
+    ['def is_pal(L, R):', '  while L < R:', '    if s[L] != s[R]: return False', '    L += 1; R -= 1', '  return True', 'L, R = 0, len(s) - 1', 'while L < R:', '  if s[L] != s[R]: return is_pal(L + 1, R) or is_pal(L, R - 1)  # delete one side', '  L += 1; R -= 1', 'return True'],
+    ['auto isPal = [&](int L, int R) {', '  while (L < R) {', '    if (s[L] != s[R]) return false;', '    L++; R--; }', '  return true; };', 'int L = 0, R = (int)s.size() - 1;', 'while (L < R) {', '  if (s[L] != s[R]) return isPal(L + 1, R) || isPal(L, R - 1); // delete one side', '  L++; R--; }', 'return true;'],
+    (I, S) => { const s = W(I.str, 9).split(''); let l = 0, r = s.length - 1;
+      const chk = (a, b, name) => { let x = a, y = b; const out = rg(0, a - 1).concat(rg(b + 1, s.length - 1));
+        while (x < y) { if (s[x] !== s[y]) { S(2, `${name}: "${s[x]}" != "${s[y]}" -> this option fails.`, { L: x, R: y }, R(s, { dim: out, rose: [x, y] }, { L: x, R: y })); return false; } x++; y--; }
+        S(4, `${name}: the remaining part "${s.slice(a, b + 1).join('')}" is a palindrome.`, {}, R(s, { dim: out, emerald: rg(a, b) })); return true; };
+      while (l < r) {
+        if (s[l] !== s[r]) { S(7, `Mismatch "${s[l]}" vs "${s[r]}" -> spend the one allowed deletion: try skipping L, or skipping R.`, { L: l, R: r }, R(s, { rose: [l, r] }, { L: l, R: r }));
+          return chk(l + 1, r, 'Skip the left char') || chk(l, r - 1, 'Skip the right char') ? 'True (one deletion)' : 'False'; }
+        S(8, `"${s[l]}" == "${s[r]}" -> move inward.`, { L: l, R: r }, R(s, { emerald: [l, r] }, { L: l, R: r })); l++; r--; }
+      S(9, 'Already a palindrome - no deletion needed.', { Result: 'True' }, R(s, { emerald: all(s) })); return 'True'; });
+
+  A(SP, 'Count Palindromic Substrings', { str: 'abba' },
+    ['count = 0', 'for center in range(2 * len(s) - 1):', '  L = center // 2; R = L + center % 2  # odd and even centers', '  while L >= 0 and R < len(s) and s[L] == s[R]:', '    count += 1; L -= 1; R += 1', 'return count'],
+    ['int count = 0, n = s.size();', 'for (int center = 0; center < 2 * n - 1; center++) {', '  int L = center / 2, R = L + center % 2; // odd and even centers', '  while (L >= 0 && R < n && s[L] == s[R]) {', '    count++; L--; R++; } }', 'return count;'],
+    (I, S) => { const s = W(I.str, 6).split(''), n = s.length; let cnt = 0;
+      for (let c = 0; c < 2 * n - 1; c++) { let l = c >> 1, r = l + c % 2; while (l >= 0 && r < n && s[l] === s[r]) { cnt++; S(4, `Center #${c} (${c % 2 ? 'between two chars' : 'on a char'}): "${s.slice(l, r + 1).join('')}" is a palindrome -> count = ${cnt}.`, { L: l, R: r, count: cnt }, R(s, { emerald: rg(l, r) }, { L: l, R: r })); l--; r++; } }
+      S(5, `Palindromic substrings = ${cnt}.`, { count: cnt }, R(s)); return 'Count = ' + cnt; });
+
+  A(SP, 'Longest Common Prefix', { words: 'flower, flow, flight' },
+    ['prefix = strs[0]', 'for w in strs[1:]:', '  while not w.startswith(prefix):', '    prefix = prefix[:-1]  # shrink until it fits', 'return prefix'],
+    ['string prefix = strs[0];', 'for (auto& w : strs)', '  while (w.compare(0, prefix.size(), prefix) != 0)', '    prefix.pop_back(); // shrink until it fits', 'return prefix;'],
+    (I, S) => { const ws = String(I.words || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 5); if (!ws.length) throw new Error('Enter comma-separated words.'); let p = ws[0];
+      const D = i => C('words:', ws.map((w, k) => (k === i ? '▶ ' : '') + w)) + T(`prefix = "${p}"`);
+      S(0, `Start with the whole first word as the prefix: "${p}".`, { prefix: p }, D(0));
+      for (let i = 1; i < ws.length; i++) { while (ws[i].indexOf(p) !== 0) { p = p.slice(0, -1); S(3, `"${ws[i]}" does not start with it -> shrink to "${p}".`, { word: ws[i], prefix: p || '""' }, D(i)); }
+        S(2, `"${ws[i]}" starts with "${p}" -> keep it.`, { word: ws[i], prefix: p || '""' }, D(i)); }
+      S(4, `Longest common prefix = "${p}".`, { Result: p || '""' }, D(-1)); return `"${p}"`; });
+
+  A(SP, 'String Compression (Run-Length)', { str: 'aabcccccaaa' },
+    ['res = []; i = 0', 'while i < len(s):', '  j = i', '  while j < len(s) and s[j] == s[i]: j += 1  # find the end of the run', "  res.append(s[i] + (str(j - i) if j - i > 1 else ''))", '  i = j', "return ''.join(res)"],
+    ['string res; int i = 0, n = s.size();', 'while (i < n) {', '  int j = i;', '  while (j < n && s[j] == s[i]) j++; // find the end of the run', '  res += s[i]; if (j - i > 1) res += to_string(j - i);', '  i = j; }', 'return res;'],
+    (I, S) => { const s = W(I.str, 12).split(''), res = []; let i = 0;
+      while (i < s.length) { let j = i; while (j < s.length && s[j] === s[i]) j++; res.push(s[i] + (j - i > 1 ? j - i : ''));
+        S(4, `Run of "${s[i]}" from index ${i} to ${j - 1} (length ${j - i}) -> write "${res[res.length - 1]}".`, { i, j, run: j - i }, R(s, { dim: rg(0, i - 1), emerald: rg(i, j - 1) }, { i, j }) + C('output:', res)); i = j; }
+      const out = res.join(''); S(6, `Compressed: "${out}" (${out.length} chars instead of ${s.length}).`, { Result: out }, C('output:', res)); return `"${out}"`; });
+
+  A(SP, 'Min Remove to Make Valid Parentheses', { str: 'a)b(c)d(' },
+    ['st = []; bad = set()', 'for i, ch in enumerate(s):', "  if ch == '(': st.append(i)", "  elif ch == ')':", '    if st: st.pop()  # matched', "    else: bad.add(i)  # unmatched ')'", "bad |= set(st)  # unmatched '(' left on the stack", "return ''.join(ch for i, ch in enumerate(s) if i not in bad)"],
+    ['stack<int> st; vector<bool> bad(s.size(), false);', 'for (int i = 0; i < (int)s.size(); i++) {', "  if (s[i] == '(') st.push(i);", "  else if (s[i] == ')') {", '    if (!st.empty()) st.pop(); // matched', "    else bad[i] = true; } } // unmatched ')'", "while (!st.empty()) { bad[st.top()] = true; st.pop(); } // unmatched '(' left on the stack", 'string res; for (int i = 0; i < (int)s.size(); i++) if (!bad[i]) res += s[i]; return res;'],
+    (I, S) => { const s = String(I.str || '').trim().slice(0, 12).split(''); if (!s.length) throw new Error('Enter text with parentheses.'); const st = [], bad = [];
+      s.forEach((c, i) => {
+        if (c === '(') { st.push(i); S(2, `"(" at ${i} -> push its index.`, { i, Stack: J(st) }, R(s, { indigo: st.slice(), rose: bad.slice(), amber: i }, { i }) + C('stack of "(" indices:', st)); }
+        else if (c === ')') {
+          if (st.length) { const j = st.pop(); S(4, `")" at ${i} matches "(" at ${j}.`, { i, Stack: J(st) }, R(s, { indigo: st.slice(), rose: bad.slice(), emerald: [j, i] }, { i }) + C('stack of "(" indices:', st)); }
+          else { bad.push(i); S(5, `")" at ${i} has no partner -> mark it for removal.`, { i }, R(s, { rose: bad.slice() }, { i }) + C('stack of "(" indices:', st)); } } });
+      const rm = bad.concat(st), out = s.filter((c, i) => rm.indexOf(i) < 0).join('');
+      S(st.length ? 6 : 7, `${st.length ? `Leftover "(" at ${J(st)} are unmatched too. ` : ''}Remove ${rm.length} character(s) -> "${out}".`, { Result: out }, R(s, { emerald: rg(0, s.length - 1).filter(i => rm.indexOf(i) < 0), rose: rm })); return `"${out}"`; });
+
+  A(SP, 'Decode String (Stack)', { str: '3[a2[c]]' },
+    ["st = []; cur = ''; num = 0", 'for ch in s:', '  if ch.isdigit(): num = num * 10 + int(ch)', "  elif ch == '[': st.append((cur, num)); cur = ''; num = 0  # save the outer context", "  elif ch == ']': prev, k = st.pop(); cur = prev + cur * k  # repeat and attach", '  else: cur += ch', 'return cur'],
+    ['stack<pair<string,int>> st; string cur; int num = 0;', 'for (char ch : s) {', "  if (isdigit(ch)) num = num * 10 + (ch - '0');", '  else if (ch == \'[\') { st.push({cur, num}); cur = ""; num = 0; } // save the outer context', "  else if (ch == ']') { auto [prev, k] = st.top(); st.pop(); string rep; while (k--) rep += cur; cur = prev + rep; } // repeat and attach", '  else cur += ch; }', 'return cur;'],
+    (I, S) => { const s = String(I.str || '').trim().slice(0, 12).split(''); if (!s.length) throw new Error('Enter an encoded string, e.g. 3[a2[c]]'); const st = []; let cur = '', num = 0;
+      for (let i = 0; i < s.length; i++) { const c = s[i]; let ln, msg;
+        if (/\d/.test(c)) { num = num * 10 + Number(c); ln = 2; msg = `Digit -> repeat count = ${num}.`; }
+        else if (c === '[') { st.push([cur, num]); ln = 3; msg = `"[" -> save the outer text "${cur}" and count ${num} on the stack; start fresh.`; cur = ''; num = 0; }
+        else if (c === ']') { if (!st.length) throw new Error('Unbalanced "]".'); const p = st.pop(); ln = 4; msg = `"]" -> repeat "${cur}" x ${p[1]} and attach it to "${p[0]}".`; cur = (p[0] + cur.repeat(Math.min(p[1], 9))).slice(0, 40); }
+        else { cur += c; ln = 5; msg = 'Letter -> append to the current text.'; }
+        S(ln, msg, { i, cur: cur || '""', num }, R(s, { dim: rg(0, i - 1), amber: i }, { i }) + C('stack (text, count):', st.map(p => `("${p[0]}", ${p[1]})`)) + T(`current = "${cur}"`)); }
+      S(6, `Decoded: "${cur}".`, { Result: cur }, T(`"${cur}"`)); return `"${cur}"`; });
+
+  A(SP, 'Simplify Path (Stack)', { path: '/a/./b/../../c/' },
+    ['st = []', "for part in path.split('/'):", "  if part == '..':", '    if st: st.pop()  # go up one folder', "  elif part and part != '.': st.append(part)", "return '/' + '/'.join(st)"],
+    ['vector<string> st; stringstream ss(path); string part;', "while (getline(ss, part, '/')) {", '  if (part == "..") {', '    if (!st.empty()) st.pop_back(); } // go up one folder', '  else if (!part.empty() && part != ".") st.push_back(part); }', 'string res; for (auto& p : st) res += "/" + p; return res.empty() ? "/" : res;'],
+    (I, S) => { const parts = String(I.path || '').trim().slice(0, 40).split('/').filter(Boolean), st = []; if (!parts.length) throw new Error('Enter a path like /a/./b/../c/');
+      parts.forEach((p, k) => { let ln, msg; if (p === '..') { const d = st.pop(); ln = 3; msg = d ? `".." -> go up: pop "${d}".` : '".." at the root -> nothing to pop.'; } else if (p === '.') { ln = 4; msg = '"." means "here" -> ignore.'; } else { st.push(p); ln = 4; msg = `Folder "${p}" -> push.`; }
+        S(ln, msg, { part: p, depth: st.length }, C('parts:', parts.map((x, j) => (j === k ? '▶ ' : '') + x)) + C('stack:', st)); });
+      const out = '/' + st.join('/'); S(5, `Canonical path = "${out}".`, { Result: out }, C('stack:', st)); return `"${out}"`; });
+
+  A(SP, 'Backspace String Compare', { s: 'ab#c', t: 'ad#c' },
+    ['def build(x):', '  st = []', '  for ch in x:', "    if ch != '#': st.append(ch)", '    elif st: st.pop()  # backspace', '  return st', 'return build(s) == build(t)'],
+    ['auto build = [](const string& x) {', '  string st;', '  for (char ch : x) {', "    if (ch != '#') st.push_back(ch);", '    else if (!st.empty()) st.pop_back(); } // backspace', '  return st; };', 'return build(s) == build(t);'],
+    (I, S) => { const build = (x, name) => { const st = [], ch = x.split(''); ch.forEach((c, i) => { if (c !== '#') st.push(c); else st.pop();
+        S(c !== '#' ? 3 : 4, `${name}: ${c !== '#' ? `type "${c}"` : 'backspace'} -> "${st.join('')}".`, { i }, R(ch, { dim: rg(0, i - 1), [c === '#' ? 'rose' : 'amber']: i }, { i }) + C(name + ' stack:', st)); }); return st.join(''); };
+      const a = build(W(I.s, 8), 's'), b = build(W(I.t, 8), 't'), ok = a === b; S(6, `s -> "${a}", t -> "${b}" -> ${ok ? 'equal' : 'different'}.`, { Result: ok ? 'True' : 'False' }, C('s result:', a.split('')) + C('t result:', b.split(''))); return ok ? 'True' : 'False'; });
+
+  A(SP, 'Remove All Adjacent Duplicates', { str: 'abbaca' },
+    ['st = []', 'for ch in s:', '  if st and st[-1] == ch: st.pop()  # pair cancels out', '  else: st.append(ch)', "return ''.join(st)"],
+    ['string st;', 'for (char ch : s) {', '  if (!st.empty() && st.back() == ch) st.pop_back(); // pair cancels out', '  else st.push_back(ch); }', 'return st;'],
+    (I, S) => { const s = W(I.str, 10).split(''), st = [];
+      s.forEach((c, i) => { const hit = st.length && st[st.length - 1] === c; if (hit) st.pop(); else st.push(c);
+        S(hit ? 2 : 3, hit ? `"${c}" equals the stack top -> the pair cancels.` : `"${c}" differs from the top -> push.`, { i, Stack: st.join('') || '""' }, R(s, { dim: rg(0, i - 1), [hit ? 'rose' : 'amber']: i }, { i }) + C('stack:', st)); });
+      S(4, `Result = "${st.join('')}".`, { Result: st.join('') || '""' }, C('stack:', st)); return `"${st.join('')}"`; });
+
+  A(SP, 'String to Integer (atoi)', { str: '  -42abc' },
+    ['i = 0; n = len(s); sign = 1; num = 0', "while i < n and s[i] == ' ': i += 1  # 1) skip spaces", "if i < n and s[i] in '+-':  # 2) optional sign", "  sign = -1 if s[i] == '-' else 1; i += 1", 'while i < n and s[i].isdigit():  # 3) digits', '  num = num * 10 + int(s[i]); i += 1', 'return max(-2**31, min(2**31 - 1, sign * num))  # 4) clamp'],
+    ['int i = 0, n = s.size(), sign = 1; long long num = 0;', "while (i < n && s[i] == ' ') i++; // 1) skip spaces", "if (i < n && (s[i] == '+' || s[i] == '-')) { // 2) optional sign", "  sign = s[i] == '-' ? -1 : 1; i++; }", 'while (i < n && isdigit(s[i]) && num <= INT_MAX) { // 3) digits', "  num = num * 10 + (s[i] - '0'); i++; }", 'return (int)max((long long)INT_MIN, min((long long)INT_MAX, sign * num)); // 4) clamp'],
+    (I, S) => { const s = String(I.str == null ? '' : I.str).slice(0, 12), ch = s.split('').map(c => c === ' ' ? '␣' : c), n = s.length; if (!n) throw new Error('Enter text like "  -42abc".'); let i = 0, sign = 1, num = 0;
+      while (i < n && s[i] === ' ') i++; S(1, `Skip ${i} leading space(s).`, { i }, R(ch, { dim: rg(0, i - 1) }, { i }));
+      if (i < n && (s[i] === '+' || s[i] === '-')) { sign = s[i] === '-' ? -1 : 1; S(3, `Sign "${s[i]}" -> sign = ${sign}.`, { i, sign }, R(ch, { dim: rg(0, i - 1), indigo: i }, { i })); i++; }
+      const st = i; while (i < n && /\d/.test(s[i])) { num = num * 10 + Number(s[i]); S(5, `Digit "${s[i]}" -> num = ${num}.`, { i, num }, R(ch, { dim: rg(0, st - 1), emerald: rg(st, i) }, { i })); i++; }
+      const res = Math.max(-2147483648, Math.min(2147483647, sign * num)); S(6, i < n ? `"${ch[i]}" is not a digit -> stop. Result = ${res}.` : `End of the string. Result = ${res}.`, { Result: res }, R(ch, { emerald: rg(st, i - 1), rose: i < n ? rg(i, n - 1) : [] })); return String(res); });
+
+  A(SP, 'Evaluate Reverse Polish Notation', { tokens: '2, 1, +, 3, *' },
+    ['st = []', 'for t in tokens:', "  if t in ('+', '-', '*', '/'):", '    b = st.pop(); a = st.pop()  # right operand is on top', "    st.append(a + b if t == '+' else a - b if t == '-' else a * b if t == '*' else int(a / b))", '  else: st.append(int(t))', 'return st[0]'],
+    ['stack<long long> st;', 'for (auto& t : tokens) {', '  if (t.size() == 1 && string("+-*/").find(t) != string::npos) {', '    long long b = st.top(); st.pop(); long long a = st.top(); st.pop(); // right operand is on top', '    st.push(t == "+" ? a + b : t == "-" ? a - b : t == "*" ? a * b : a / b); }', '  else st.push(stoll(t)); }', 'return st.top();'],
+    (I, S) => { const tk = String(I.tokens || '').split(',').map(x => x.trim()).filter(x => x !== '').slice(0, 9), st = []; if (!tk.length) throw new Error('Enter tokens like: 2, 1, +, 3, *'); const D = i => C('tokens:', tk.map((x, j) => (j === i ? '▶ ' : '') + x)) + C('stack:', st);
+      tk.forEach((t, i) => {
+        if (t.length === 1 && '+-*/'.indexOf(t) > -1) { if (st.length < 2) throw new Error('Operator "' + t + '" needs two numbers before it.'); const b = st.pop(), a = st.pop(), r = t === '+' ? a + b : t === '-' ? a - b : t === '*' ? a * b : Math.trunc(a / b); st.push(r);
+          S(4, `Operator "${t}": pop ${b} and ${a} -> ${a} ${t} ${b} = ${r}, push it.`, { i, Result: r }, D(i)); }
+        else { const v = Number(t); if (isNaN(v)) throw new Error('Bad token "' + t + '".'); st.push(v); S(5, `Number ${v} -> push.`, { i }, D(i)); } });
+      S(6, `Final value = ${st[0]}.`, { Result: st[0] }, C('stack:', st)); return String(st[0]); });
+
+  A(SP, 'Add Strings (Digit by Digit)', { a: '456', b: '77' },
+    ['i, j, carry, res = len(a) - 1, len(b) - 1, 0, []', 'while i >= 0 or j >= 0 or carry:', '  d = carry + (int(a[i]) if i >= 0 else 0) + (int(b[j]) if j >= 0 else 0)', '  res.append(str(d % 10)); carry = d // 10', '  i -= 1; j -= 1', "return ''.join(reversed(res))"],
+    ['int i = a.size() - 1, j = b.size() - 1, carry = 0; string res;', 'while (i >= 0 || j >= 0 || carry) {', "  int d = carry + (i >= 0 ? a[i] - '0' : 0) + (j >= 0 ? b[j] - '0' : 0);", "  res += char('0' + d % 10); carry = d / 10;", '  i--; j--; }', 'reverse(res.begin(), res.end()); return res;'],
+    (I, S) => { const a = String(I.a == null ? '' : I.a).replace(/\D/g, '').slice(0, 7) || '0', b = String(I.b == null ? '' : I.b).replace(/\D/g, '').slice(0, 7) || '0', res = []; let i = a.length - 1, j = b.length - 1, carry = 0;
+      while (i >= 0 || j >= 0 || carry) { const x = i >= 0 ? Number(a[i]) : 0, y = j >= 0 ? Number(b[j]) : 0, d = carry + x + y; res.unshift(d % 10);
+        S(3, `${x} + ${y} + carry ${carry} = ${d} -> write ${d % 10}, carry ${Math.floor(d / 10)}.`, { i, j, digit: d % 10, carry: Math.floor(d / 10) }, T('a') + R(a.split(''), { amber: i }, { i }) + T('b') + R(b.split(''), { amber: j }, { j }) + C('result so far:', res)); carry = Math.floor(d / 10); i--; j--; }
+      S(5, `${a} + ${b} = ${res.join('')}.`, { Result: res.join('') }, C('result:', res)); return res.join(''); });
+
+  /* =================== 21 · BINARY SEARCH TREE (+12) =================== */
+  const BT = 'bst', BDEF = '8, 4, 12, 2, 6, 10, 14';
+  A(BT, 'Search in a BST', { tree: BDEF, target: 6 },
+    ['node = root', 'while node and node.val != target:', '  node = node.left if target < node.val else node.right  # discard one whole subtree', 'return node'],
+    ['TreeNode* node = root;', 'while (node && node->val != target)', '  node = target < node->val ? node->left : node->right; // discard one whole subtree', 'return node;'],
+    (I, S) => { const v = BV(I.tree), t = +I.target, path = []; let i = 0;
+      while (i < v.length && v[i] !== null) { path.push(i); if (v[i] === t) { S(3, `Found ${t}.`, { Node: v[i] }, TR(v, { indigo: path.slice(), emerald: i })); return `Found ${t} after ${path.length} step(s)`; }
+        const left = t < v[i]; S(2, `${t} ${left ? '<' : '>'} ${v[i]} -> go ${left ? 'left' : 'right'} (the other subtree is discarded).`, { Node: v[i], Go: left ? 'left' : 'right' }, TR(v, { indigo: path.slice(), amber: i })); i = left ? 2 * i + 1 : 2 * i + 2; }
+      S(3, `Fell off the tree -> ${t} is not present.`, { Result: 'None' }, TR(v, { indigo: path.slice() })); return 'Not found'; });
+
+  A(BT, 'Insert into a BST', { tree: '8, 4, 12, 2, 6, 10', val: 14 },
+    ['def insert(node, val):', '  if not node: return TreeNode(val)  # empty spot found', '  if val < node.val: node.left = insert(node.left, val)', '  else: node.right = insert(node.right, val)', '  return node'],
+    ['TreeNode* insert(TreeNode* n, int val) {', '  if (!n) return new TreeNode(val); // empty spot found', '  if (val < n->val) n->left = insert(n->left, val);', '  else n->right = insert(n->right, val);', '  return n; }'],
+    (I, S) => { const v = BV(I.tree), val = +I.val, path = []; if (isNaN(val)) throw new Error('Enter a number to insert.'); let i = 0;
+      while (i < 7 && i < v.length && v[i] !== null) { path.push(i); if (v[i] === val) { S(4, `${val} is already in the tree -> nothing to insert.`, {}, TR(v, { emerald: i })); return 'Already present'; }
+        const left = val < v[i]; S(left ? 2 : 3, `${val} ${left ? '<' : '>'} ${v[i]} -> go ${left ? 'left' : 'right'}.`, { Node: v[i] }, TR(v, { indigo: path.slice(), amber: i })); i = left ? 2 * i + 1 : 2 * i + 2; }
+      if (i >= 7) throw new Error('That value would land on level 4 - this view draws 3 levels. Try another value.');
+      while (v.length <= i) v.push(null); v[i] = val; S(1, `Empty spot found -> create node ${val} here.`, { Inserted: val }, TR(v, { indigo: path.slice(), emerald: i })); return `Inserted ${val} (level order: ${v.filter(x => x !== null).join(', ')})`; });
+
+  A(BT, 'Inorder Successor in a BST', { tree: BDEF, target: 6 },
+    ['succ = None; node = root', 'while node:', '  if target < node.val: succ = node; node = node.left  # candidate: go left for a smaller one', '  else: node = node.right  # too small: successor is on the right', 'return succ'],
+    ['TreeNode *succ = nullptr, *node = root;', 'while (node) {', '  if (target < node->val) { succ = node; node = node->left; } // candidate: go left for a smaller one', '  else node = node->right; } // too small: successor is on the right', 'return succ;'],
+    (I, S) => { const v = BV(I.tree), t = +I.target, path = []; let i = 0, succ = -1;
+      while (i < v.length && v[i] !== null) { path.push(i);
+        if (t < v[i]) { succ = i; S(2, `${v[i]} > ${t} -> it is a candidate successor; look left for a smaller one.`, { Node: v[i], succ: v[i] }, TR(v, { indigo: path.slice(), amber: i, emerald: succ })); i = 2 * i + 1; }
+        else { S(3, `${v[i]} <= ${t} -> too small; the successor must be on the right.`, { Node: v[i], succ: succ < 0 ? 'None' : v[succ] }, TR(v, { indigo: path.slice(), emerald: succ, amber: i })); i = 2 * i + 2; } }
+      S(4, succ < 0 ? `No value is larger than ${t}.` : `Inorder successor of ${t} = ${v[succ]}.`, { Result: succ < 0 ? 'None' : v[succ] }, TR(v, { emerald: succ })); return succ < 0 ? 'None' : 'Successor = ' + v[succ]; });
+
+  A(BT, 'Range Sum of BST', { tree: '10, 5, 15, 3, 7, x, 18', low: 7, high: 15 },
+    ['def dfs(node):', '  if not node: return 0', '  if node.val < low: return dfs(node.right)  # whole left side is too small', '  if node.val > high: return dfs(node.left)  # whole right side is too big', '  return node.val + dfs(node.left) + dfs(node.right)', 'return dfs(root)'],
+    ['int dfs(TreeNode* n) {', '  if (!n) return 0;', '  if (n->val < low) return dfs(n->right); // whole left side is too small', '  if (n->val > high) return dfs(n->left); // whole right side is too big', '  return n->val + dfs(n->left) + dfs(n->right); }', '// answer: dfs(root)'],
+    (I, S) => { const v = BV(I.tree), lo = +I.low, hi = +I.high, inR = [], seen = []; let sum = 0; const D = i => TR(v, { indigo: seen.slice(), emerald: inR.slice(), amber: i });
+      const go = i => { if (i >= v.length || v[i] === null) return; seen.push(i);
+        if (v[i] < lo) { S(2, `${v[i]} < ${lo} -> skip its whole left subtree, go right only.`, { Node: v[i], Sum: sum }, D(i)); go(2 * i + 2); return; }
+        if (v[i] > hi) { S(3, `${v[i]} > ${hi} -> skip its whole right subtree, go left only.`, { Node: v[i], Sum: sum }, D(i)); go(2 * i + 1); return; }
+        sum += v[i]; inR.push(i); S(4, `${v[i]} is inside [${lo}, ${hi}] -> add it (sum = ${sum}) and explore both sides.`, { Node: v[i], Sum: sum }, D(i)); go(2 * i + 1); go(2 * i + 2); };
+      go(0); S(5, `Range sum = ${sum}; pruned nodes were never visited.`, { Sum: sum }, TR(v, { emerald: inR.slice() })); return 'Range sum = ' + sum; });
+
+  A(BT, 'Floor and Ceil in a BST', { tree: BDEF, key: 7 },
+    ['floor = ceil = None; node = root', 'while node:', '  if node.val == key: return key, key', '  if node.val < key: floor = node.val; node = node.right  # candidate floor', '  else: ceil = node.val; node = node.left  # candidate ceil', 'return floor, ceil'],
+    ['int floorV = INT_MIN, ceilV = INT_MAX; TreeNode* node = root; // INT_MIN / INT_MAX mean "none"', 'while (node) {', '  if (node->val == key) return {key, key};', '  if (node->val < key) { floorV = node->val; node = node->right; } // candidate floor', '  else { ceilV = node->val; node = node->left; } } // candidate ceil', 'return {floorV, ceilV};'],
+    (I, S) => { const v = BV(I.tree), key = +I.key, path = [], sh = x => x === null ? 'None' : x; let i = 0, fl = null, ce = null;
+      while (i < v.length && v[i] !== null) { path.push(i); if (v[i] === key) { S(2, `${key} itself is in the tree -> floor = ceil = ${key}.`, {}, TR(v, { emerald: i })); return `floor = ${key}, ceil = ${key}`; }
+        if (v[i] < key) { fl = v[i]; S(3, `${v[i]} < ${key} -> candidate floor; look right for a bigger one.`, { floor: sh(fl), ceil: sh(ce) }, TR(v, { indigo: path.slice(), amber: i })); i = 2 * i + 2; }
+        else { ce = v[i]; S(4, `${v[i]} > ${key} -> candidate ceil; look left for a smaller one.`, { floor: sh(fl), ceil: sh(ce) }, TR(v, { indigo: path.slice(), amber: i })); i = 2 * i + 1; } }
+      S(5, `floor = ${sh(fl)}, ceil = ${sh(ce)}.`, { floor: sh(fl), ceil: sh(ce) }, TR(v, { emerald: [fl === null ? -1 : v.indexOf(fl), ce === null ? -1 : v.indexOf(ce)] })); return `floor = ${sh(fl)}, ceil = ${sh(ce)}`; });
+
+  A(BT, 'Closest BST Value', { tree: BDEF, target: 9 },
+    ['best = root.val; node = root', 'while node:', '  if abs(node.val - target) < abs(best - target): best = node.val', '  node = node.left if target < node.val else node.right', 'return best'],
+    ['int best = root->val; TreeNode* node = root;', 'while (node) {', '  if (abs(node->val - target) < abs(best - target)) best = node->val;', '  node = target < node->val ? node->left : node->right; }', 'return best;'],
+    (I, S) => { const v = BV(I.tree), t = +I.target, path = []; let i = 0, best = 0;
+      while (i < v.length && v[i] !== null) { path.push(i); const better = Math.abs(v[i] - t) < Math.abs(v[best] - t); if (better) best = i;
+        S(2, `Node ${v[i]}: distance ${Math.abs(v[i] - t)}${better || i === 0 ? ' -> best so far' : ''}. Then go ${t < v[i] ? 'left' : 'right'}.`, { Node: v[i], Best: v[best] }, TR(v, { indigo: path.slice(), emerald: best, amber: i })); i = t < v[i] ? 2 * i + 1 : 2 * i + 2; }
+      S(4, `Closest value to ${t} = ${v[best]}.`, { Result: v[best] }, TR(v, { emerald: best })); return 'Closest = ' + v[best]; });
+
+  A(BT, 'Two Sum IV (Inorder + Two Pointers)', { tree: BDEF, k: 18 },
+    ['vals = inorder(root)  # sorted for a BST', 'L, R = 0, len(vals) - 1', 'while L < R:', '  s = vals[L] + vals[R]', '  if s == k: return True', '  if s < k: L += 1', '  else: R -= 1', 'return False'],
+    ['vector<int> vals; inorder(root, vals); // sorted for a BST', 'int L = 0, R = (int)vals.size() - 1;', 'while (L < R) {', '  int s = vals[L] + vals[R];', '  if (s == k) return true;', '  if (s < k) L++;', '  else R--; }', 'return false;'],
+    (I, S) => { const v = BV(I.tree), k = +I.k, vals = v.filter(x => x !== null).sort(asc); let l = 0, r = vals.length - 1;
+      S(0, 'Inorder traversal of a BST gives a sorted array -> use two pointers.', {}, TR(v) + R(vals));
+      while (l < r) { const s = vals[l] + vals[r]; if (s === k) { S(4, `${vals[l]} + ${vals[r]} = ${k} -> found.`, { L: l, R: r }, TR(v, { emerald: [v.indexOf(vals[l]), v.indexOf(vals[r])] }) + R(vals, { emerald: [l, r] }, { L: l, R: r })); return `True  →  ${vals[l]} + ${vals[r]}`; }
+        S(s < k ? 5 : 6, `${vals[l]} + ${vals[r]} = ${s} ${s < k ? '<' : '>'} ${k} -> move ${s < k ? 'L right' : 'R left'}.`, { L: l, R: r, Sum: s }, R(vals, { indigo: l, amber: r }, { L: l, R: r })); if (s < k) l++; else r--; }
+      S(7, `No two nodes sum to ${k}.`, { Result: 'False' }, R(vals)); return 'False'; });
+
+  A(BT, 'Sorted Array to Balanced BST', { arr: '1, 2, 3, 4, 5, 6, 7' },
+    ['def build(lo, hi):', '  if lo > hi: return None', '  mid = (lo + hi) // 2', '  node = TreeNode(nums[mid])  # the middle element becomes the root', '  node.left = build(lo, mid - 1)', '  node.right = build(mid + 1, hi)', '  return node', 'return build(0, len(nums) - 1)'],
+    ['TreeNode* build(int lo, int hi) {', '  if (lo > hi) return nullptr;', '  int mid = lo + (hi - lo) / 2;', '  TreeNode* node = new TreeNode(nums[mid]); // the middle element becomes the root', '  node->left = build(lo, mid - 1);', '  node->right = build(mid + 1, hi);', '  return node; }', '// answer: build(0, nums.size() - 1)'],
+    (I, S) => { const a = [...new Set(N(I.arr, 7))].sort(asc), v = Array(7).fill(null), done = [];
+      const build = (lo, hi, idx) => { if (lo > hi) return; const mid = (lo + hi) >> 1; v[idx] = a[mid]; done.push(idx);
+        S(3, `Range [${lo}..${hi}]: the middle element ${a[mid]} becomes the root of this subtree.`, { lo, hi, mid }, R(a, { dim: rg(0, lo - 1).concat(rg(hi + 1, a.length - 1)), indigo: rg(lo, hi), amber: mid }, { lo, mid, hi }) + TR(v, { emerald: done.slice(), amber: idx })); build(lo, mid - 1, 2 * idx + 1); build(mid + 1, hi, 2 * idx + 2); };
+      build(0, a.length - 1, 0); S(7, 'Height-balanced BST built: each half goes to one side.', { Nodes: a.length }, TR(v, { emerald: done.slice() })); return 'Level order: ' + v.filter(x => x !== null).join(', '); });
+
+  A(BT, 'Kth Largest (Reverse Inorder)', { tree: BDEF, k: 2 },
+    ['def dfs(node):  # right, node, left = descending order', '  nonlocal k, ans', '  if not node or k == 0: return', '  dfs(node.right)', '  k -= 1', '  if k == 0: ans = node.val; return', '  dfs(node.left)'],
+    ['void dfs(TreeNode* n) { // right, node, left = descending order', '  // k and ans are members / globals', '  if (!n || k == 0) return;', '  dfs(n->right);', '  if (k == 0) return; k--;', '  if (k == 0) { ans = n->val; return; }', '  dfs(n->left); }'],
+    (I, S) => { const v = BV(I.tree), cnt = v.filter(x => x !== null).length, k = Math.max(1, Math.min(cnt, Math.floor(+I.k) || 1)), seen = []; let left = k, ans = null;
+      const go = i => { if (i >= v.length || v[i] === null || ans !== null) return; go(2 * i + 2); if (ans !== null) return; left--; seen.push(i); const hit = left === 0; if (hit) ans = v[i];
+        S(hit ? 5 : 4, hit ? `Visit #${k} in descending order = ${v[i]} -> kth largest.` : `Visit ${v[i]} (descending order); ${left} more to go.`, { Visit: v[i], Left: left }, TR(v, { indigo: seen.slice(), [hit ? 'emerald' : 'amber']: i }) + C('descending so far:', seen.map(x => v[x]))); go(2 * i + 1); };
+      go(0); return `Kth largest (k = ${k}) = ${ans}`; });
+
+  A(BT, 'BST to Greater Sum Tree', { tree: '4, 1, 6, 0, 2, 5, 7' },
+    ['total = 0', 'def dfs(node):  # reverse inorder: biggest first', '  nonlocal total', '  if not node: return', '  dfs(node.right)', '  total += node.val; node.val = total', '  dfs(node.left)'],
+    ['int total = 0;', 'void dfs(TreeNode* n) { // reverse inorder: biggest first', '  // total is a member / global', '  if (!n) return;', '  dfs(n->right);', '  total += n->val; n->val = total;', '  dfs(n->left); }'],
+    (I, S) => { const v = BV(I.tree), o = v.slice(), done = []; let tot = 0;
+      const go = i => { if (i >= v.length || v[i] === null) return; go(2 * i + 2); tot += o[i]; v[i] = tot; done.push(i);
+        S(5, `Visit ${o[i]} (reverse inorder): running total = ${tot} -> the node becomes ${tot}.`, { Old: o[i], New: tot }, TR(v, { emerald: done.slice(), amber: i }, Object.fromEntries(done.map(x => [x, 'was ' + o[x]])))); go(2 * i + 1); };
+      S(0, 'Reverse inorder visits the biggest value first; keep a running total.', {}, TR(v)); go(0); return 'Level order: ' + v.filter(x => x !== null).join(', '); });
+
+  A(BT, 'Minimum Absolute Difference in BST', { tree: '4, 2, 6, 1, 3' },
+    ['prev = None; best = inf', 'def inorder(node):', '  nonlocal prev, best', '  if not node: return', '  inorder(node.left)', '  if prev is not None: best = min(best, node.val - prev)  # neighbours in sorted order', '  prev = node.val', '  inorder(node.right)'],
+    ['int prev = -1, best = INT_MAX; // prev = -1 means "no node yet" (values are >= 0)', 'void inorder(TreeNode* n) {', '  // prev and best are members / globals', '  if (!n) return;', '  inorder(n->left);', '  if (prev >= 0) best = min(best, n->val - prev); // neighbours in sorted order', '  prev = n->val;', '  inorder(n->right); }'],
+    (I, S) => { const v = BV(I.tree), seen = []; let prev = null, pi = -1, best = Infinity, bp = [];
+      const go = i => { if (i >= v.length || v[i] === null) return; go(2 * i + 1);
+        if (prev !== null) { const d = v[i] - prev; if (d < best) { best = d; bp = [pi, i]; } S(5, `Inorder neighbours ${prev} and ${v[i]}: difference ${d}. Best = ${best}.`, { prev, cur: v[i], best }, TR(v, { indigo: seen.slice(), amber: [pi, i] })); }
+        else S(6, `First inorder node ${v[i]} -> nothing to compare yet.`, { cur: v[i] }, TR(v, { amber: i }));
+        prev = v[i]; pi = i; seen.push(i); go(2 * i + 2); };
+      go(0); const out = best === Infinity ? 'n/a' : best; S(5, best === Infinity ? 'Only one node.' : `Minimum absolute difference = ${best}.`, { best: out }, TR(v, { emerald: bp })); return 'Min difference = ' + out; });
+
+  A(BT, 'BST Iterator (Controlled Inorder)', { tree: '7, 3, 15, x, x, 9, 20', calls: 4 },
+    ['class BSTIterator:', '  def __init__(self, root): self.st = []; self._push_left(root)', '  def _push_left(self, node):', '    while node: self.st.append(node); node = node.left', '  def next(self):', '    node = self.st.pop()', '    self._push_left(node.right)  # prepare the next smallest', '    return node.val', '  def hasNext(self): return bool(self.st)'],
+    ['class BSTIterator { stack<TreeNode*> st;', '  void pushLeft(TreeNode* n) {', '    while (n) { st.push(n); n = n->left; } }', 'public: BSTIterator(TreeNode* root) { pushLeft(root); }', '  int next() {', '    TreeNode* n = st.top(); st.pop();', '    pushLeft(n->right); // prepare the next smallest', '    return n->val; }', '  bool hasNext() { return !st.empty(); } };'],
+    (I, S) => { const v = BV(I.tree), st = [], out = [], seen = [], cnt = v.filter(x => x !== null).length, calls = Math.max(1, Math.min(cnt, Math.floor(+I.calls) || 3)), has = k => k < v.length && v[k] !== null;
+      const pushL = i => { while (has(i)) { st.push(i); i = 2 * i + 1; } }, D = cur => TR(v, { emerald: seen.slice(), indigo: st.slice(), amber: cur }) + C('stack (top on the right):', st.map(x => v[x])) + C('returned:', out);
+      pushL(0); S(3, 'Constructor: push the whole left edge -> the smallest value is on top.', { Stack: J(st.map(x => v[x])) }, D(-1));
+      for (let c = 0; c < calls; c++) { const u = st.pop(); out.push(v[u]); seen.push(u); pushL(2 * u + 2); S(6, `next() -> pop ${v[u]}, then push the left edge of its right child. hasNext() = ${st.length ? 'True' : 'False'}.`, { Returns: v[u], hasNext: st.length ? 'True' : 'False' }, D(u)); }
+      return 'next() returned ' + J(out); });
+
+  loadPattern(curPid);
+})();
+</script>
+
+
+
 
 
 
