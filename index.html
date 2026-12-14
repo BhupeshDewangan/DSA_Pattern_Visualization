@@ -1,0 +1,1939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSA 15 Patterns Mastery Studio (Pro Edition · Python & C++)</title>
+  <style>
+    :root {
+      --bg: #070b14; --panel: #0f172a; --card: #1e293b; --code: #090e1a;
+      --border: #1e293b; --bstrong: #334155; --text: #f1f5f9; --muted: #94a3b8;
+      --indigo: #6366f1; --indigo-s: rgba(99,102,241,0.18);
+      --emerald: #10b981; --emerald-s: rgba(16,185,129,0.16);
+      --amber: #f59e0b; --amber-s: rgba(245,158,11,0.16);
+      --rose: #f43f5e; --rose-s: rgba(244,63,94,0.16);
+      --cyan: #06b6d4;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.5; }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    a { color: inherit; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--bstrong); border-radius: 99px; }
+    .hidden { display: none !important; }
+
+    /* Layout */
+    .shell { display: flex; min-height: 100vh; width: 100%; }
+    .sidebar {
+      width: 274px; flex-shrink: 0; background: var(--panel); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; z-index: 40; transition: transform .2s ease;
+    }
+    .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+    /* Sidebar */
+    .brand { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+    .brand-l { display: flex; align-items: center; gap: 10px; }
+    .badge15 { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, var(--indigo), var(--emerald)); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; color: #fff; }
+    .pbox { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+    .ptrack { height: 7px; background: var(--bg); border-radius: 99px; overflow: hidden; margin-top: 6px; }
+    .pfill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--indigo), var(--emerald)); transition: width .25s; }
+    .sinput { width: 100%; background: var(--bg); border: 1px solid var(--bstrong); border-radius: 9px; padding: 8px 10px; font-size: 12px; outline: none; }
+    .sinput:focus { border-color: var(--indigo); }
+    .snav { flex: 1; overflow-y: auto; padding: 4px 10px 24px; }
+    .cat { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 10px 8px 4px; }
+    .nbtn { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 9px; font-size: 12px; color: #cbd5e1; text-align: left; margin-bottom: 2px; }
+    .nbtn:hover { background: rgba(255,255,255,0.05); }
+    .nbtn.active { background: var(--indigo); color: #fff; font-weight: 700; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; background: #334155; }
+    .dot.done { background: var(--emerald); }
+    .dot.part { background: var(--amber); }
+
+    /* Topbar */
+    .topbar { position: sticky; top: 0; z-index: 20; background: rgba(7,11,20,0.95); border-bottom: 1px solid var(--border); padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .menu-btn { display: none; background: var(--panel); border: 1px solid var(--bstrong); border-radius: 9px; padding: 6px 10px; font-size: 13px; font-weight: 700; }
+    .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .pill { display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 9px; font-size: 12px; font-weight: 600; background: var(--panel); border: 1px solid var(--bstrong); color: #e2e8f0; }
+    .pill:hover { border-color: var(--indigo); background: var(--card); }
+    .pill-i { background: var(--indigo-s); border-color: rgba(99,102,241,0.4); color: #a5b4fc; }
+    .pill-a { background: var(--amber-s); border-color: rgba(245,158,11,0.4); color: #fcd34d; }
+    .pill-e { background: var(--emerald-s); border-color: rgba(16,185,129,0.4); color: #6ee7b7; }
+    .pill-r { background: var(--rose-s); border-color: rgba(244,63,94,0.4); color: #fda4af; }
+    .lsw { display: inline-flex; background: var(--panel); border: 1px solid var(--bstrong); border-radius: 9px; padding: 2px; gap: 2px; }
+    .lopt { padding: 4px 10px; border-radius: 7px; font-size: 11px; font-weight: 700; color: var(--muted); }
+    .lopt.active { background: var(--indigo); color: #fff; }
+    .pomo { display: inline-flex; align-items: center; gap: 6px; background: var(--panel); border: 1px solid var(--bstrong); border-radius: 9px; padding: 4px 9px; font-size: 12px; }
+    .streak { display: inline-flex; align-items: center; gap: 4px; background: rgba(249,115,22,0.14); border: 1px solid rgba(249,115,22,0.35); color: #fdba74; border-radius: 9px; padding: 5px 9px; font-family: var(--mono); font-size: 12px; font-weight: 700; }
+    .bcount { background: var(--emerald); color: #022c22; font-family: var(--mono); font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 99px; }
+
+    /* Workspace */
+    .ws { width: 100%; max-width: 1340px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .banner { display: flex; gap: 12px; padding: 12px 16px; border-radius: 12px; background: linear-gradient(90deg, rgba(99,102,241,0.15), rgba(15,23,42,0.92), rgba(16,185,129,0.12)); border: 1px solid rgba(99,102,241,0.3); }
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: var(--panel); border: 1px solid var(--border); padding: 6px; border-radius: 12px; }
+    .tbtn { padding: 9px 10px; border-radius: 9px; font-size: 12px; font-weight: 600; color: var(--muted); }
+    .tbtn:hover { background: rgba(255,255,255,0.04); color: #fff; }
+    .tbtn.active { background: var(--indigo); color: #fff; font-weight: 700; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 15px; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .grp { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .finput { background: var(--bg); border: 1px solid var(--bstrong); border-radius: 8px; padding: 6px 10px; font-family: var(--mono); font-size: 12px; outline: none; }
+    .finput:focus { border-color: var(--indigo); }
+    .vsel { background: var(--bg); border: 1.5px solid var(--indigo); color: #e0e7ff; border-radius: 9px; padding: 6px 12px; font-size: 12.5px; font-weight: 700; outline: none; cursor: pointer; }
+    .btnp { background: var(--indigo); color: #fff; border-radius: 9px; padding: 7px 13px; font-size: 12px; font-weight: 700; }
+    .btns { background: var(--card); border: 1px solid var(--bstrong); color: #e2e8f0; border-radius: 9px; padding: 6px 11px; font-size: 12px; font-weight: 600; }
+    .btns:hover { border-color: var(--indigo); }
+    .btne { background: var(--emerald); color: #022c22; border-radius: 9px; padding: 7px 13px; font-size: 12px; font-weight: 800; }
+    .tag { background: var(--indigo-s); color: #a5b4fc; font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; }
+    .mpill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 8px; font-family: var(--mono); font-size: 11px; font-weight: 700; }
+    .mbrute { background: var(--rose-s); color: #fda4af; border: 1px solid rgba(244,63,94,0.3); }
+    .mopt { background: var(--emerald-s); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.3); }
+    .tchip { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; background: var(--indigo-s); border: 1px solid rgba(99,102,241,0.35); color: #c7d2fe; padding: 5px 11px; border-radius: 9px; font-size: 12px; font-weight: 600; }
+
+    /* Split Visualizer */
+    .split { display: grid; grid-template-columns: 7fr 5fr; gap: 14px; }
+    .stage { min-height: 240px; width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 11px; padding: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow-x: auto; }
+    .exp { margin-top: 12px; padding: 11px 13px; border-radius: 10px; background: var(--indigo-s); border: 1px solid rgba(99,102,241,0.3); font-size: 12.5px; color: #e0e7ff; display: flex; gap: 8px; }
+    .errbox { margin-top: 8px; padding: 8px 12px; border-radius: 8px; background: var(--rose-s); border: 1px solid var(--rose); color: #fda4af; font-size: 12px; font-weight: 600; }
+    .pbox-q { margin-top: 12px; padding: 12px; border-radius: 10px; background: var(--amber-s); border: 1px solid rgba(245,158,11,0.45); }
+    .cpanel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+    .chead { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+    .cbody { background: var(--code); padding: 12px; font-family: var(--mono); font-size: 12px; line-height: 1.65; overflow-x: auto; flex: 1; }
+    .cline { display: flex; gap: 10px; padding: 2px 8px; border-radius: 5px; color: #94a3b8; border-left: 3px solid transparent; }
+    .cline.active { background: rgba(99,102,241,0.28); border-left-color: var(--indigo); color: #fff; font-weight: 700; }
+    .lnum { width: 18px; text-align: right; color: #475569; user-select: none; flex-shrink: 0; }
+    .vgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+    .vitem { display: flex; justify-content: space-between; align-items: center; gap: 6px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 12px; }
+
+    /* Visual Cells */
+    .arow { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 6px 0; }
+    .acell { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .abox { width: 44px; height: 44px; border-radius: 10px; border: 2px solid var(--bstrong); background: var(--panel); display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 14px; font-weight: 800; transition: all .2s; }
+    .abox.indigo { border-color: var(--indigo); background: var(--indigo-s); color: #c7d2fe; }
+    .abox.emerald { border-color: var(--emerald); background: var(--emerald-s); color: #6ee7b7; transform: scale(1.06); }
+    .abox.amber { border-color: var(--amber); background: var(--amber-s); color: #fde68a; }
+    .abox.rose { border-color: var(--rose); background: var(--rose-s); color: #fda4af; }
+    .abox.dim { opacity: 0.28; }
+
+    /* Tables, Drills, Practice */
+    .tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .tbl th, .tbl td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    .tbl th { background: var(--card); color: #cbd5e1; font-size: 11px; text-transform: uppercase; }
+    .binput { background: var(--bg); border: 1.5px solid var(--indigo); border-radius: 6px; padding: 2px 8px; font-family: var(--mono); font-size: 12px; color: #a5b4fc; min-width: 110px; outline: none; }
+    .bline { display: flex; gap: 10px; padding: 4px 8px; border-radius: 6px; cursor: pointer; border-left: 3px solid transparent; }
+    .bline:hover { background: rgba(244,63,94,0.14); }
+    .bline.wrong { background: var(--rose-s); border-left-color: var(--rose); }
+    .bline.right { background: var(--emerald-s); border-left-color: var(--emerald); }
+    .pcard { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 10px; }
+    .diff { padding: 2px 8px; border-radius: 7px; font-size: 11px; font-weight: 700; }
+    .diff-Easy { background: var(--emerald-s); color: #6ee7b7; }
+    .diff-Medium { background: var(--amber-s); color: #fcd34d; }
+    .diff-Hard { background: var(--rose-s); color: #fda4af; }
+    .lclink { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 8px; background: var(--amber-s); border: 1px solid rgba(245,158,11,0.35); color: #fcd34d; font-size: 11px; font-weight: 700; text-decoration: none; }
+    .narea { width: 100%; margin-top: 8px; background: var(--bg); border: 1px solid var(--bstrong); border-radius: 9px; padding: 8px 10px; font-size: 12px; resize: vertical; outline: none; }
+
+    /* Modals */
+    .mback { position: fixed; inset: 0; z-index: 60; background: rgba(2,6,23,0.82); display: none; align-items: center; justify-content: center; padding: 16px; }
+    .mback.open { display: flex; }
+    .mbox { width: 100%; max-width: 860px; max-height: 88vh; background: var(--panel); border: 1px solid var(--bstrong); border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; }
+    .mhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+    .mbody { padding: 16px 18px; overflow-y: auto; }
+    .hgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+    .hcard { background: var(--bg); border: 1px solid var(--bstrong); border-radius: 11px; padding: 11px; cursor: pointer; }
+    .toast { position: fixed; bottom: 18px; right: 18px; z-index: 80; background: var(--emerald); color: #022c22; padding: 10px 15px; border-radius: 10px; font-size: 12px; font-weight: 800; display: none; box-shadow: 0 10px 25px rgba(0,0,0,0.45); }
+    .mobback { position: fixed; inset: 0; z-index: 35; background: rgba(2,6,23,0.75); display: none; }
+    .mobback.open { display: block; }
+
+
+    /* Day / Night theme (proper light palette) */
+    html[data-theme="light"] { color-scheme: light;
+      --bg:#f1f5f9; --panel:#ffffff; --card:#f1f5f9; --code:#f8fafc; --border:#e2e8f0; --bstrong:#cbd5e1;
+      --text:#0f172a; --muted:#475569;
+      --indigo:#4f46e5; --indigo-s:rgba(79,70,229,0.10);
+      --emerald:#059669; --emerald-s:rgba(5,150,105,0.12);
+      --amber:#d97706; --amber-s:rgba(217,119,6,0.13);
+      --rose:#e11d48; --rose-s:rgba(225,29,72,0.10); --cyan:#0891b2; }
+    html[data-theme="light"] .topbar { background: rgba(241,245,249,0.96); }
+    html[data-theme="light"] .sidebar, html[data-theme="light"] .card, html[data-theme="light"] .cpanel, html[data-theme="light"] .pcard { box-shadow: 0 1px 3px rgba(15,23,42,0.07); }
+    html[data-theme="light"] .banner { background: linear-gradient(90deg, rgba(79,70,229,0.10), #fff, rgba(5,150,105,0.10)); border-color: rgba(79,70,229,0.28); }
+    html[data-theme="light"] .mback, html[data-theme="light"] .mobback { background: rgba(15,23,42,0.45); }
+    html[data-theme="light"] .toast { color:#fff; background:#047857; }
+    html[data-theme="light"] .nbtn { color:#334155; }
+    html[data-theme="light"] .nbtn:hover, html[data-theme="light"] .tbtn:hover { background: rgba(15,23,42,0.06); color:#0f172a; }
+    html[data-theme="light"] .nbtn.active, html[data-theme="light"] .tbtn.active, html[data-theme="light"] .lopt.active, html[data-theme="light"] .btnp { color:#fff; }
+    html[data-theme="light"] .pill, html[data-theme="light"] .btns { color:#1e293b; background:#fff; }
+    html[data-theme="light"] .pill-i, html[data-theme="light"] .tag, html[data-theme="light"] .tchip, html[data-theme="light"] .binput { color:#4338ca; }
+    html[data-theme="light"] .pill-a, html[data-theme="light"] .lclink { color:#b45309; }
+    html[data-theme="light"] .pill-e, html[data-theme="light"] .mopt { color:#047857; }
+    html[data-theme="light"] .pill-r, html[data-theme="light"] .mbrute, html[data-theme="light"] .errbox { color:#be123c; }
+    html[data-theme="light"] .pill-i, html[data-theme="light"] .pill-a, html[data-theme="light"] .pill-e, html[data-theme="light"] .pill-r { background: var(--card); }
+    html[data-theme="light"] .vsel { color:#312e81; background:#fff; }
+    html[data-theme="light"] .finput, html[data-theme="light"] .sinput, html[data-theme="light"] .narea { color:#0f172a; }
+    html[data-theme="light"] .streak { color:#c2410c; }
+    html[data-theme="light"] .bcount, html[data-theme="light"] .btne { color:#fff; }
+    html[data-theme="light"] .exp { color:#312e81; }
+    html[data-theme="light"] .cline { color:#475569; }
+    html[data-theme="light"] .cline.active { color:#1e1b4b; background: rgba(79,70,229,0.16); }
+    html[data-theme="light"] .lnum { color:#94a3b8; }
+    html[data-theme="light"] .tbl th { color:#334155; }
+    html[data-theme="light"] .diff-Easy { color:#047857; } html[data-theme="light"] .diff-Medium { color:#b45309; } html[data-theme="light"] .diff-Hard { color:#be123c; }
+    html[data-theme="light"] .abox { background:#fff; color:#0f172a; }
+    html[data-theme="light"] .abox.indigo { color:#3730a3; } html[data-theme="light"] .abox.emerald { color:#065f46; }
+    html[data-theme="light"] .abox.amber { color:#92400e; } html[data-theme="light"] .abox.rose { color:#9f1239; }
+    html[data-theme="light"] .io-in b, html[data-theme="light"] .io-out b { filter: brightness(.55); }
+    html[data-theme="light"] .iobox code { color:#0f172a; }
+    /* inline-styled colors from the dark theme -> readable light equivalents */
+    html[data-theme="light"] [style*="color:#cbd5e1"], html[data-theme="light"] [style*="color:#e2e8f0"] { color:#334155 !important; }
+    html[data-theme="light"] [style*="color:#a5b4fc"], html[data-theme="light"] [style*="color:#c7d2fe"], html[data-theme="light"] [style*="color:#818cf8"], html[data-theme="light"] [style*="rgb(165, 180, 252)"] { color:#4338ca !important; }
+    html[data-theme="light"] [style*="color:#e0e7ff"] { color:#312e81 !important; }
+    html[data-theme="light"] [style*="color:#6ee7b7"], html[data-theme="light"] [style*="color:#34d399"], html[data-theme="light"] [style*="rgb(52, 211, 153)"] { color:#047857 !important; }
+    html[data-theme="light"] [style*="color:#fcd34d"], html[data-theme="light"] [style*="color:#fde68a"], html[data-theme="light"] [style*="color:#fbbf24"], html[data-theme="light"] [style*="rgb(251, 191, 36)"] { color:#b45309 !important; }
+    html[data-theme="light"] [style*="color:#fda4af"], html[data-theme="light"] [style*="color:#fb7185"], html[data-theme="light"] [style*="rgb(251, 113, 133)"] { color:#be123c !important; }
+    html[data-theme="light"] [style*="color:#fdba74"] { color:#c2410c !important; }
+    html[data-theme="light"] [style*="color:#fff"] { color:#0f172a !important; }
+    html[data-theme="light"] [style*="background:#1e293b"] { background:#e2e8f0 !important; }
+    html[data-theme="light"] [style*="background:#0f172a"] { background:#f8fafc !important; }
+    /* SVG visuals (list, tree, graph, heap) */
+    html[data-theme="light"] svg [fill="#1e293b"] { fill:#e2e8f0; }
+    html[data-theme="light"] svg [fill="#fff"] { fill:#0f172a; }
+    html[data-theme="light"] svg [fill="#065f46"], html[data-theme="light"] svg [fill="#064e3b"] { fill:#a7f3d0; }
+    html[data-theme="light"] svg [fill="#b45309"] { fill:#fde68a; }
+    html[data-theme="light"] svg [fill="#312e81"] { fill:#c7d2fe; }
+    html[data-theme="light"] svg [fill="#10b981"] { fill:#047857; } html[data-theme="light"] svg [fill="#f59e0b"], html[data-theme="light"] svg [fill="#fbbf24"] { fill:#b45309; }
+    html[data-theme="light"] svg [fill="#94a3b8"] { fill:#475569; }
+    .theme-btn { font-size: 15px; line-height: 1; padding: 5px 9px; }
+    @media (max-width: 1100px) { .split { grid-template-columns: 1fr; } }
+    @media (max-width: 1024px) {
+      .sidebar { position: fixed; left: 0; top: 0; transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .menu-btn { display: inline-flex; }
+    }
+    @media (max-width: 640px) { .tabs { grid-template-columns: repeat(2, 1fr); } }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+  <div id="mobBack" class="mobback" onclick="toggleSidebar(false)"></div>
+
+  <!-- MODALS -->
+  <div id="roadmapModal" class="mback"><div class="mbox">
+    <div class="mhead"><div><h2 style="font-size:16px;">🗓️ 30-Day Beginner DSA Roadmap</h2><p style="font-size:12px;color:var(--muted);">4-week structured checklist saved automatically</p></div><div class="grp"><span id="rmBadge" class="mpill mopt">0 / 30 Days</span><button class="btns" onclick="closeModal('roadmapModal')">✕</button></div></div>
+    <div id="rmBody" class="mbody"></div>
+  </div></div>
+
+  <div id="cheatModal" class="mback"><div class="mbox">
+    <div class="mhead"><div><h2 style="font-size:16px;">📋 Cheat Sheet & Constraint Decoder</h2><p style="font-size:12px;color:var(--muted);">Pick N to decode target complexity & matching patterns</p></div><button class="btns" onclick="closeModal('cheatModal')">✕</button></div>
+    <div class="mbody" style="padding:0;">
+      <div style="padding:14px 18px;border-bottom:1px solid var(--border);background:rgba(99,102,241,0.08);">
+        <div style="font-size:12px;font-weight:800;color:#a5b4fc;margin-bottom:8px;">🧮 Constraint-to-Complexity Decoder:</div>
+        <div id="cBtns" class="grp" style="margin-bottom:10px;"></div>
+        <div id="cRes" class="card" style="background:var(--bg);padding:10px 14px;font-size:12.5px;"></div>
+      </div>
+      <table class="tbl"><thead><tr><th>Interview Clue</th><th>Use Pattern</th><th>Complexity</th></tr></thead><tbody id="cheatBody"></tbody></table>
+    </div>
+  </div></div>
+
+  <div id="quizModal" class="mback"><div class="mbox" style="max-width:660px;">
+    <div class="mhead"><div><h2 style="font-size:16px;">⚡ 30-Second Pattern Identifier Quiz</h2><p style="font-size:12px;color:var(--muted);">Spot the right pattern from interview clues</p></div><button class="btns" onclick="closeQuiz()">✕</button></div>
+    <div id="quizBody" class="mbody"></div>
+  </div></div>
+
+  <div id="oaModal" class="mback"><div class="mbox">
+    <div class="mhead"><div><h2 style="font-size:16px;">🕵️ Blind Mock OA Mode (45-Min)</h2><p style="font-size:12px;color:var(--muted);">Pattern names hidden — Easy, Medium & Hard</p></div>
+      <div class="grp"><span id="oaTime" class="mpill mbrute">⏱ 45:00</span><button id="oaBtn" class="btnp" onclick="toggleOa()">▶ Start</button><button class="btns" onclick="genOa()">🎲 New Set</button><button class="btns" onclick="closeModal('oaModal')">✕</button></div>
+    </div>
+    <div id="oaBody" class="mbody"></div>
+  </div></div>
+
+  <div id="analyticsModal" class="mback"><div class="mbox">
+    <div class="mhead"><div><h2 style="font-size:16px;">📊 Weakness Heatmap & 1–3–7 Revision Queue</h2><p style="font-size:12px;color:var(--muted);">Accuracy across drills + spaced repetition reminders</p></div>
+      <div class="grp"><button class="pill pill-a" onclick="simNextDay()">⏩ Demo: +1 Day</button><button class="btns" onclick="closeModal('analyticsModal')">✕</button></div>
+    </div>
+    <div id="anBody" class="mbody"></div>
+  </div></div>
+
+  <div id="backupModal" class="mback"><div class="mbox" style="max-width:520px;">
+    <div class="mhead"><div><h2 style="font-size:16px;">💾 JSON Backup & Restore</h2><p style="font-size:12px;color:var(--muted);">Export or restore all progress & notes</p></div><button class="btns" onclick="closeModal('backupModal')">✕</button></div>
+    <div class="mbody" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="card" style="background:var(--bg);"><div style="font-size:13px;font-weight:700;margin-bottom:8px;">Export Progress</div><div class="grp"><button class="btne" onclick="exportJson()">⬇️ Download JSON</button><button class="btns" onclick="copyJson()">📋 Copy JSON</button></div></div>
+      <div class="card" style="background:var(--bg);"><div style="font-size:13px;font-weight:700;margin-bottom:8px;">Import Progress (.json or paste)</div><input type="file" accept=".json" onchange="importFile(event)" style="font-size:12px;margin-bottom:8px;display:block;" /><textarea id="pasteJson" class="narea" rows="3" placeholder="Or paste exported JSON here..."></textarea><button class="btnp" style="margin-top:8px;" onclick="importPaste()">Restore JSON</button></div>
+    </div>
+  </div></div>
+
+  <!-- APP SHELL -->
+  <div class="shell">
+    <aside id="sidebar" class="sidebar">
+      <div class="brand">
+        <div class="brand-l"><div class="badge15">15</div><div><div style="font-size:14px;font-weight:800;">DSA Mastery Studio</div><div style="font-size:11px;color:var(--muted);">Pro · Python & C++</div></div></div>
+        <button class="menu-btn" onclick="toggleSidebar(false)">✕</button>
+      </div>
+      <div class="pbox">
+        <div class="row" style="font-size:12px;"><span style="font-weight:600;color:#cbd5e1;">Overall Mastery</span><span id="progPct" style="font-family:var(--mono);font-weight:800;color:var(--emerald);">0%</span></div>
+        <div class="ptrack"><div id="progBar" class="pfill"></div></div>
+        <div id="progSub" style="font-size:11px;color:var(--muted);margin-top:5px;">0 / 45 problems solved</div>
+      </div>
+      <div style="padding:10px 12px;"><input id="pSearch" class="sinput" placeholder="Search 15 patterns..." oninput="renderSidebar()" /></div>
+      <nav id="sList" class="snav"></nav>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="grp">
+          <button class="menu-btn" onclick="toggleSidebar(true)">☰ Patterns</button>
+          <div>
+            <div class="grp" style="gap:6px;"><span id="hNum" class="tag">#01</span><span id="hTitle" style="font-size:15px;font-weight:800;">Two Pointers</span></div>
+            <div id="hCat" style="font-size:11px;color:var(--muted);">Array & Linear</div>
+          </div>
+        </div>
+        <div class="tools">
+          <div class="lsw" title="Toggle Language (L)">
+            <button id="gPy" class="lopt active" onclick="setLang('python')">Python</button>
+            <button id="gCpp" class="lopt" onclick="setLang('cpp')">C++</button>
+          </div>
+          <button class="pill" onclick="openRoadmap()">🗓️ 30-Day</button>
+          <button class="pill pill-i" onclick="openModal('cheatModal')">📋 Cheat Sheet</button>
+          <button class="pill pill-a" onclick="openQuiz()">⚡ Quiz (30s)</button>
+          <button class="pill pill-r" onclick="openOa()">🕵️ Blind OA</button>
+          <button class="pill pill-e" onclick="openAnalytics()">📊 Analytics & Rev <span id="revBadge" class="bcount">0</span></button>
+          <button class="pill" onclick="openModal('backupModal')" title="JSON Backup">💾</button>
+          <div class="pomo">
+            <span id="pomoTxt" style="font-family:var(--mono);font-weight:700;">25:00</span>
+            <button id="pomoBtn" class="btnp" style="padding:2px 7px;font-size:10px;" onclick="togglePomo()">▶</button>
+            <button onclick="resetPomo()" style="color:var(--muted);font-size:12px;" title="Reset">↺</button>
+          </div>
+          <button id="themeBtn" class="pill theme-btn" onclick="toggleTheme()" title="Day / Night mode (T)">🌙</button>
+          <div class="streak" title="Daily Streak">🔥 <span id="streakNum">1</span>d</div>
+        </div>
+      </header>
+
+      <main class="ws">
+        <div class="banner">
+          <div id="aIcon" style="width:36px;height:36px;border-radius:10px;background:var(--indigo-s);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">👆</div>
+          <div><div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#a5b4fc;">Real-Life Analogy</div><div id="aText" style="font-size:13px;color:#e2e8f0;margin-top:2px;"></div></div>
+        </div>
+
+        <div class="tabs">
+          <button id="tab-visualizer" class="tbtn active" onclick="switchTab('visualizer')">1. Visualizer Studio</button>
+          <button id="tab-intuition" class="tbtn" onclick="switchTab('intuition')">2. Intuition & Example</button>
+          <button id="tab-code" class="tbtn" onclick="switchTab('code')">3. Code, Blanks & Bug Hunt</button>
+          <button id="tab-practice" class="tbtn" onclick="switchTab('practice')">4. Practice & Notes</button>
+        </div>
+
+        <!-- TAB 1: VISUALIZER -->
+        <section id="panel-visualizer" style="display:flex;flex-direction:column;gap:14px;">
+          <div class="card">
+            <div class="row" style="padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--border);">
+              <div class="grp">
+                <span style="font-size:12px;font-weight:800;color:#a5b4fc;">🔀 Sub-Problem Variant:</span>
+                <select id="vSel" class="vsel" onchange="selectVariant(this.value)"></select>
+              </div>
+              <span id="vTag" class="tag">Variant 1 / 2</span>
+            </div>
+            <div class="row">
+              <div id="ciWrap" class="grp"></div>
+              <div class="grp">
+                <button class="btns" onclick="applyDefault()">Reset Input</button>
+                <button class="btnp" onclick="runCustom()">▶ Apply</button>
+              </div>
+            </div>
+            <div id="ciErr" class="errbox hidden"></div>
+            <div class="row" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+              <div id="opsBar" class="grp"></div>
+              <label class="tchip"><input id="predTog" type="checkbox" onchange="togglePredict()" style="accent-color:var(--indigo);" /><span>🧠 Predict Next Step Mode</span></label>
+            </div>
+          </div>
+
+          <div class="split">
+            <div class="card" style="display:flex;flex-direction:column;">
+              <div class="row" style="margin-bottom:10px;">
+                <div><div id="vizTitle" style="font-size:14px;font-weight:800;"></div><div id="vizSub" style="font-size:11.5px;color:var(--muted);"></div></div>
+                <span id="stepTag" class="tag">Step 1 / 1</span>
+              </div>
+              <div id="stage" class="stage"></div>
+              <div id="predBox" class="pbox-q hidden">
+                <div class="row"><span style="font-size:12px;font-weight:800;color:#fcd34d;">🧠 Predict Next Step to Unlock!</span><span id="predFb" style="font-size:12px;font-weight:700;"></span></div>
+                <p id="predQ" style="font-size:12.5px;margin-top:6px;color:#fff;"></p>
+                <div id="predOpts" class="grp" style="margin-top:8px;"></div>
+              </div>
+              <div class="exp"><span>ℹ️</span><span id="stepExp"></span></div>
+              <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:10px;">
+                <input id="stepSlider" type="range" min="0" max="0" value="0" oninput="jumpStep(this.value)" style="width:100%;accent-color:var(--indigo);" />
+                <div class="row">
+                  <div class="grp">
+                    <button class="btns" onclick="resetViz()">Reset (R)</button>
+                    <button class="btns" onclick="stepBack()">← Back</button>
+                    <button id="playBtn" class="btnp" onclick="togglePlay()">▶ Play</button>
+                    <button class="btns" onclick="stepNext()">Next →</button>
+                  </div>
+                  <div class="grp">
+                    <span style="font-size:11px;color:var(--muted);">Speed</span>
+                    <input id="spdSlider" type="range" min="0.5" max="2.5" step="0.25" value="1" oninput="setSpeed(this.value)" style="width:80px;accent-color:var(--indigo);" />
+                    <span id="spdLbl" style="font-family:var(--mono);font-size:12px;font-weight:700;">1.0x</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <div class="cpanel" style="flex:1;">
+                <div class="chead">
+                  <span style="font-size:12px;font-weight:800;color:#a5b4fc;">⚡ Live Synchronized Code</span>
+                  <div class="lsw">
+                    <button id="lPy" class="lopt active" onclick="setLang('python')">Python</button>
+                    <button id="lCpp" class="lopt" onclick="setLang('cpp')">C++</button>
+                  </div>
+                </div>
+                <div id="liveCode" class="cbody"></div>
+              </div>
+              <div class="card">
+                <div class="row"><span style="font-size:12px;font-weight:800;color:var(--emerald);">🔍 Live Variables / Call Stack Watch</span><span style="font-size:10px;color:var(--muted);">Synced every step</span></div>
+                <div id="varsGrid" class="vgrid"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: INTUITION -->
+        <section id="panel-intuition" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;">
+            <div class="card"><h3 style="font-size:14px;color:var(--emerald);margin-bottom:10px;">🎯 When to Use / Interview Clues</h3><ul id="cluesUl" style="list-style:none;display:flex;flex-direction:column;gap:7px;font-size:13px;color:#cbd5e1;"></ul></div>
+            <div class="card">
+              <h3 style="font-size:14px;color:#a5b4fc;margin-bottom:10px;">⚡ Core Idea & Complexity</h3>
+              <p id="coreIdea" style="font-size:13px;color:#cbd5e1;margin-bottom:12px;"></p>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div style="background:var(--rose-s);border:1px solid rgba(244,63,94,0.3);border-radius:10px;padding:10px;"><div style="font-size:11px;font-weight:800;color:#fda4af;">Brute Force</div><div id="bruteC" style="font-family:var(--mono);font-size:12px;margin-top:4px;"></div></div>
+                <div style="background:var(--emerald-s);border:1px solid rgba(16,185,129,0.3);border-radius:10px;padding:10px;"><div style="font-size:11px;font-weight:800;color:#6ee7b7;">Optimal Pattern</div><div id="optC" style="font-family:var(--mono);font-size:12px;margin-top:4px;"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="card" style="padding:0;overflow:hidden;">
+            <div style="padding:13px 16px;border-bottom:1px solid var(--border);font-size:14px;font-weight:800;color:#a5b4fc;">📘 Worked Dry Run (Current Variant)</div>
+            <div style="overflow-x:auto;"><table class="tbl"><thead><tr><th>Step</th><th>State</th><th>Explanation</th></tr></thead><tbody id="dryBody"></tbody></table></div>
+          </div>
+        </section>
+
+        <!-- TAB 3: CODE, BLANKS & BUG HUNT -->
+        <section id="panel-code" class="hidden">
+          <div class="cpanel">
+            <div class="chead" style="flex-wrap:wrap;">
+              <div class="grp">
+                <button id="tPy" class="btnp" onclick="setLang('python')">Python</button>
+                <button id="tCpp" class="btns" onclick="setLang('cpp')">C++ (STL)</button>
+              </div>
+              <div class="grp">
+                <label class="tchip" style="background:var(--emerald-s);border-color:rgba(16,185,129,0.35);color:#6ee7b7;"><input id="blanksTog" type="checkbox" onchange="toggleDrill('blanks')" style="accent-color:var(--emerald);" /><span>✍️ Blanks Drill</span></label>
+                <label class="tchip" style="background:var(--rose-s);border-color:rgba(244,63,94,0.35);color:#fda4af;"><input id="bugTog" type="checkbox" onchange="toggleDrill('bug')" style="accent-color:var(--rose);" /><span>🐞 Bug Hunt</span></label>
+                <button class="btns" onclick="copyCode()">📋 Copy</button>
+              </div>
+            </div>
+            <div id="stlNote" class="hidden" style="background:rgba(99,102,241,0.12);border-bottom:1px solid var(--border);padding:8px 14px;font-size:12px;color:#c7d2fe;"></div>
+            <pre id="stdCodeWrap" style="background:var(--code);padding:16px;font-family:var(--mono);font-size:13px;line-height:1.65;overflow-x:auto;"><code id="stdCode"></code></pre>
+            <div id="blanksWrap" class="hidden" style="background:var(--code);padding:16px;display:flex;flex-direction:column;gap:12px;">
+              <div id="blanksArea" style="background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px;font-family:var(--mono);font-size:13px;line-height:2;overflow-x:auto;"></div>
+              <div class="grp"><button class="btne" onclick="checkBlanks()">✓ Check</button><button class="pill pill-i" onclick="hintBlanks()">💡 Hint</button><button class="btns" onclick="revealBlanks()">👁️ Reveal</button><span id="blanksFb" style="font-size:12px;font-weight:700;"></span></div>
+            </div>
+            <div id="bugWrap" class="hidden" style="background:var(--code);padding:16px;display:flex;flex-direction:column;gap:12px;">
+              <div style="font-size:12.5px;color:#fda4af;font-weight:700;">🐞 Click the line with the classic interview bug:</div>
+              <div id="bugCode" style="background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:12px;font-family:var(--mono);font-size:12.5px;line-height:1.8;overflow-x:auto;"></div>
+              <div id="bugFix" class="hidden card" style="background:var(--panel);border-color:rgba(99,102,241,0.4);">
+                <div style="font-size:12px;font-weight:800;color:#a5b4fc;margin-bottom:8px;">✓ Buggy line found! Pick the correct fix:</div>
+                <div id="bugOpts" style="display:flex;flex-direction:column;gap:6px;"></div>
+              </div>
+              <div id="bugFb" style="font-size:12.5px;font-weight:700;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: PRACTICE -->
+        <section id="panel-practice" class="hidden">
+          <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Checking <strong>Solved</strong> updates your progress bar and schedules <strong>1–3–7 Day Spaced Revision</strong>.</p>
+          <div id="pracList"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. SAFE STORAGE & STATE
+    ========================================================================= */
+    const SafeStore = (function () {
+      const mem = {};
+      return {
+        get: function (k, fb) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (e) { return k in mem ? mem[k] : fb; } },
+        set: function (k, v) { mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+      };
+    })();
+
+    const LS = { solved:'dp_s', days:'dp_d', notes:'dp_n', stats:'dp_st', lang:'dp_l', streak:'dp_sk', sim:'dp_sim' };
+    let solved = SafeStore.get(LS.solved, {}), compDays = SafeStore.get(LS.days, {}), notes = SafeStore.get(LS.notes, {});
+    let pStats = SafeStore.get(LS.stats, {}), gLang = SafeStore.get(LS.lang, 'python'), simDay = SafeStore.get(LS.sim, 0);
+    let curPid = 'two-pointers', curVar = 0, curTab = 'visualizer', actIn = {}, steps = [], sIdx = 0;
+    let playing = false, pTimer = null, spd = 1, predMode = false, predUnlocked = 0;
+    let pomoSec = 1500, pomoRun = false, pomoInt = null;
+    let qScore = 0, qStreak = 0, qTimer = null, qSec = 30, curQ = null;
+    let oaSec = 2700, oaRun = false, oaInt = null, oaList = [];
+
+    function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+    function recStat(pid, ok) {
+      if (!pid) return;
+      if (!pStats[pid]) pStats[pid] = { r: 0, t: 0 };
+      pStats[pid].t++; if (ok) pStats[pid].r++;
+      SafeStore.set(LS.stats, pStats);
+    }
+
+    /* =========================================================================
+       2. ALL 15 PATTERNS METADATA, VARIANTS, DRILLS & 45 PROBLEMS
+    ========================================================================= */
+    const PATTERNS = [
+      { id:'two-pointers', num:'01', name:'Two Pointers', cat:'Array & Linear', icon:'👆',
+        analogy:'Two friends starting at opposite ends of a sorted bookshelf walking toward each other to find two books whose prices match a budget.',
+        clues:['Sorted array or string','Find pair, triplet, or palindrome','Need O(1) extra space'],
+        core:'Eliminate impossible pairs in O(1) by moving L right when sum is too small and R left when sum is too large.',
+        brute:'O(N²) Time · O(1) Space', opt:'O(N) Time · O(1) Space',
+        stl:'Use sort(nums.begin(), nums.end()) in C++ before two pointers if unsorted.',
+        variants:[
+          { label:'Pair Sum (Sorted Array)', def:{ arr:'1, 2, 4, 6, 8, 9, 14', target:13 },
+            py:['L, R = 0, len(arr) - 1','while L < R:','  s = arr[L] + arr[R]','  if s == target: return [L, R]','  elif s < target: L += 1','  else: R -= 1','return [-1, -1]'],
+            cpp:['int L = 0, R = (int)arr.size() - 1;','while (L < R) {','  int s = arr[L] + arr[R];','  if (s == target) return {L, R};','  else if (s < target) L++;','  else R--;','} return {-1, -1};'] },
+          { label:'3Sum (Triplet Zero)', def:{ arr:'-4, -1, -1, 0, 1, 2' },
+            py:['nums.sort(); res = []','for i in range(len(nums) - 2):','  if i > 0 and nums[i] == nums[i-1]: continue','  L, R = i + 1, len(nums) - 1','  while L < R:','    s = nums[i] + nums[L] + nums[R]','    if s == 0: res.append([nums[i],nums[L],nums[R]]); L+=1; R-=1','    elif s < 0: L += 1','    else: R -= 1'],
+            cpp:['sort(nums.begin(), nums.end()); vector<vector<int>> res;','for (int i = 0; i < (int)nums.size() - 2; i++) {','  if (i > 0 && nums[i] == nums[i-1]) continue;','  int L = i + 1, R = (int)nums.size() - 1;','  while (L < R) {','    int s = nums[i] + nums[L] + nums[R];','    if (s == 0) { res.push_back({nums[i],nums[L],nums[R]}); L++; R--; }','    else if (s < 0) L++;','    else R--; } }'] }
+        ],
+        blanks:{
+          python:{ lines:['L, R = 0, len(arr) - 1','while {{0}}:','  s = arr[L] + arr[R]','  if s == target: return [L, R]','  elif s < target: {{1}}','  else: R -= 1'], ans:['L < R','L += 1'], hint:'Loop while pointers have not crossed; increment L when sum is too small.' },
+          cpp:{ lines:['int L = 0, R = (int)arr.size() - 1;','while ({{0}}) {','  int s = arr[L] + arr[R];','  if (s == target) return {L, R};','  else if (s < target) {{1}};','  else R--; }'], ans:['L < R','L++'], hint:'Use L < R and L++ when sum < target.' }
+        },
+        bug:{
+          python:{ lines:['L, R = 0, len(arr) - 1','while L <= R:','  s = arr[L] + arr[R]','  if s == target: return [L, R]','  elif s < target: L += 1','  else: R -= 1'], bl:1, opts:['while L < R:','while L <= R - 1:','while L != R + 1:'], ans:0, why:'Using L <= R allows pairing an element with itself!' },
+          cpp:{ lines:['int L = 0, R = (int)arr.size() - 1;','while (L <= R) {','  int s = arr[L] + arr[R];','  if (s == target) return {L, R};','  else if (s < target) L++;','  else R--; }'], bl:1, opts:['while (L < R) {','while (L <= R - 1) {','while (L > R) {'], ans:0, why:'L <= R would reuse the same index twice!' }
+        },
+        probs:[
+          { id:'tp1', t:'Two Sum II - Input Array Is Sorted', d:'Medium', slug:'two-sum-ii-input-array-is-sorted', s:'Find 1-indexed pair summing to target.', h:'Start L=0, R=n-1 and shrink inward.' },
+          { id:'tp2', t:'3Sum', d:'Medium', slug:'3sum', s:'Find all unique triplets that sum to 0.', h:'Sort, fix i, run Two Pointers on [i+1..n-1], skip duplicates.' },
+          { id:'tp3', t:'Container With Most Water', d:'Medium', slug:'container-with-most-water', s:'Maximize area between two vertical lines.', h:'Always move the pointer pointing to the shorter line.' }
+        ]
+      },
+      { id:'sliding-window', num:'02', name:'Sliding Window', cat:'Array & Linear', icon:'🪟',
+        analogy:'Looking through a train window: as it moves right, one new tree enters on the right and one leaves on the left.',
+        clues:['Contiguous subarray or substring','Fixed size K or longest/shortest valid window','Avoid recomputing overlapping sums'],
+        core:'Maintain a running window state; add the entering element at R and remove the leaving element at L in O(1).',
+        brute:'O(N·K) or O(N²) Time', opt:'O(N) Time · O(1)/O(K) Space',
+        stl:'Use unordered_map<char,int> or vector<int>(128, 0) for fast character frequency in C++.',
+        variants:[
+          { label:'Fixed Window Max Sum', def:{ arr:'2, 1, 5, 1, 3, 2', k:3 },
+            py:['w_sum = sum(arr[:k]); best = w_sum','for r in range(k, len(arr)):','  w_sum += arr[r] - arr[r - k]','  best = max(best, w_sum)','return best'],
+            cpp:['int w = 0; for(int i=0;i<k;i++) w += arr[i];','int best = w;','for (int r = k; r < (int)arr.size(); r++) {','  w += arr[r] - arr[r - k];','  best = max(best, w);','} return best;'] },
+          { label:'Variable: Longest Unique Substring', def:{ str:'abcabcbb' },
+            py:['seen = set(); L = 0; best = 0','for R, ch in enumerate(s):','  while ch in seen:','    seen.remove(s[L]); L += 1','  seen.add(ch)','  best = max(best, R - L + 1)','return best'],
+            cpp:['unordered_set<char> seen; int L = 0, best = 0;','for (int R = 0; R < (int)s.size(); R++) {','  while (seen.count(s[R])) {','    seen.erase(s[L]); L++; }','  seen.insert(s[R]);','  best = max(best, R - L + 1);','} return best;'] }
+        ],
+        blanks:{
+          python:{ lines:['w_sum = sum(arr[:k]); best = w_sum','for r in range(k, len(arr)):','  w_sum += {{0}}','  best = {{1}}','return best'], ans:['arr[r] - arr[r - k]','max(best, w_sum)'], hint:'Add right element, subtract element leaving at r-k.' },
+          cpp:{ lines:['int w = 0, best = 0;','for (int r = k; r < (int)arr.size(); r++) {','  w += {{0}};','  best = {{1}};','} return best;'], ans:['arr[r] - arr[r - k]','max(best, w)'], hint:'Slide window by +arr[r] - arr[r - k].' }
+        },
+        bug:{
+          python:{ lines:['w_sum = sum(arr[:k]); best = 0','for r in range(k, len(arr)):','  w_sum += arr[r] - arr[r - k]','  best = max(best, w_sum)','return best'], bl:0, opts:['w_sum = sum(arr[:k]); best = w_sum','w_sum = 0; best = 0','w_sum = sum(arr[:k]); best = -1'], ans:0, why:'Initializing best = 0 fails when all array elements are negative!' },
+          cpp:{ lines:['int w = 0; for(int i=0;i<k;i++) w += arr[i];','int best = 0;','for (int r = k; r < (int)arr.size(); r++) {','  w += arr[r] - arr[r - k];','  best = max(best, w);','} return best;'], bl:1, opts:['int best = w;','int best = -1;','int best = arr[0];'], ans:0, why:'best = 0 breaks on negative arrays; initialize best = w.' }
+        },
+        probs:[
+          { id:'sw1', t:'Longest Substring Without Repeating Characters', d:'Medium', slug:'longest-substring-without-repeating-characters', s:'Longest substring with all unique characters.', h:'Shrink L while s[R] is already in the set.' },
+          { id:'sw2', t:'Maximum Average Subarray I', d:'Easy', slug:'maximum-average-subarray-i', s:'Find contiguous subarray of length k with max average.', h:'Fixed window of size k.' },
+          { id:'sw3', t:'Minimum Window Substring', d:'Hard', slug:'minimum-window-substring', s:'Smallest substring of s containing all chars of t.', h:'Expand R until valid, then shrink L while still valid.' }
+        ]
+      },
+      { id:'prefix-sum', num:'03', name:'Prefix Sum', cat:'Array & Linear', icon:'➕',
+        analogy:'A car odometer: distance driven between Mile 2 and Mile 5 is simply Reading(5) minus Reading(2).',
+        clues:['Multiple range sum queries [L, R]','Subarray sum equals K (with negatives!)','2D matrix sub-rectangle sums'],
+        core:'Precompute cumulative sums P[i+1] = P[i] + arr[i] so any range sum [L..R] is P[R+1] - P[L] in O(1).',
+        brute:'O(N·Q) Time', opt:'O(N + Q) Time · O(N) Space',
+        stl:'Use long long for prefix sums in C++ to avoid 32-bit integer overflow.',
+        variants:[
+          { label:'Range Sum Query O(1)', def:{ arr:'3, 1, 4, 2, 5', l:1, r:3 },
+            py:['P = [0] * (len(arr) + 1)','for i, x in enumerate(arr):','  P[i + 1] = P[i] + x','ans = P[R + 1] - P[L]','return ans'],
+            cpp:['vector<int> P(arr.size() + 1, 0);','for (int i = 0; i < (int)arr.size(); i++)','  P[i + 1] = P[i] + arr[i];','int ans = P[R + 1] - P[L];','return ans;'] },
+          { label:'Subarray Sum Equals K', def:{ arr:'1, 2, 3, -2, 5', target:3 },
+            py:['freq = {0: 1}; cur = 0; cnt = 0','for x in arr:','  cur += x','  if (cur - k) in freq: cnt += freq[cur - k]','  freq[cur] = freq.get(cur, 0) + 1','return cnt'],
+            cpp:['unordered_map<int,int> freq = {{0, 1}}; int cur = 0, cnt = 0;','for (int x : arr) {','  cur += x;','  if (freq.count(cur - k)) cnt += freq[cur - k];','  freq[cur]++;','} return cnt;'] }
+        ],
+        blanks:{
+          python:{ lines:['P = [0] * (len(arr) + 1)','for i, x in enumerate(arr):','  P[i + 1] = {{0}}','return {{1}}'], ans:['P[i] + x','P[R + 1] - P[L]'], hint:'Each prefix adds current element; range [L..R] is P[R+1] - P[L].' },
+          cpp:{ lines:['vector<int> P(arr.size() + 1, 0);','for (int i = 0; i < (int)arr.size(); i++)','  P[i + 1] = {{0}};','return {{1}};'], ans:['P[i] + arr[i]','P[R + 1] - P[L]'], hint:'Use P[i] + arr[i] and P[R + 1] - P[L].' }
+        },
+        bug:{
+          python:{ lines:['freq = {}; cur = 0; cnt = 0','for x in arr:','  cur += x','  cnt += freq.get(cur - k, 0)','  freq[cur] = freq.get(cur, 0) + 1','return cnt'], bl:0, opts:['freq = {0: 1}; cur = 0; cnt = 0','freq = {1: 0}; cur = 0; cnt = 0','freq = {k: 1}; cur = 0; cnt = 0'], ans:0, why:'Without {0: 1}, subarrays starting at index 0 are never counted!' },
+          cpp:{ lines:['unordered_map<int,int> freq; int cur = 0, cnt = 0;','for (int x : arr) {','  cur += x;','  if (freq.count(cur - k)) cnt += freq[cur - k];','  freq[cur]++;','} return cnt;'], bl:0, opts:['unordered_map<int,int> freq = {{0, 1}}; int cur = 0, cnt = 0;','unordered_map<int,int> freq = {{1, 1}}; int cur = 0, cnt = 0;','unordered_map<int,int> freq = {{k, 1}}; int cur = 0, cnt = 0;'], ans:0, why:'Must seed freq[0] = 1 for subarrays starting at index 0.' }
+        },
+        probs:[
+          { id:'ps1', t:'Range Sum Query - Immutable', d:'Easy', slug:'range-sum-query-immutable', s:'Answer sumRange(left, right) in O(1).', h:'Precompute prefix array of size n+1.' },
+          { id:'ps2', t:'Subarray Sum Equals K', d:'Medium', slug:'subarray-sum-equals-k', s:'Count subarrays whose sum equals k.', h:'Track prefix sum frequencies in a HashMap.' },
+          { id:'ps3', t:'Product of Array Except Self', d:'Medium', slug:'product-of-array-except-self', s:'Product of all elements except nums[i] without division.', h:'Multiply prefix product from left and suffix product from right.' }
+        ]
+      },
+      { id:'monotonic-stack', num:'04', name:'Monotonic Stack', cat:'Array & Linear', icon:'📚',
+        analogy:'People standing in a line looking right: the first taller person blocks everyone shorter behind them.',
+        clues:['Next Greater / Next Smaller element','Daily Temperatures / Stock Span','Largest Rectangle in Histogram'],
+        core:'Keep indices in a stack in monotonic order; pop whenever the current element resolves waiting elements.',
+        brute:'O(N²) Time', opt:'O(N) Time · O(N) Space',
+        stl:'Use stack<int> st; in C++ and store indices so you can compute distances (i - st.top()).',
+        variants:[
+          { label:'Next Greater Element', def:{ arr:'2, 1, 5, 3, 6, 4' },
+            py:['res = [-1] * len(arr); st = []','for i, val in enumerate(arr):','  while st and arr[st[-1]] < val:','    idx = st.pop()','    res[idx] = val','  st.append(i)','return res'],
+            cpp:['vector<int> res(arr.size(), -1); stack<int> st;','for (int i = 0; i < (int)arr.size(); i++) {','  while (!st.empty() && arr[st.top()] < arr[i]) {','    int idx = st.top(); st.pop();','    res[idx] = arr[i];','  } st.push(i);','} return res;'] },
+          { label:'Daily Temperatures (Days to Wait)', def:{ arr:'73, 74, 75, 71, 69, 72, 76' },
+            py:['res = [0] * len(T); st = []','for i, val in enumerate(T):','  while st and T[st[-1]] < val:','    idx = st.pop()','    res[idx] = i - idx','  st.append(i)','return res'],
+            cpp:['vector<int> res(T.size(), 0); stack<int> st;','for (int i = 0; i < (int)T.size(); i++) {','  while (!st.empty() && T[st.top()] < T[i]) {','    int idx = st.top(); st.pop();','    res[idx] = i - idx;','  } st.push(i);','} return res;'] }
+        ],
+        blanks:{
+          python:{ lines:['res = [-1] * len(arr); st = []','for i, val in enumerate(arr):','  while st and {{0}}:','    res[st.pop()] = {{1}}','  st.append(i)'], ans:['arr[st[-1]] < val','val'], hint:'Pop while stack top value is strictly less than val.' },
+          cpp:{ lines:['vector<int> res(arr.size(), -1); stack<int> st;','for (int i = 0; i < (int)arr.size(); i++) {','  while (!st.empty() && {{0}}) {','    res[st.top()] = {{1}}; st.pop();','  } st.push(i); }'], ans:['arr[st.top()] < arr[i]','arr[i]'], hint:'Compare arr[st.top()] < arr[i].' }
+        },
+        bug:{
+          python:{ lines:['res = [-1] * len(arr); st = []','for i, val in enumerate(arr):','  if st and arr[st[-1]] < val:','    res[st.pop()] = val','  st.append(i)'], bl:2, opts:['  while st and arr[st[-1]] < val:','  for x in st:','  if st and arr[st[-1]] > val:'], ans:0, why:'Must use while (not if) because one large element can resolve multiple waiting indices!' },
+          cpp:{ lines:['vector<int> res(arr.size(), -1); stack<int> st;','for (int i = 0; i < (int)arr.size(); i++) {','  if (!st.empty() && arr[st.top()] < arr[i]) {','    res[st.top()] = arr[i]; st.pop();','  } st.push(i); }'], bl:2, opts:['  while (!st.empty() && arr[st.top()] < arr[i]) {','  while (arr[st.top()] < arr[i]) {','  if (arr[st.top()] < arr[i]) {'], ans:0, why:'Must use while loop and check !st.empty() first.' }
+        },
+        probs:[
+          { id:'ms1', t:'Daily Temperatures', d:'Medium', slug:'daily-temperatures', s:'Days to wait for a warmer temperature.', h:'Store indices in a decreasing stack; answer is i - idx.' },
+          { id:'ms2', t:'Next Greater Element I', d:'Easy', slug:'next-greater-element-i', s:'Find next greater element for each query.', h:'Precompute next greater map with monotonic stack.' },
+          { id:'ms3', t:'Largest Rectangle in Histogram', d:'Hard', slug:'largest-rectangle-in-histogram', s:'Largest rectangular area in histogram.', h:'Use an increasing monotonic stack to find left & right boundaries.' }
+        ]
+      },
+      { id:'overlapping-intervals', num:'05', name:'Overlapping Intervals', cat:'Array & Linear', icon:'📅',
+        analogy:'Merging overlapping calendar meetings into continuous busy blocks.',
+        clues:['Start & end time pairs','Merge meetings / minimum meeting rooms','Insert interval into sorted list'],
+        core:'Sort intervals by start time; if current.start <= prev.end they overlap, so merge end = max(prev.end, cur.end).',
+        brute:'O(N²) Time', opt:'O(N log N) Time · O(N) Space',
+        stl:'sort(iv.begin(), iv.end()) in C++ sorts vector<vector<int>> lexicographically by start time automatically.',
+        variants:[
+          { label:'Merge Intervals', def:{ intervals:'1-3, 2-6, 8-10, 15-18' },
+            py:['iv.sort(key=lambda x: x[0])','merged = [iv[0]]','for s, e in iv[1:]:','  if s <= merged[-1][1]:','    merged[-1][1] = max(merged[-1][1], e)','  else: merged.append([s, e])','return merged'],
+            cpp:['sort(iv.begin(), iv.end());','vector<vector<int>> m = {iv[0]};','for (int i = 1; i < (int)iv.size(); i++) {','  if (iv[i][0] <= m.back()[1])','    m.back()[1] = max(m.back()[1], iv[i][1]);','  else m.push_back(iv[i]);','} return m;'] },
+          { label:'Meeting Rooms Overlap Check', def:{ intervals:'0-5, 5-10, 8-12' },
+            py:['iv.sort(key=lambda x: x[0])','for i in range(1, len(iv)):','  if iv[i][0] < iv[i-1][1]:','    return False  # Conflict!','return True  # Can attend all'],
+            cpp:['sort(iv.begin(), iv.end());','for (int i = 1; i < (int)iv.size(); i++) {','  if (iv[i][0] < iv[i-1][1])','    return false; // Conflict!','} return true;'] }
+        ],
+        blanks:{
+          python:{ lines:['iv.sort(key=lambda x: x[0]); merged = [iv[0]]','for s, e in iv[1:]:','  if {{0}}:','    merged[-1][1] = {{1}}','  else: merged.append([s, e])'], ans:['s <= merged[-1][1]','max(merged[-1][1], e)'], hint:'Overlap occurs when s <= previous end; take max of ends.' },
+          cpp:{ lines:['sort(iv.begin(), iv.end()); vector<vector<int>> m = {iv[0]};','for (int i = 1; i < (int)iv.size(); i++) {','  if ({{0}})','    m.back()[1] = {{1}};','  else m.push_back(iv[i]); }'], ans:['iv[i][0] <= m.back()[1]','max(m.back()[1], iv[i][1])'], hint:'Compare iv[i][0] <= m.back()[1].' }
+        },
+        bug:{
+          python:{ lines:['iv.sort(key=lambda x: x[0]); merged = [iv[0]]','for s, e in iv[1:]:','  if s <= merged[-1][1]:','    merged[-1][1] = e','  else: merged.append([s, e])'], bl:3, opts:['    merged[-1][1] = max(merged[-1][1], e)','    merged[-1][1] = min(merged[-1][1], e)','    merged[-1][0] = s'], ans:0, why:'If [1,10] is followed by [2,4], setting end = e shrinks it to [1,4]!' },
+          cpp:{ lines:['sort(iv.begin(), iv.end()); vector<vector<int>> m = {iv[0]};','for (int i = 1; i < (int)iv.size(); i++) {','  if (iv[i][0] <= m.back()[1])','    m.back()[1] = iv[i][1];','  else m.push_back(iv[i]); }'], bl:3, opts:['    m.back()[1] = max(m.back()[1], iv[i][1]);','    m.back()[1] = min(m.back()[1], iv[i][1]);','    m.back()[0] = iv[i][0];'], ans:0, why:'Must take max() so a contained interval does not shrink the end.' }
+        },
+        probs:[
+          { id:'oi1', t:'Merge Intervals', d:'Medium', slug:'merge-intervals', s:'Merge all overlapping intervals.', h:'Sort by start time, merge if start <= prev end.' },
+          { id:'oi2', t:'Insert Interval', d:'Medium', slug:'insert-interval', s:'Insert a new interval and merge if needed.', h:'Add before, merge overlapping, add after.' },
+          { id:'oi3', t:'Non-overlapping Intervals', d:'Medium', slug:'non-overlapping-intervals', s:'Min intervals to remove to eliminate overlaps.', h:'Sort by END time greedily.' }
+        ]
+      },
+      { id:'modified-binary-search', num:'06', name:'Modified Binary Search', cat:'Search & Linked List', icon:'🔍',
+        analogy:'Opening a dictionary to the middle and discarding half the pages even if the chapters were rotated.',
+        clues:['Rotated sorted array','Search in O(log N)','Minimize maximum / maximize minimum (BS on Answer)'],
+        core:'At least one half of a rotated array is always sorted; or binary search a monotonic answer space [1..max].',
+        brute:'O(N) Time', opt:'O(log N) Time · O(1) Space',
+        stl:'Always write int mid = L + (H - L) / 2; in C++ to prevent signed integer overflow.',
+        variants:[
+          { label:'Search in Rotated Sorted Array', def:{ arr:'4, 5, 6, 7, 0, 1, 2', target:0 },
+            py:['L, H = 0, len(arr) - 1','while L <= H:','  m = (L + H) // 2','  if arr[m] == target: return m','  if arr[L] <= arr[m]:','    if arr[L] <= target < arr[m]: H = m - 1','    else: L = m + 1','  else:','    if arr[m] < target <= arr[H]: L = m + 1','    else: H = m - 1','return -1'],
+            cpp:['int L = 0, H = (int)arr.size() - 1;','while (L <= H) {','  int m = L + (H - L) / 2;','  if (arr[m] == target) return m;','  if (arr[L] <= arr[m]) {','    if (arr[L] <= target && target < arr[m]) H = m - 1;','    else L = m + 1;','  } else {','    if (arr[m] < target && target <= arr[H]) L = m + 1;','    else H = m - 1; }','} return -1;'] },
+          { label:'Binary Search on Answer (Koko Bananas)', def:{ arr:'3, 6, 7, 11', target:8 },
+            py:['L, H = 1, max(piles); ans = H','while L <= H:','  mid = (L + H) // 2','  hrs = sum((p + mid - 1) // mid for p in piles)','  if hrs <= h: ans = mid; H = mid - 1','  else: L = mid + 1','return ans'],
+            cpp:['int L = 1, H = *max_element(p.begin(), p.end()), ans = H;','while (L <= H) {','  int mid = L + (H - L) / 2; long long hrs = 0;','  for (int x : p) hrs += (x + mid - 1) / mid;','  if (hrs <= h) { ans = mid; H = mid - 1; }','  else L = mid + 1;','} return ans;'] }
+        ],
+        blanks:{
+          python:{ lines:['L, H = 0, len(arr) - 1','while {{0}}:','  m = (L + H) // 2','  if arr[m] == target: return m','  if {{1}}:','    if arr[L] <= target < arr[m]: H = m - 1','    else: L = m + 1'], ans:['L <= H','arr[L] <= arr[m]'], hint:'Standard inclusive bounds L <= H; check if left half is sorted.' },
+          cpp:{ lines:['int L = 0, H = (int)arr.size() - 1;','while ({{0}}) {','  int m = L + (H - L) / 2;','  if (arr[m] == target) return m;','  if ({{1}}) { ... } }'], ans:['L <= H','arr[L] <= arr[m]'], hint:'Use L <= H and arr[L] <= arr[m].' }
+        },
+        bug:{
+          python:{ lines:['L, H = 0, len(arr) - 1','while L < H:','  m = (L + H) // 2','  if arr[m] == target: return m','  if arr[m] < target: L = m + 1','  else: H = m - 1','return -1'], bl:1, opts:['while L <= H:','while L != H:','while L <= H - 1:'], ans:0, why:'L < H exits early when L == H and misses a 1-element target!' },
+          cpp:{ lines:['int L = 0, H = (int)arr.size() - 1;','while (L <= H) {','  int m = (L + H) / 2;','  if (arr[m] == target) return m;','  if (arr[m] < target) L = m + 1;','  else H = m - 1; }'], bl:2, opts:['  int m = L + (H - L) / 2;','  int m = (L + H) * 2;','  int m = H - L / 2;'], ans:0, why:'(L + H) can overflow 32-bit int in C++; use L + (H - L) / 2.' }
+        },
+        probs:[
+          { id:'bs1', t:'Search in Rotated Sorted Array', d:'Medium', slug:'search-in-rotated-sorted-array', s:'Find target in O(log N) in rotated sorted array.', h:'Identify which half is sorted and check if target lies inside.' },
+          { id:'bs2', t:'Koko Eating Bananas', d:'Medium', slug:'koko-eating-bananas', s:'Minimum eating speed k to finish all piles within h hours.', h:'Binary search speed k in [1, max(piles)].' },
+          { id:'bs3', t:'Find Minimum in Rotated Sorted Array', d:'Medium', slug:'find-minimum-in-rotated-sorted-array', s:'Find the minimum element in rotated sorted array.', h:'Compare arr[mid] with arr[H].' }
+        ]
+      },
+      { id:'fast-slow-pointers', num:'07', name:'Fast & Slow Pointers', cat:'Search & Linked List', icon:'🐢',
+        analogy:'Two runners on a circular track: the faster runner (2x speed) is guaranteed to lap and meet the slower runner.',
+        clues:['Detect cycle in Linked List','Find middle node in one pass','O(1) extra space requirement'],
+        core:'Move slow by 1 step and fast by 2 steps; if there is a cycle they collide, else fast hits null when slow is at middle.',
+        brute:'O(N) Time · O(N) HashSet', opt:'O(N) Time · O(1) Space',
+        stl:'Always check while (fast && fast->next) in C++ to avoid dereferencing nullptr.',
+        variants:[
+          { label:'Linked List Cycle Detection', def:{ cycleTo:2 },
+            py:['slow = fast = head','while fast and fast.next:','  slow = slow.next','  fast = fast.next.next','  if slow == fast: return True','return False'],
+            cpp:['ListNode *slow = head, *fast = head;','while (fast && fast->next) {','  slow = slow->next;','  fast = fast->next->next;','  if (slow == fast) return true;','} return false;'] },
+          { label:'Find Middle of Linked List', def:{ nodes:5 },
+            py:['slow = fast = head','while fast and fast.next:','  slow = slow.next','  fast = fast.next.next','return slow  # Middle Node'],
+            cpp:['ListNode *slow = head, *fast = head;','while (fast && fast->next) {','  slow = slow->next;','  fast = fast->next->next;','} return slow;'] }
+        ],
+        blanks:{
+          python:{ lines:['slow = fast = head','while {{0}}:','  slow = slow.next','  fast = {{1}}','  if slow == fast: return True'], ans:['fast and fast.next','fast.next.next'], hint:'Guard both fast and fast.next before jumping 2 steps.' },
+          cpp:{ lines:['ListNode *slow = head, *fast = head;','while ({{0}}) {','  slow = slow->next;','  fast = {{1}};','  if (slow == fast) return true; }'], ans:['fast && fast->next','fast->next->next'], hint:'Check fast && fast->next.' }
+        },
+        bug:{
+          python:{ lines:['slow = fast = head','while fast.next:','  slow = slow.next','  fast = fast.next.next','  if slow == fast: return True','return False'], bl:1, opts:['while fast and fast.next:','while slow and fast:','while fast:'], ans:0, why:'If fast becomes None, accessing fast.next throws AttributeError!' },
+          cpp:{ lines:['ListNode *slow = head, *fast = head;','while (fast->next) {','  slow = slow->next;','  fast = fast->next->next;','  if (slow == fast) return true; }'], bl:1, opts:['while (fast && fast->next) {','while (fast) {','while (slow && slow->next) {'], ans:0, why:'Dereferencing fast->next when fast is nullptr causes a segfault!' }
+        },
+        probs:[
+          { id:'fs1', t:'Linked List Cycle', d:'Easy', slug:'linked-list-cycle', s:'Return true if linked list has a cycle.', h:'Move slow 1x, fast 2x; check if slow == fast.' },
+          { id:'fs2', t:'Middle of the Linked List', d:'Easy', slug:'middle-of-the-linked-list', s:'Return middle node of singly linked list.', h:'When fast reaches end, slow is at middle.' },
+          { id:'fs3', t:'Happy Number', d:'Easy', slug:'happy-number', s:'Detect if sum-of-squares sequence loops.', h:'Apply Floyd cycle detection on next(n).' }
+        ]
+      },
+      { id:'in-place-reversal', num:'08', name:'In-Place Reversal', cat:'Search & Linked List', icon:'🔄',
+        analogy:'Reversing a conga line by having each person turn around and hold the shoulders of the person behind them.',
+        clues:['Reverse a linked list in O(1) space','Reverse sublist [left..right]','Reverse nodes in k-group'],
+        core:'Track prev, curr, and nxt; save curr.next, flip curr.next = prev, then shift prev and curr forward.',
+        brute:'O(N) Space (Extra Stack/Array)', opt:'O(N) Time · O(1) Space',
+        stl:'Use a stack-allocated ListNode dummy(0, head); in C++ for sublist reversal to handle left == 1 cleanly.',
+        variants:[
+          { label:'Reverse Entire Linked List', def:{ arr:'1, 2, 3, 4, 5' },
+            py:['prev, curr = None, head','while curr:','  nxt = curr.next','  curr.next = prev','  prev = curr; curr = nxt','return prev'],
+            cpp:['ListNode *prev = nullptr, *curr = head;','while (curr) {','  ListNode* nxt = curr->next;','  curr->next = prev;','  prev = curr; curr = nxt;','} return prev;'] },
+          { label:'Reverse Sublist (Left to Right)', def:{ arr:'1, 2, 3, 4, 5', l:2, r:4 },
+            py:['dummy = ListNode(0, head); pre = dummy','for _ in range(left - 1): pre = pre.next','curr = pre.next','for _ in range(right - left):','  nxt = curr.next; curr.next = nxt.next','  nxt.next = pre.next; pre.next = nxt','return dummy.next'],
+            cpp:['ListNode dummy(0, head), *pre = &dummy;','for (int i = 0; i < left - 1; i++) pre = pre->next;','ListNode* curr = pre->next;','for (int i = 0; i < right - left; i++) {','  ListNode* nxt = curr->next; curr->next = nxt->next;','  nxt->next = pre->next; pre->next = nxt; }','return dummy.next;'] }
+        ],
+        blanks:{
+          python:{ lines:['prev, curr = None, head','while curr:','  nxt = {{0}}','  curr.next = {{1}}','  prev, curr = curr, nxt','return prev'], ans:['curr.next','prev'], hint:'Save curr.next before overwriting it with prev.' },
+          cpp:{ lines:['ListNode *prev = nullptr, *curr = head;','while (curr) {','  ListNode* nxt = {{0}};','  curr->next = {{1}};','  prev = curr; curr = nxt; }'], ans:['curr->next','prev'], hint:'Save curr->next then point curr->next = prev.' }
+        },
+        bug:{
+          python:{ lines:['prev, curr = None, head','while curr:','  curr.next = prev','  nxt = curr.next','  prev, curr = curr, nxt','return prev'], bl:2, opts:['  nxt = curr.next; curr.next = prev','  prev = curr.next','  curr = curr.next'], ans:0, why:'Overwriting curr.next before saving nxt loses the rest of the list!' },
+          cpp:{ lines:['ListNode *prev = nullptr, *curr = head;','while (curr) {','  curr->next = prev;','  ListNode* nxt = curr->next;','  prev = curr; curr = nxt; }'], bl:2, opts:['  ListNode* nxt = curr->next; curr->next = prev;','  prev = curr->next;','  curr = prev;'], ans:0, why:'Must save nxt = curr->next before reversing the pointer!' }
+        },
+        probs:[
+          { id:'ir1', t:'Reverse Linked List', d:'Easy', slug:'reverse-linked-list', s:'Reverse a singly linked list iteratively.', h:'3 pointers: prev, curr, nxt.' },
+          { id:'ir2', t:'Reverse Linked List II', d:'Medium', slug:'reverse-linked-list-ii', s:'Reverse nodes from position left to right.', h:'Use dummy node and head-insertion inside [left..right].' },
+          { id:'ir3', t:'Reverse Nodes in k-Group', d:'Hard', slug:'reverse-nodes-in-k-group', s:'Reverse list k nodes at a time.', h:'Check if k nodes remain, reverse k, reconnect.' }
+        ]
+      },
+      { id:'top-k-heap', num:'09', name:'Top K Elements (Heap)', cat:'Heap & Trees', icon:'⛰️',
+        analogy:'A VIP club with K seats: whenever a new VIP arrives, kick out the smallest VIP at the door (Min-Heap root).',
+        clues:['Top K largest / smallest / frequent','Kth largest element in a stream','Merge K sorted lists'],
+        core:'Maintain a Min-Heap of size K for Top K Largest: every push/pop is O(log K), avoiding an O(N log N) full sort.',
+        brute:'O(N log N) Full Sort', opt:'O(N log K) Time · O(K) Space',
+        stl:'In C++, priority_queue<int, vector<int>, greater<int>> is a Min-Heap (default priority_queue is Max-Heap).',
+        variants:[
+          { label:'Top K Largest (Min-Heap + SVG Tree)', def:{ arr:'3, 10, 5, 20, 8, 15', k:3 },
+            py:['heap = []','for num in stream:','  heappush(heap, num)','  if len(heap) > k:','    heappop(heap)  # drop smallest','return heap'],
+            cpp:['priority_queue<int, vector<int>, greater<int>> pq;','for (int num : stream) {','  pq.push(num);','  if ((int)pq.size() > k)','    pq.pop(); // drop smallest','} return pq;'] },
+          { label:'Kth Largest Element', def:{ arr:'3, 2, 1, 5, 6, 4', k:2 },
+            py:['heap = []','for num in nums:','  heappush(heap, num)','  if len(heap) > k: heappop(heap)','return heap[0]  # Kth Largest!'],
+            cpp:['priority_queue<int, vector<int>, greater<int>> pq;','for (int num : nums) {','  pq.push(num);','  if ((int)pq.size() > k) pq.pop();','} return pq.top(); // Kth Largest!'] }
+        ],
+        blanks:{
+          python:{ lines:['heap = []','for num in nums:','  {{0}}','  if len(heap) > k: {{1}}','return heap[0]'], ans:['heappush(heap, num)','heappop(heap)'], hint:'Push every number, pop smallest when size exceeds k.' },
+          cpp:{ lines:['priority_queue<int, vector<int>, greater<int>> pq;','for (int num : nums) {','  {{0}};','  if ((int)pq.size() > k) {{1}};','} return pq.top();'], ans:['pq.push(num)','pq.pop()'], hint:'Use pq.push(num) and pq.pop().' }
+        },
+        bug:{
+          python:{ lines:['heap = []','for num in nums:','  heappush(heap, num)','  if len(heap) >= k: heappop(heap)','return heap[0]'], bl:3, opts:['  if len(heap) > k: heappop(heap)','  if len(heap) == k: heappop(heap)','  if len(heap) < k: heappop(heap)'], ans:0, why:'Using >= k keeps only k-1 elements instead of k!' },
+          cpp:{ lines:['priority_queue<int> pq; // Need Kth Largest','for (int num : nums) {','  pq.push(num);','  if ((int)pq.size() > k) pq.pop();','} return pq.top();'], bl:0, opts:['priority_queue<int, vector<int>, greater<int>> pq;','priority_queue<int, deque<int>> pq;','queue<int> pq;'], ans:0, why:'Default C++ priority_queue is a Max-Heap, which pops the LARGEST elements!' }
+        },
+        probs:[
+          { id:'hk1', t:'Kth Largest Element in an Array', d:'Medium', slug:'kth-largest-element-in-an-array', s:'Return kth largest element in unsorted array.', h:'Keep a Min-Heap of size k; return heap[0].' },
+          { id:'hk2', t:'Top K Frequent Elements', d:'Medium', slug:'top-k-frequent-elements', s:'Return k most frequent elements.', h:'Count frequencies, then use Min-Heap of (freq, num) of size k.' },
+          { id:'hk3', t:'K Closest Points to Origin', d:'Medium', slug:'k-closest-points-to-origin', s:'Return k points closest to (0,0).', h:'Use a Max-Heap of size k keyed by x²+y².' }
+        ]
+      },
+      { id:'binary-tree-traversal', num:'10', name:'Binary Tree Traversal', cat:'Heap & Trees', icon:'🌳',
+        analogy:'Reading a family tree: top-down (Preorder), left-to-right (Inorder), bottom-up (Postorder), or generation-by-generation (Level Order).',
+        clues:['BST sorted order -> Inorder','Serialize/copy tree -> Preorder','Height/delete/diameter -> Postorder','Level-by-level / right view -> Level Order'],
+        core:'Every node is visited once in O(N) time; choosing when to process root (before, between, or after children) solves 99% of tree problems.',
+        brute:'N/A', opt:'O(N) Time · O(H) or O(W) Space',
+        stl:'In C++, pass vector<int>& res by reference to recursive helpers to avoid O(N) copies.',
+        variants:[
+          { label:'Inorder (L-Root-R)', def:{ order:'inorder' },
+            py:['def inorder(node):','  if not node: return','  inorder(node.left)','  res.append(node.val)  # Visit','  inorder(node.right)'],
+            cpp:['void inorder(TreeNode* n, vector<int>& res) {','  if (!n) return;','  inorder(n->left, res);','  res.push_back(n->val); // Visit','  inorder(n->right, res); }'] },
+          { label:'Preorder (Root-L-R)', def:{ order:'preorder' },
+            py:['def preorder(node):','  if not node: return','  res.append(node.val)  # Visit','  preorder(node.left)','  preorder(node.right)'],
+            cpp:['void preorder(TreeNode* n, vector<int>& res) {','  if (!n) return;','  res.push_back(n->val); // Visit','  preorder(n->left, res);','  preorder(n->right, res); }'] },
+          { label:'Postorder (L-R-Root)', def:{ order:'postorder' },
+            py:['def postorder(node):','  if not node: return','  postorder(node.left)','  postorder(node.right)','  res.append(node.val)  # Visit'],
+            cpp:['void postorder(TreeNode* n, vector<int>& res) {','  if (!n) return;','  postorder(n->left, res);','  postorder(n->right, res);','  res.push_back(n->val); // Visit }'] },
+          { label:'Level Order (BFS)', def:{ order:'levelorder' },
+            py:['q = deque([root])','while q:','  n = q.popleft(); res.append(n.val)','  if n.left: q.append(n.left)','  if n.right: q.append(n.right)'],
+            cpp:['queue<TreeNode*> q; q.push(root);','while (!q.empty()) {','  TreeNode* n = q.front(); q.pop(); res.push_back(n->val);','  if (n->left) q.push(n->left);','  if (n->right) q.push(n->right); }'] }
+        ],
+        blanks:{
+          python:{ lines:['def inorder(node):','  if {{0}}: return','  inorder(node.left)','  {{1}}','  inorder(node.right)'], ans:['not node','res.append(node.val)'], hint:'Base case checks if node is None; visit root in the middle.' },
+          cpp:{ lines:['void inorder(TreeNode* n, vector<int>& res) {','  if ({{0}}) return;','  inorder(n->left, res);','  {{1}};','  inorder(n->right, res); }'], ans:['!n','res.push_back(n->val)'], hint:'Return when !n; push n->val between left and right.' }
+        },
+        bug:{
+          python:{ lines:['def inorder(node):','  inorder(node.left)','  res.append(node.val)','  inorder(node.right)'], bl:0, opts:['def inorder(node):\n  if not node: return','def inorder(node):\n  if node: return','def inorder(node):\n  return'], ans:0, why:'Missing base case if not node: return causes infinite recursion / NoneType crash!' },
+          cpp:{ lines:['void inorder(TreeNode* n, vector<int> res) {','  if (!n) return;','  inorder(n->left, res);','  res.push_back(n->val);','  inorder(n->right, res); }'], bl:0, opts:['void inorder(TreeNode* n, vector<int>& res) {','void inorder(TreeNode n, vector<int>& res) {','int inorder(TreeNode* n, vector<int> res) {'], ans:0, why:'Passing vector<int> by value copies it; caller gets an empty vector! Must use &.' }
+        },
+        probs:[
+          { id:'bt1', t:'Binary Tree Inorder Traversal', d:'Easy', slug:'binary-tree-inorder-traversal', s:'Return inorder traversal of nodes.', h:'Recurse left, visit root, recurse right.' },
+          { id:'bt2', t:'Binary Tree Level Order Traversal', d:'Medium', slug:'binary-tree-level-order-traversal', s:'Return node values grouped by level.', h:'Use a queue and loop len(q) times per level.' },
+          { id:'bt3', t:'Validate Binary Search Tree', d:'Medium', slug:'validate-binary-search-tree', s:'Check if a binary tree is a valid BST.', h:'Inorder traversal of a valid BST is strictly increasing.' }
+        ]
+      },
+      { id:'dfs', num:'11', name:'DFS (Depth-First Search)', cat:'Graphs & Grid', icon:'🕳️',
+        analogy:'Exploring a maze by following one corridor all the way to a dead end before backtracking to the last junction.',
+        clues:['Connected components / cycle detection','Root-to-leaf path sum','Explore all paths in a graph or tree'],
+        core:'Dive deep along each branch using recursion (Call Stack), marking nodes visited to prevent infinite loops.',
+        brute:'O(V!) Exponential without visited', opt:'O(V + E) Time · O(V) Space',
+        stl:'Use vector<bool> vis(n, false); in C++ instead of unordered_set for O(1) cache-friendly visited checks.',
+        variants:[
+          { label:'Graph DFS Exploration + Call Stack', def:{ start:0 },
+            py:['def dfs(u):','  visited.add(u)','  for v in graph[u]:','    if v not in visited:','      dfs(v)'],
+            cpp:['void dfs(int u) {','  vis[u] = true;','  for (int v : adj[u])','    if (!vis[v])','      dfs(v); }'] },
+          { label:'Root-to-Leaf Path Sum', def:{ target:8 },
+            py:['def has_path(u, rem):','  if not u: return False','  rem -= u.val','  if not u.left and not u.right: return rem == 0','  return has_path(u.left, rem) or has_path(u.right, rem)'],
+            cpp:['bool hasPath(TreeNode* u, int rem) {','  if (!u) return false;','  rem -= u->val;','  if (!u->left && !u->right) return rem == 0;','  return hasPath(u->left, rem) || hasPath(u->right, rem); }'] }
+        ],
+        blanks:{
+          python:{ lines:['def dfs(u):','  {{0}}','  for v in graph[u]:','    if {{1}}: dfs(v)'], ans:['visited.add(u)','v not in visited'], hint:'Mark u visited immediately, then recurse only on unvisited neighbors.' },
+          cpp:{ lines:['void dfs(int u) {','  {{0}};','  for (int v : adj[u])','    if ({{1}}) dfs(v); }'], ans:['vis[u] = true','!vis[v]'], hint:'Set vis[u] = true and check !vis[v].' }
+        },
+        bug:{
+          python:{ lines:['def dfs(u):','  for v in graph[u]:','    dfs(v)','  visited.add(u)'], bl:3, opts:['Mark visited.add(u) BEFORE the for loop','Use a queue instead','Remove visited'], ans:0, why:'Marking visited AFTER recursing causes infinite recursion on any cycle!' },
+          cpp:{ lines:['void dfs(int u) {','  for (int v : adj[u])','    if (!vis[v]) dfs(v);','  vis[u] = true; }'], bl:3, opts:['Set vis[u] = true; BEFORE the for loop','Use vis[v] = false;','Return early'], ans:0, why:'Must set vis[u] = true before recursing into neighbors.' }
+        },
+        probs:[
+          { id:'df1', t:'Path Sum', d:'Easy', slug:'path-sum', s:'Check if root-to-leaf path equals targetSum.', h:'Subtract node.val at each step; check rem == 0 at leaf.' },
+          { id:'df2', t:'Clone Graph', d:'Medium', slug:'clone-graph', s:'Deep copy an undirected connected graph.', h:'Map original node -> cloned node during DFS.' },
+          { id:'df3', t:'Course Schedule', d:'Medium', slug:'course-schedule', s:'Detect if prerequisite graph has a cycle.', h:'3-color DFS (unvisited, visiting, visited).' }
+        ]
+      },
+      { id:'bfs', num:'12', name:'BFS (Breadth-First Search)', cat:'Graphs & Grid', icon:'🌊',
+        analogy:'Ripples spreading outward in a pond: every point 1 meter away is hit before any point 2 meters away.',
+        clues:['Shortest path in unweighted graph','Minimum steps / transformations','Level-by-level processing'],
+        core:'Use a FIFO Queue to visit nodes in increasing order of distance from the start node.',
+        brute:'O(V!) All Paths', opt:'O(V + E) Time · O(V) Space',
+        stl:'Always mark vis[v] = true WHEN PUSHING into the queue (not when popping) to prevent duplicate enqueues.',
+        variants:[
+          { label:'Level-by-Level Graph Traversal', def:{ start:0 },
+            py:['q = deque([start]); vis = {start}','while q:','  u = q.popleft()','  for v in graph[u]:','    if v not in vis:','      vis.add(v); q.append(v)'],
+            cpp:['queue<int> q; q.push(start); vis[start] = true;','while (!q.empty()) {','  int u = q.front(); q.pop();','  for (int v : adj[u])','    if (!vis[v]) {','      vis[v] = true; q.push(v); } }'] },
+          { label:'Shortest Path in Unweighted Graph', def:{ start:0, target:5 },
+            py:['dist = {start: 0}; q = deque([start])','while q:','  u = q.popleft()','  if u == target: return dist[u]','  for v in graph[u]:','    if v not in dist: dist[v] = dist[u] + 1; q.append(v)'],
+            cpp:['vector<int> dist(n, -1); dist[start] = 0; queue<int> q; q.push(start);','while (!q.empty()) {','  int u = q.front(); q.pop();','  if (u == target) return dist[u];','  for (int v : adj[u])','    if (dist[v] == -1) { dist[v] = dist[u] + 1; q.push(v); } }'] }
+        ],
+        blanks:{
+          python:{ lines:['q = deque([start]); vis = {start}','while q:','  u = {{0}}','  for v in graph[u]:','    if v not in vis: {{1}}; q.append(v)'], ans:['q.popleft()','vis.add(v)'], hint:'Pop from left of deque; mark v visited before appending.' },
+          cpp:{ lines:['queue<int> q; q.push(start); vis[start] = true;','while (!q.empty()) {','  int u = {{0}}; q.pop();','  for (int v : adj[u])','    if (!vis[v]) { {{1}}; q.push(v); } }'], ans:['q.front()','vis[v] = true'], hint:'Read q.front() then pop; mark vis[v] = true.' }
+        },
+        bug:{
+          python:{ lines:['q = [start]; vis = {start}','while q:','  u = q.pop()','  for v in graph[u]:','    if v not in vis: vis.add(v); q.append(v)'], bl:2, opts:['  u = q.popleft()  # with deque','  u = q[-1]','  u = q.clear()'], ans:0, why:'q.pop() pops from the end (LIFO stack = DFS), not FIFO queue!' },
+          cpp:{ lines:['queue<int> q; q.push(start);','while (!q.empty()) {','  int u = q.front(); q.pop(); vis[u] = true;','  for (int v : adj[u])','    if (!vis[v]) q.push(v); }'], bl:2, opts:['Mark vis[v] = true when pushing v into q','Use stack<int>','Remove vis'], ans:0, why:'Marking visited on pop allows the same node to be pushed many times (TLE/MLE)!' }
+        },
+        probs:[
+          { id:'bf1', t:'Rotting Oranges', d:'Medium', slug:'rotting-oranges', s:'Minimum minutes until all fresh oranges rot.', h:'Multi-source BFS: push all initially rotten oranges at t=0.' },
+          { id:'bf2', t:'Word Ladder', d:'Hard', slug:'word-ladder', s:'Shortest transformation sequence from beginWord to endWord.', h:'BFS where neighbors differ by 1 letter.' },
+          { id:'bf3', t:'Shortest Path in Binary Matrix', d:'Medium', slug:'shortest-path-in-binary-matrix', s:'Shortest 8-directional clear path from top-left to bottom-right.', h:'Standard 2D grid BFS.' }
+        ]
+      },
+      { id:'matrix-traversal', num:'13', name:'Matrix Traversal', cat:'Graphs & Grid', icon:'🗺️',
+        analogy:'Using the paint-bucket tool in MS Paint: clicking one pixel spreads color to all connected matching neighbors.',
+        clues:['2D grid of 0s and 1s (islands, regions)','4-directional or 8-directional movement','Flood fill / surrounded regions'],
+        core:'Treat each cell (r, c) as a graph node with up to 4 neighbors; guard bounds 0 <= r < R and 0 <= c < C.',
+        brute:'N/A', opt:'O(R·C) Time · O(R·C) Space',
+        stl:'Use const int dr[4]={1,-1,0,0}, dc[4]={0,0,1,-1}; in C++ for clean 4-directional loops.',
+        variants:[
+          { label:'Number of Islands (DFS/BFS)', def:{ preset:'islands' },
+            py:['def dfs(r, c):','  if r<0 or c<0 or r>=R or c>=C or g[r][c]!=1: return','  g[r][c] = 0  # sink land','  for dr, dc in [(1,0),(-1,0),(0,1),(0,-1)]:','    dfs(r + dr, c + dc)'],
+            cpp:['void dfs(int r, int c) {','  if (r<0||c<0||r>=R||c>=C||g[r][c]!=1) return;','  g[r][c] = 0; // sink land','  for (int k=0; k<4; k++)','    dfs(r + dr[k], c + dc[k]); }'] },
+          { label:'Flood Fill', def:{ sr:0, sc:0 },
+            py:['orig = img[sr][sc]','def fill(r, c):','  if r<0 or c<0 or r>=R or c>=C or img[r][c]!=orig: return','  img[r][c] = newColor','  for dr, dc in [(1,0),(-1,0),(0,1),(0,-1)]: fill(r+dr, c+dc)'],
+            cpp:['int orig = img[sr][sc];','void fill(int r, int c) {','  if (r<0||c<0||r>=R||c>=C||img[r][c]!=orig) return;','  img[r][c] = newColor;','  for (int k=0; k<4; k++) fill(r+dr[k], c+dc[k]); }'] }
+        ],
+        blanks:{
+          python:{ lines:['def dfs(r, c):','  if {{0}} or g[r][c] != 1: return','  {{1}}','  for dr, dc in [(1,0),(-1,0),(0,1),(0,-1)]: dfs(r+dr, c+dc)'], ans:['r<0 or c<0 or r>=R or c>=C','g[r][c] = 0'], hint:'Check all 4 grid boundaries, then mark cell visited (0).' },
+          cpp:{ lines:['void dfs(int r, int c) {','  if ({{0}} || g[r][c] != 1) return;','  {{1}};','  for (int k=0; k<4; k++) dfs(r+dr[k], c+dc[k]); }'], ans:['r<0||c<0||r>=R||c>=C','g[r][c] = 0'], hint:'Check bounds then set g[r][c] = 0.' }
+        },
+        bug:{
+          python:{ lines:['def fill(r, c):','  if r<0 or c<0 or r>=R or c>=C or img[r][c]!=orig: return','  img[r][c] = newColor','  for dr, dc in [(1,0),(-1,0),(0,1),(0,-1)]: fill(r+dr, c+dc)'], bl:0, opts:['Add: if orig == newColor: return img before calling fill','Remove bounds check','Change orig to 0'], ans:0, why:'If orig == newColor, flood fill loops infinitely!' },
+          cpp:{ lines:['void fill(int r, int c) {','  if (img[r][c]!=orig || r<0 || c<0 || r>=R || c>=C) return;','  img[r][c] = newColor;','  for (int k=0; k<4; k++) fill(r+dr[k], c+dc[k]); }'], bl:1, opts:['  if (r<0 || c<0 || r>=R || c>=C || img[r][c]!=orig) return;','  if (r<=0 || c<=0) return;','  if (img[r][c]==orig) return;'], ans:0, why:'Must check grid bounds BEFORE indexing img[r][c] to avoid out-of-bounds crash!' }
+        },
+        probs:[
+          { id:'mt1', t:'Number of Islands', d:'Medium', slug:'number-of-islands', s:'Count connected islands of 1s in 2D grid.', h:'When you see 1, increment count and flood-fill to 0.' },
+          { id:'mt2', t:'Flood Fill', d:'Easy', slug:'flood-fill', s:'Recolor connected component starting at (sr, sc).', h:'Guard if orig == newColor first, then DFS/BFS.' },
+          { id:'mt3', t:'Max Area of Island', d:'Medium', slug:'max-area-of-island', s:'Return maximum area of an island in grid.', h:'Return 1 + sum of 4 recursive DFS calls.' }
+        ]
+      },
+      { id:'backtracking', num:'14', name:'Backtracking', cat:'Recursion & DP', icon:'🌿',
+        analogy:'Trying out outfits in a dressing room: put on a jacket, check the mirror, take it off, try the next one.',
+        clues:['Generate all subsets, permutations, combinations','Small constraint N <= 15','Sudoku / N-Queens / Word Search'],
+        core:'Follow the 3-step template: Choose an option -> Explore recursively -> Unchoose (pop) to restore state.',
+        brute:'O(2^N) or O(N!)', opt:'O(2^N) / O(N!) with Pruning',
+        stl:'Pass path by reference (vector<int>& path) in C++ and call path.pop_back() after recursion.',
+        variants:[
+          { label:'Generate All Subsets', def:{ arr:'1, 2, 3' },
+            py:['def bt(start, path):','  res.append(path[:])','  for i in range(start, len(arr)):','    path.append(arr[i])  # Choose','    bt(i + 1, path)      # Explore','    path.pop()           # Unchoose'],
+            cpp:['void bt(int start, vector<int>& path) {','  res.push_back(path);','  for (int i = start; i < (int)arr.size(); i++) {','    path.push_back(arr[i]); // Choose','    bt(i + 1, path);        // Explore','    path.pop_back();        // Unchoose } }'] },
+          { label:'Generate Permutations', def:{ arr:'1, 2, 3' },
+            py:['def perm(path, used):','  if len(path) == len(arr): res.append(path[:]); return','  for i in range(len(arr)):','    if used[i]: continue','    used[i] = True; path.append(arr[i])','    perm(path, used)','    path.pop(); used[i] = False'],
+            cpp:['void perm(vector<int>& path, vector<bool>& used) {','  if (path.size() == arr.size()) { res.push_back(path); return; }','  for (int i = 0; i < (int)arr.size(); i++) {','    if (used[i]) continue;','    used[i] = true; path.push_back(arr[i]);','    perm(path, used);','    path.pop_back(); used[i] = false; } }'] }
+        ],
+        blanks:{
+          python:{ lines:['def bt(start, path):','  res.append({{0}})','  for i in range(start, len(arr)):','    path.append(arr[i])','    bt(i + 1, path)','    {{1}}'], ans:['path[:]','path.pop()'], hint:'Copy path[:] when recording; pop() to backtrack.' },
+          cpp:{ lines:['void bt(int start, vector<int>& path) {','  res.push_back(path);','  for (int i = start; i < (int)arr.size(); i++) {','    {{0}};','    bt(i + 1, path);','    {{1}}; } }'], ans:['path.push_back(arr[i])','path.pop_back()'], hint:'Choose with push_back, unchoose with pop_back.' }
+        },
+        bug:{
+          python:{ lines:['def bt(start, path):','  res.append(path)','  for i in range(start, len(arr)):','    path.append(arr[i]); bt(i + 1, path); path.pop()'], bl:1, opts:['  res.append(path[:])','  res.append(arr)','  res.clear()'], ans:0, why:'Appending path directly stores a reference that ends up empty []!' },
+          cpp:{ lines:['void bt(int start, vector<int>& path) {','  res.push_back(path);','  for (int i = start; i < (int)arr.size(); i++) {','    path.push_back(arr[i]); bt(start + 1, path); path.pop_back(); } }'], bl:3, opts:['    path.push_back(arr[i]); bt(i + 1, path); path.pop_back();','    bt(start, path);','    bt(i, path);'], ans:0, why:'Passing start + 1 instead of i + 1 creates duplicate elements!' }
+        },
+        probs:[
+          { id:'bk1', t:'Subsets', d:'Medium', slug:'subsets', s:'Return all possible subsets (power set).', h:'Record path[:] at every node; loop i from start to n-1.' },
+          { id:'bk2', t:'Permutations', d:'Medium', slug:'permutations', s:'Return all permutations of distinct integers.', h:'Track used[i] boolean array; choose, explore, unchoose.' },
+          { id:'bk3', t:'Combination Sum', d:'Medium', slug:'combination-sum', s:'Find combinations summing to target (reuse allowed).', h:'Pass i (not i+1) to allow reusing the same number.' }
+        ]
+      },
+      { id:'dynamic-programming', num:'15', name:'Dynamic Programming', cat:'Recursion & DP', icon:'🧩',
+        analogy:'Writing down answers to math subproblems on sticky notes so you never recalculate the same sum twice.',
+        clues:['Count ways / min cost / max profit','Overlapping subproblems + optimal substructure','Convert O(2^N) recursion to O(N) table'],
+        core:'Define dp[i], set base cases, and fill the table bottom-up using the recurrence relation.',
+        brute:'O(2^N) Recursion', opt:'O(N) Time · O(N) or O(1) Space',
+        stl:'Use 1e9 (not INT_MAX) as infinity in C++ Coin Change so dp[a - c] + 1 does not overflow.',
+        variants:[
+          { label:'Climbing Stairs (1D Tabulation)', def:{ n:6 },
+            py:['dp = [0] * (n + 1)','dp[0] = 1; dp[1] = 1','for i in range(2, n + 1):','  dp[i] = dp[i - 1] + dp[i - 2]','return dp[n]'],
+            cpp:['vector<int> dp(n + 1, 0);','dp[0] = 1; dp[1] = 1;','for (int i = 2; i <= n; i++)','  dp[i] = dp[i - 1] + dp[i - 2];','return dp[n];'] },
+          { label:'House Robber', def:{ arr:'2, 7, 9, 3, 1' },
+            py:['dp = [0] * len(nums)','dp[0] = nums[0]; dp[1] = max(nums[0], nums[1])','for i in range(2, len(nums)):','  dp[i] = max(dp[i - 1], dp[i - 2] + nums[i])','return dp[-1]'],
+            cpp:['vector<int> dp(nums.size(), 0);','dp[0] = nums[0]; dp[1] = max(nums[0], nums[1]);','for (int i = 2; i < (int)nums.size(); i++)','  dp[i] = max(dp[i - 1], dp[i - 2] + nums[i]);','return dp.back();'] },
+          { label:'Coin Change (Min Coins)', def:{ arr:'1, 2, 5', target:7 },
+            py:['dp = [1e9] * (amt + 1); dp[0] = 0','for a in range(1, amt + 1):','  for c in coins:','    if a - c >= 0: dp[a] = min(dp[a], dp[a - c] + 1)','return dp[amt] if dp[amt] < 1e9 else -1'],
+            cpp:['vector<int> dp(amt + 1, 1e9); dp[0] = 0;','for (int a = 1; a <= amt; a++)','  for (int c : coins)','    if (a - c >= 0) dp[a] = min(dp[a], dp[a - c] + 1);','return dp[amt] < 1e9 ? dp[amt] : -1;'] }
+        ],
+        blanks:{
+          python:{ lines:['dp = [0] * (n + 1); dp[0] = 1; dp[1] = 1','for i in range(2, n + 1):','  dp[i] = {{0}}','return {{1}}'], ans:['dp[i - 1] + dp[i - 2]','dp[n]'], hint:'Ways to reach step i = ways(i-1) + ways(i-2).' },
+          cpp:{ lines:['vector<int> dp(n + 1, 0); dp[0] = 1; dp[1] = 1;','for (int i = 2; i <= n; i++)','  dp[i] = {{0}};','return {{1}};'], ans:['dp[i - 1] + dp[i - 2]','dp[n]'], hint:'Recurrence is dp[i - 1] + dp[i - 2].' }
+        },
+        bug:{
+          python:{ lines:['dp = [0] * (amt + 1); dp[0] = 0','for a in range(1, amt + 1):','  for c in coins:','    if a - c >= 0: dp[a] = min(dp[a], dp[a - c] + 1)'], bl:0, opts:['dp = [1e9] * (amt + 1); dp[0] = 0','dp = [-1] * (amt + 1); dp[0] = 0','dp = [1] * (amt + 1); dp[0] = 0'], ans:0, why:'Initializing dp to 0 makes min(0, ...) always stay 0!' },
+          cpp:{ lines:['vector<int> dp(amt + 1, INT_MAX); dp[0] = 0;','for (int a = 1; a <= amt; a++)','  for (int c : coins)','    if (a - c >= 0) dp[a] = min(dp[a], dp[a - c] + 1);'], bl:0, opts:['vector<int> dp(amt + 1, 1e9); dp[0] = 0;','vector<int> dp(amt + 1, 0); dp[0] = 0;','vector<int> dp(amt + 1, -1); dp[0] = 0;'], ans:0, why:'INT_MAX + 1 causes signed integer overflow (wraps negative) in C++!' }
+        },
+        probs:[
+          { id:'dp1', t:'Climbing Stairs', d:'Easy', slug:'climbing-stairs', s:'Ways to climb n stairs taking 1 or 2 steps.', h:'dp[i] = dp[i-1] + dp[i-2].' },
+          { id:'dp2', t:'House Robber', d:'Medium', slug:'house-robber', s:'Max money without robbing adjacent houses.', h:'dp[i] = max(dp[i-1], dp[i-2] + nums[i]).' },
+          { id:'dp3', t:'Coin Change', d:'Medium', slug:'coin-change', s:'Fewest coins to make up amount.', h:'Initialize dp to infinity, dp[0]=0, try every coin.' }
+        ]
+      }
+    ];
+
+    const CONSTRAINTS = [
+      { n:'N <= 12', comp:'O(N!) or O(2^N)', pat:'Backtracking (Permutations, N-Queens)', tip:'Tiny N almost always signals Backtracking.' },
+      { n:'N <= 20', comp:'O(2^N)', pat:'Backtracking (Subsets) / Bitmask DP', tip:'2^20 ≈ 10^6 operations.' },
+      { n:'N <= 500', comp:'O(N³)', pat:'3Sum / Floyd-Warshall / Matrix Chain DP', tip:'500³ ≈ 1.25×10^8 operations.' },
+      { n:'N <= 5,000', comp:'O(N²)', pat:'2D DP / Nested Loops', tip:'5000² ≈ 2.5×10^7 operations.' },
+      { n:'N <= 10^5', comp:'O(N) or O(N log N)', pat:'Two Pointers, Sliding Window, Prefix Sum, Monotonic Stack, Heap, Sorting, BFS/DFS', tip:'Most common interview constraint!' },
+      { n:'N <= 10^9+', comp:'O(log N) or O(1)', pat:'Modified Binary Search / Math', tip:'Cannot even loop to N; must halve search space.' }
+    ];
+
+    const CHEAT = [
+      { c:'Sorted array + pair/triplet sum', p:'Two Pointers', t:'O(N)' },
+      { c:'Contiguous subarray / substring (max/min/unique)', p:'Sliding Window', t:'O(N)' },
+      { c:'Range sum [L..R] or subarray sum == K (with negatives)', p:'Prefix Sum', t:'O(N)' },
+      { c:'Next greater/smaller element, daily temperatures', p:'Monotonic Stack', t:'O(N)' },
+      { c:'Merge meetings, overlapping schedules', p:'Overlapping Intervals', t:'O(N log N)' },
+      { c:'Rotated sorted array or minimize max answer', p:'Modified Binary Search', t:'O(log N)' },
+      { c:'Linked list cycle or middle node in O(1) space', p:'Fast & Slow Pointers', t:'O(N)' },
+      { c:'Reverse linked list or sublist in-place', p:'In-Place Reversal', t:'O(N)' },
+      { c:'Top K largest/smallest/frequent elements', p:'Top K Elements (Heap)', t:'O(N log K)' },
+      { c:'Tree order (BST sorted, level-by-level)', p:'Binary Tree Traversal', t:'O(N)' },
+      { c:'Explore full paths, connected components', p:'DFS (Depth-First Search)', t:'O(V + E)' },
+      { c:'Shortest path in unweighted graph / min steps', p:'BFS (Breadth-First Search)', t:'O(V + E)' },
+      { c:'2D grid islands, flood fill, 4-dir traversal', p:'Matrix Traversal', t:'O(R·C)' },
+      { c:'Generate all subsets / permutations (N <= 15)', p:'Backtracking', t:'O(2^N) / O(N!)' },
+      { c:'Count ways / min cost / overlapping subproblems', p:'Dynamic Programming', t:'O(N)' }
+    ];
+
+    const QUIZ = [
+      { q:'Find two numbers in a sorted array that add up to target using O(1) space.', a:'Two Pointers', c:'Sorted + pair + O(1) space.' },
+      { q:'Find the length of the longest substring without repeating characters.', a:'Sliding Window', c:'Contiguous substring with dynamic constraint.' },
+      { q:'Count total subarrays summing to K (array contains negative numbers).', a:'Prefix Sum', c:'Negatives break Sliding Window; use Prefix Sum + HashMap.' },
+      { q:'For each day, find how many days you must wait for a warmer temperature.', a:'Monotonic Stack', c:'Classic Next Greater Element variant.' },
+      { q:'Given meeting start/end times, merge all overlapping intervals.', a:'Overlapping Intervals', c:'Sort by start time and merge.' },
+      { q:'Find minimum eating speed K to finish banana piles within H hours.', a:'Modified Binary Search', c:'Monotonic answer space -> Binary Search on Answer.' },
+      { q:'Detect if a singly linked list has a loop using O(1) memory.', a:'Fast & Slow Pointers', c:'Floyd Tortoise & Hare.' },
+      { q:'Reverse nodes from position left to right of a linked list in one pass.', a:'In-Place Reversal', c:'In-place pointer rewiring.' },
+      { q:'Return the K most frequent elements from a stream of 10^5 numbers.', a:'Top K Elements (Heap)', c:'Min-Heap of size K gives O(N log K).' },
+      { q:'Validate whether a binary tree is a valid Binary Search Tree.', a:'Binary Tree Traversal', c:'Inorder traversal of BST is strictly increasing.' },
+      { q:'Check if a binary tree has a root-to-leaf path summing to target.', a:'DFS (Depth-First Search)', c:'Root-to-leaf path exploration.' },
+      { q:'Find minimum minutes for all fresh oranges in a grid to rot.', a:'BFS (Breadth-First Search)', c:'Shortest time / multi-source level-by-level spread.' },
+      { q:'Count the number of connected islands of 1s in a 2D grid.', a:'Matrix Traversal', c:'2D grid 4-directional flood fill.' },
+      { q:'Generate all possible permutations of an array of length 8.', a:'Backtracking', c:'Small N + generate all arrangements.' },
+      { q:'Find minimum number of coins needed to make up a given amount.', a:'Dynamic Programming', c:'Optimization with overlapping subproblems.' }
+    ];
+
+    const ROADMAP = [
+      { w:'Week 1 · Array & Linear Foundations', d:[
+        {n:1,g:'Two Pointers: Pair Sum + 3Sum',p:'two-pointers'},{n:2,g:'Two Pointers: Practice & Bug Hunt',p:'two-pointers'},
+        {n:3,g:'Sliding Window: Fixed & Variable',p:'sliding-window'},{n:4,g:'Sliding Window: Practice',p:'sliding-window'},
+        {n:5,g:'Prefix Sum: O(1) Range & Subarray K',p:'prefix-sum'},{n:6,g:'Overlapping Intervals: Merge & Rooms',p:'overlapping-intervals'},
+        {n:7,g:'Week 1 Revision + 30s Quiz',p:'two-pointers'}
+      ]},
+      { w:'Week 2 · Stack, Binary Search & Linked Lists', d:[
+        {n:8,g:'Monotonic Stack: Next Greater & Temps',p:'monotonic-stack'},{n:9,g:'Monotonic Stack: Practice',p:'monotonic-stack'},
+        {n:10,g:'Modified Binary Search: Rotated & Koko',p:'modified-binary-search'},{n:11,g:'Modified Binary Search: Practice',p:'modified-binary-search'},
+        {n:12,g:'Fast & Slow Pointers: Cycle & Middle',p:'fast-slow-pointers'},{n:13,g:'In-Place Reversal: Full & Sublist',p:'in-place-reversal'},
+        {n:14,g:'Week 2 Revision + Blind OA',p:'modified-binary-search'}
+      ]},
+      { w:'Week 3 · Heaps, Trees & Graphs', d:[
+        {n:15,g:'Top K Elements (Min-Heap + SVG)',p:'top-k-heap'},{n:16,g:'Binary Tree: All 4 Traversals',p:'binary-tree-traversal'},
+        {n:17,g:'DFS: Graph & Path Sum',p:'dfs'},{n:18,g:'BFS: Traversal & Shortest Path',p:'bfs'},
+        {n:19,g:'Matrix Traversal: Islands & Flood Fill',p:'matrix-traversal'},{n:20,g:'Trees + Graphs Mixed Practice',p:'bfs'},
+        {n:21,g:'Week 3 Revision + Analytics Check',p:'matrix-traversal'}
+      ]},
+      { w:'Week 4 · Backtracking, DP & Interview Readiness', d:[
+        {n:22,g:'Backtracking: Subsets',p:'backtracking'},{n:23,g:'Backtracking: Permutations',p:'backtracking'},
+        {n:24,g:'DP: Climbing Stairs & House Robber',p:'dynamic-programming'},{n:25,g:'DP: Coin Change Tabulation',p:'dynamic-programming'},
+        {n:26,g:'DP: Practice & Bug Hunt',p:'dynamic-programming'},{n:27,g:'Blind Mock OA #1 (45m)',p:'two-pointers'},
+        {n:28,g:'Blind Mock OA #2 (45m)',p:'dynamic-programming'},{n:29,g:'Weakness Heatmap Drilling',p:'monotonic-stack'},
+        {n:30,g:'Final 1-3-7 Revision & Victory!',p:'dynamic-programming'}
+      ]}
+    ];
+
+    /* =========================================================================
+       3. STEP GENERATORS (TRY/CATCH PROTECTED)
+    ========================================================================= */
+    function parseArr(s, max) {
+      const a = String(s||'').split(',').map(x=>Number(x.trim())).filter(x=>!isNaN(x));
+      if (!a.length) throw new Error('Please enter comma-separated numbers (e.g. 1, 2, 4, 6).');
+      return a.slice(0, max || 9);
+    }
+
+    function genSteps(pid, v) {
+      if (pid === 'two-pointers') {
+        if (v === 1) {
+          const arr = parseArr(actIn.arr, 8).sort((a,b)=>a-b);
+          if (arr.length < 3) throw new Error('3Sum needs at least 3 numbers.');
+          const out = [], found = []; let ops = 0;
+          out.push({ t:'arr', arr, fix:0, l:1, r:arr.length-1, ln:0, v:{ Sorted:'['+arr.join(',')+']', Found:0 }, e:'Sort array first so L & R pointers can scan for each fixed i.' });
+          for (let i=0; i<arr.length-2; i++) {
+            if (i>0 && arr[i]===arr[i-1]) { out.push({ t:'arr', arr, fix:i, l:-1, r:-1, ln:2, v:{ i, Skip:'Duplicate '+arr[i] }, e:'Skip duplicate fixed element '+arr[i]+'.' }); continue; }
+            let l=i+1, r=arr.length-1;
+            while (l<r) {
+              ops++; const s = arr[i]+arr[l]+arr[r];
+              if (s===0) { found.push('['+arr[i]+','+arr[l]+','+arr[r]+']'); out.push({ t:'arr', arr, fix:i, l, r, ok:1, ln:6, v:{ i, L:l, R:r, Found:found.join(' ') }, e:arr[i]+'+'+arr[l]+'+'+arr[r]+' = 0! Triplet found.' }); l++; r--; }
+              else if (s<0) { out.push({ t:'arr', arr, fix:i, l, r, ln:7, v:{ i, L:l, R:r, Sum:s }, e:'Sum '+s+' < 0 -> Move L right.' }); l++; }
+              else { out.push({ t:'arr', arr, fix:i, l, r, ln:8, v:{ i, L:l, R:r, Sum:s }, e:'Sum '+s+' > 0 -> Move R left.' }); r--; }
+            }
+          }
+          return { steps:out, brute:Math.round(arr.length*(arr.length-1)*(arr.length-2)/6), opt:ops, sub:'3Sum = 0 | Found: '+(found.join(', ')||'None') };
+        }
+        const arr = parseArr(actIn.arr, 9).sort((a,b)=>a-b), tgt = Number(actIn.target);
+        if (arr.length < 2 || isNaN(tgt)) throw new Error('Enter at least 2 numbers and a valid target.');
+        const out = []; let l=0, r=arr.length-1, ops=0;
+        out.push({ t:'arr', arr, l, r, ln:0, v:{ L:l, R:r, Target:tgt, Sum:arr[l]+arr[r] }, e:'Start L=0 ('+arr[0]+') and R='+r+' ('+arr[r]+').' });
+        while (l<r) {
+          ops++; const s = arr[l]+arr[r];
+          if (s===tgt) { out.push({ t:'arr', arr, l, r, ok:1, ln:3, v:{ L:l, R:r, Sum:s, Result:'['+l+','+r+']' }, e:arr[l]+' + '+arr[r]+' = '+s+' == '+tgt+'. Match!' }); break; }
+          const ml = s<tgt;
+          out.push({ t:'arr', arr, l, r, ln:ml?4:5, v:{ L:l, R:r, Sum:s, Target:tgt }, e:ml?'Sum '+s+' < '+tgt+' -> L++':'Sum '+s+' > '+tgt+' -> R--',
+            pred:{ q:'Sum is '+s+', Target is '+tgt+'. Which pointer moves?', opts:['L++ (Move Left right)','R-- (Move Right left)'], a:ml?0:1, w:ml?'Sum too small -> increase L.':'Sum too big -> decrease R.' } });
+          if (ml) l++; else r--;
+        }
+        if (!out[out.length-1].ok) out.push({ t:'arr', arr, l, r, ln:6, v:{ Result:'[-1,-1]' }, e:'No pair sums to '+tgt+'.' });
+        return { steps:out, brute:Math.round(arr.length*(arr.length-1)/2), opt:ops, sub:'Sorted ['+arr.join(', ')+'] | Target = '+tgt };
+      }
+      if (pid === 'sliding-window') {
+        if (v === 1) {
+          const s = String(actIn.str||'').trim().slice(0,10);
+          if (!s) throw new Error('Enter a non-empty string (e.g. abcabcbb).');
+          const ch = s.split(''), seen = {}, out = []; let l=0, best=0, ops=0;
+          out.push({ t:'win', arr:ch, s:0, eIdx:-1, ln:0, v:{ L:0, Best:0 }, e:'Start variable window on "'+s+'".' });
+          for (let r=0; r<ch.length; r++) {
+            ops++; const c = ch[r];
+            while (seen[c]) { delete seen[ch[l]]; out.push({ t:'win', arr:ch, s:l+1, eIdx:r-1, rem:l, ln:3, v:{ Shrink:ch[l], L:l+1, R:r }, e:'Duplicate "'+c+'"! Remove "'+ch[l]+'" and L++.' }); l++; }
+            seen[c]=1; best=Math.max(best, r-l+1);
+            out.push({ t:'win', arr:ch, s:l, eIdx:r, add:r, ln:5, v:{ Window:s.slice(l,r+1), Len:r-l+1, Best:best }, e:'Add "'+c+'" -> Unique window "'+s.slice(l,r+1)+'" (len '+(r-l+1)+').' });
+          }
+          return { steps:out, brute:ch.length*ch.length, opt:ops, sub:'String "'+s+'" | Longest Unique = '+best };
+        }
+        const arr = parseArr(actIn.arr, 9), k = Math.min(arr.length, Math.max(1, Number(actIn.k)||3));
+        let sum = arr.slice(0,k).reduce((a,b)=>a+b,0), best = sum, ops = 1;
+        const out = [{ t:'win', arr, s:0, eIdx:k-1, ln:0, v:{ Window:'[0..'+(k-1)+']', Sum:sum, Best:best }, e:'Initial window sum = '+sum+'.' }];
+        for (let r=k; r<arr.length; r++) {
+          ops++; const ns = sum - arr[r-k] + arr[r]; best = Math.max(best, ns);
+          out.push({ t:'win', arr, s:r-k+1, eIdx:r, add:r, rem:r-k, ln:2, v:{ Window:'['+(r-k+1)+'..'+r+']', Sum:ns, Best:best }, e:'Remove '+arr[r-k]+', add '+arr[r]+' -> sum = '+ns+'.',
+            pred:r===k?{ q:'Old sum '+sum+', -'+arr[r-k]+' +'+arr[r]+'. New sum?', opts:[String(ns), String(sum+arr[r]), String(sum-arr[r-k])], a:0, w:sum+'-'+arr[r-k]+'+'+arr[r]+'='+ns }:null });
+          sum = ns;
+        }
+        return { steps:out, brute:(arr.length-k+1)*k, opt:ops, sub:'Array ['+arr.join(', ')+'] | K = '+k+' -> Best = '+best };
+      }
+      if (pid === 'prefix-sum') {
+        if (v === 1) {
+          const arr = parseArr(actIn.arr, 8), k = Number(actIn.target);
+          if (isNaN(k)) throw new Error('Enter a valid target K.');
+          const freq = {0:1}, out = []; let cur=0, cnt=0;
+          out.push({ t:'pmap', arr, ci:-1, freq:{...freq}, ln:0, v:{ cur:0, K:k, Count:0 }, e:'Seed HashMap with {0: 1}.' });
+          for (let i=0; i<arr.length; i++) {
+            cur += arr[i]; const hit = !!freq[cur-k]; if (hit) cnt += freq[cur-k];
+            freq[cur] = (freq[cur]||0)+1;
+            out.push({ t:'pmap', arr, ci:i, freq:{...freq}, hit, ln:hit?3:4, v:{ cur, 'cur-K':cur-k, Count:cnt }, e:'cur='+cur+', need '+(cur-k)+': '+(hit?'Found! cnt='+cnt:'Not in map.') });
+          }
+          return { steps:out, brute:arr.length*arr.length, opt:arr.length, sub:'Subarrays summing to '+k+' = '+cnt };
+        }
+        const arr = parseArr(actIn.arr, 8), l = Math.min(arr.length-1, Math.max(0, Number(actIn.l)||0)), r = Math.min(arr.length-1, Math.max(l, Number(actIn.r)||3));
+        const P = Array(arr.length+1).fill(null); P[0]=0;
+        const out = [{ t:'pref', arr, P:[...P], aP:0, ln:0, v:{ 'P[0]':0 }, e:'Initialize P[0] = 0.' }];
+        for (let i=0; i<arr.length; i++) { P[i+1]=P[i]+arr[i]; out.push({ t:'pref', arr, P:[...P], aO:i, aP:i+1, ln:2, v:{ i, ['P['+(i+1)+']']:P[i+1] }, e:'P['+(i+1)+'] = '+P[i]+' + '+arr[i]+' = '+P[i+1]+'.' }); }
+        const ans = P[r+1]-P[l];
+        out.push({ t:'pref', arr, P:[...P], q:{l,r}, ln:3, v:{ Query:'['+l+'..'+r+']', Ans:ans }, e:'O(1) Query: P['+(r+1)+'] - P['+l+'] = '+ans+'.' });
+        return { steps:out, brute:arr.length*5, opt:arr.length+1, sub:'Range ['+l+'..'+r+'] = '+ans };
+      }
+      if (pid === 'monotonic-stack') {
+        const arr = parseArr(actIn.arr, 8), isTemp = v===1, res = Array(arr.length).fill(isTemp?0:-1), st = [], out = []; let ops=0;
+        out.push({ t:'stack', arr, res:[...res], st:[], ln:0, v:{ Stack:'[]' }, e:'Initialize result array and empty monotonic stack.' });
+        for (let i=0; i<arr.length; i++) {
+          ops++;
+          while (st.length && arr[st[st.length-1]] < arr[i]) {
+            const idx = st.pop(); res[idx] = isTemp ? (i - idx) : arr[i]; ops++;
+            out.push({ t:'stack', arr, res:[...res], st:[...st], ci:i, ln:4, v:{ Popped:idx, Set:res[idx] }, e:arr[i]+' > arr['+idx+'] ('+arr[idx]+') -> res['+idx+'] = '+res[idx]+'.' });
+          }
+          st.push(i);
+          out.push({ t:'stack', arr, res:[...res], st:[...st], ci:i, ln:5, v:{ Pushed:i, Stack:'['+st.join(',')+']' }, e:'Push index '+i+' ('+arr[i]+') onto stack.' });
+        }
+        return { steps:out, brute:arr.length*arr.length, opt:ops, sub:(isTemp?'Wait Days: [' :'Next Greater: [')+res.join(', ')+']' };
+      }
+      if (pid === 'overlapping-intervals') {
+        const iv = String(actIn.intervals||'').split(',').map(p=>p.trim().split('-').map(Number)).filter(x=>x.length===2&&!isNaN(x[0])&&!isNaN(x[1]));
+        if (!iv.length) throw new Error('Enter intervals like: 1-3, 2-6, 8-10');
+        iv.sort((a,b)=>a[0]-b[0]);
+        if (v === 1) {
+          const out = [{ t:'iv', iv, m:[], ci:0, ln:0, v:{ Status:'Checking...' }, e:'Sort meetings by start time.' }];
+          let conflict = false;
+          for (let i=1; i<iv.length; i++) {
+            const ov = iv[i][0] < iv[i-1][1];
+            out.push({ t:'iv', iv, m:[], ci:i, ov, ln:ov?3:2, v:{ PrevEnd:iv[i-1][1], CurStart:iv[i][0], Conflict:ov?'YES':'No' }, e:ov?'Conflict! '+iv[i][0]+' < '+iv[i-1][1]+' -> Return False.':'No overlap between meetings.' });
+            if (ov) { conflict = true; break; }
+          }
+          if (!conflict) out.push({ t:'iv', iv, m:iv, ci:iv.length, ln:4, v:{ Result:'True' }, e:'No conflicts! Can attend all meetings.' });
+          return { steps:out, brute:iv.length*iv.length, opt:iv.length, sub:conflict?'Conflict Detected (False)':'All Clear (True)' };
+        }
+        const m = [iv[0].slice()], out = [{ t:'iv', iv, m:m.map(x=>[...x]), ci:0, ln:1, v:{ Merged:1 }, e:'Sort by start time; seed merged with ['+iv[0]+'].' }];
+        for (let i=1; i<iv.length; i++) {
+          const [s,e] = iv[i], last = m[m.length-1];
+          if (s <= last[1]) { last[1]=Math.max(last[1],e); out.push({ t:'iv', iv, m:m.map(x=>[...x]), ci:i, ov:1, ln:4, v:{ Overlap:'Yes', NewEnd:last[1] }, e:'['+s+','+e+'] overlaps -> merge to ['+last+'].' }); }
+          else { m.push([s,e]); out.push({ t:'iv', iv, m:m.map(x=>[...x]), ci:i, ln:5, v:{ Overlap:'No', Merged:m.length }, e:'['+s+','+e+'] separate -> append.' }); }
+        }
+        return { steps:out, brute:iv.length*iv.length, opt:iv.length, sub:'Merged -> '+m.length+' intervals' };
+      }
+      if (pid === 'modified-binary-search') {
+        if (v === 1) {
+          const piles = parseArr(actIn.arr, 7), hLim = Math.max(piles.length, Number(actIn.target)||8);
+          let l=1, h=Math.max(...piles), ans=h, ops=0; const out = [];
+          while (l<=h) {
+            ops++; const mid = Math.floor((l+h)/2), hrs = piles.reduce((a,p)=>a+Math.ceil(p/mid),0), ok = hrs<=hLim;
+            if (ok) ans=mid;
+            out.push({ t:'koko', piles, l, h, m:mid, hrs, hLim, ok, ln:ok?4:5, v:{ Speed:mid, Hours:hrs+'/'+hLim, Best:ans }, e:'Speed '+mid+' -> '+hrs+' hrs (limit '+hLim+'). '+(ok?'Valid! Try slower.':'Too slow! Try faster.') });
+            if (ok) h=mid-1; else l=mid+1;
+          }
+          return { steps:out, brute:Math.max(...piles)*piles.length, opt:ops, sub:'Min Speed K = '+ans };
+        }
+        const arr = parseArr(actIn.arr, 9), tgt = Number(actIn.target);
+        if (isNaN(tgt)) throw new Error('Enter a valid target number.');
+        let l=0, h=arr.length-1, ops=0; const out = [];
+        while (l<=h) {
+          ops++; const m = Math.floor((l+h)/2);
+          if (arr[m]===tgt) { out.push({ t:'bs', arr, l, h, m, ok:1, ln:3, v:{ L:l, mid:m, H:h, Found:m }, e:'arr['+m+'] == '+tgt+'. Found!' }); break; }
+          if (arr[l]<=arr[m]) {
+            const inL = arr[l]<=tgt && tgt<arr[m];
+            out.push({ t:'bs', arr, l, h, m, ln:inL?5:6, v:{ L:l, mid:m, H:h, Sorted:'Left' }, e:inL?'Left sorted & contains '+tgt+' -> H=m-1':'Target not in left -> L=m+1' });
+            if (inL) h=m-1; else l=m+1;
+          } else {
+            const inR = arr[m]<tgt && tgt<=arr[h];
+            out.push({ t:'bs', arr, l, h, m, ln:inR?8:9, v:{ L:l, mid:m, H:h, Sorted:'Right' }, e:inR?'Right sorted & contains '+tgt+' -> L=m+1':'Target not in right -> H=m-1' });
+            if (inR) l=m+1; else h=m-1;
+          }
+        }
+        if (!out.length || !out[out.length-1].ok) out.push({ t:'bs', arr, l, h, m:-1, ln:10, v:{ Result:-1 }, e:'Target '+tgt+' not found.' });
+        return { steps:out, brute:arr.length, opt:ops, sub:'Rotated ['+arr.join(', ')+'] | Target = '+tgt };
+      }
+      if (pid === 'fast-slow-pointers') {
+        if (v === 1) {
+          let s=0, f=0, ops=0; const out = [{ t:'ll', s:0, f:0, cyc:-1, ln:0, v:{ Slow:1, Fast:1 }, e:'Start Slow (+1) & Fast (+2) at Node 1.' }];
+          while (f<4 && f+1<5) { ops++; s++; f+=2; out.push({ t:'ll', s, f:f<5?f:-1, cyc:-1, ln:3, v:{ Slow:s+1, Fast:f<5?f+1:'null' }, e:'Slow -> Node '+(s+1)+', Fast -> '+(f<5?'Node '+(f+1):'null')+'.' }); }
+          out.push({ t:'ll', s, f:-1, cyc:-1, hit:1, ln:4, v:{ Middle:'Node '+(s+1) }, e:'Fast reached end -> Slow is Middle Node '+(s+1)+'!' });
+          return { steps:out, brute:10, opt:ops, sub:'5 Nodes · Middle = Node '+(s+1) };
+        }
+        const cyc = Number(actIn.cycleTo); const nxt = x => x<4 ? x+1 : (cyc>=0&&cyc<=4 ? cyc : -1);
+        let s=0, f=0, ops=0; const out = [{ t:'ll', s:0, f:0, cyc, ln:0, v:{ Slow:1, Fast:1 }, e:'Both pointers start at Node 1.' }];
+        while (f!==-1 && nxt(f)!==-1 && ops<12) {
+          ops++; s=nxt(s); f=nxt(nxt(f)); const hit = s===f;
+          out.push({ t:'ll', s, f, cyc, hit, ln:hit?4:3, v:{ Slow:s+1, Fast:f===-1?'null':f+1 }, e:hit?'Collision at Node '+(s+1)+'! Cycle detected.':'Slow -> '+(s+1)+', Fast -> '+(f===-1?'null':f+1)+'.' });
+          if (hit) break;
+        }
+        if (!out[out.length-1].hit) out.push({ t:'ll', s, f:-1, cyc, ln:5, v:{ Cycle:'False' }, e:'Fast hit null. No cycle.' });
+        return { steps:out, brute:5, opt:ops, sub:cyc>=0?'Tail loops to Node '+(cyc+1):'No Cycle' };
+      }
+      if (pid === 'in-place-reversal') {
+        const arr = parseArr(actIn.arr, 6);
+        if (v === 1) {
+          const l = Math.min(arr.length, Math.max(1, Number(actIn.l)||2)), r = Math.min(arr.length, Math.max(l, Number(actIn.r)||4));
+          const cur = [...arr], out = [{ t:'rev', arr:[...cur], prev:l-2, curr:l-1, rev:0, ln:1, v:{ Left:l, Right:r }, e:'Position pre before sublist ['+l+'..'+r+'].' }];
+          for (let st=0; st<r-l; st++) {
+            const val = cur.splice(l+st, 1)[0]; cur.splice(l-1, 0, val);
+            out.push({ t:'rev', arr:[...cur], prev:l-1, curr:l+st, rev:st+1, ln:5, v:{ Moved:val, List:'['+cur.join(',')+']' }, e:'Pull '+val+' to front of sublist.' });
+          }
+          out.push({ t:'rev', arr:[...cur], prev:l-1, curr:-1, rev:r-l+1, ln:6, v:{ Result:'['+cur.join(',')+']' }, e:'Sublist ['+l+'..'+r+'] reversed!' });
+          return { steps:out, brute:arr.length*2, opt:r-l+1, sub:'Sublist ['+l+'..'+r+'] Reversed' };
+        }
+        const out = [{ t:'rev', arr, prev:-1, curr:0, rev:0, ln:0, v:{ prev:'null', curr:arr[0] }, e:'Start prev=null, curr='+arr[0]+'.' }];
+        for (let i=0; i<arr.length; i++) out.push({ t:'rev', arr, prev:i, curr:i+1<arr.length?i+1:-1, rev:i+1, ln:3, v:{ prev:arr[i], curr:i+1<arr.length?arr[i+1]:'null' }, e:'Flip '+arr[i]+'.next -> '+(i===0?'null':arr[i-1])+'.' });
+        out.push({ t:'rev', arr, prev:arr.length-1, curr:-1, rev:arr.length, ln:5, v:{ NewHead:arr[arr.length-1] }, e:'Done! New head is '+arr[arr.length-1]+'.' });
+        return { steps:out, brute:arr.length*2, opt:arr.length, sub:'In-Place 3-Pointer Reversal' };
+      }
+      if (pid === 'top-k-heap') {
+        const arr = parseArr(actIn.arr, 8), k = Math.min(arr.length, Math.max(1, Number(actIn.k)||3)), h = [], out = []; let ops=0;
+        out.push({ t:'heap', st:arr, ci:-1, h:[], ln:0, v:{ Heap:'[]', K:k }, e:'Start empty Min-Heap of max size '+k+'.' });
+        for (let i=0; i<arr.length; i++) {
+          ops++; h.push(arr[i]); h.sort((a,b)=>a-b);
+          out.push({ t:'heap', st:arr, ci:i, h:[...h], ln:2, v:{ Push:arr[i], Size:h.length }, e:'Push '+arr[i]+' into Min-Heap.' });
+          if (h.length > k) { const d = h.shift(); out.push({ t:'heap', st:arr, ci:i, h:[...h], ln:4, v:{ Popped:d, Root:h[0] }, e:'Size > '+k+' -> Pop smallest ('+d+').' }); }
+        }
+        return { steps:out, brute:Math.round(arr.length*Math.log2(arr.length+1)), opt:ops, sub:v===1?'Kth Largest = '+h[0]:'Top '+k+' Largest: ['+h.join(', ')+']' };
+      }
+      if (pid === 'binary-tree-traversal') {
+        const modes = ['inorder','preorder','postorder','levelorder'], m = modes[v]||'inorder';
+        const tr = {1:[2,3],2:[4,5],3:[6,7],4:[],5:[],6:[],7:[]}, vis=[], ord=[], out=[{ t:'tree', c:null, vis:[], ord:[], ln:0, v:{ Mode:m.toUpperCase() }, e:'Start '+m.toUpperCase()+' at root 1.' }];
+        if (m==='levelorder') {
+          const q=[1];
+          while (q.length) { const u=q.shift(); vis.push(u); ord.push(u); out.push({ t:'tree', c:u, vis:[...vis], ord:[...ord], ln:2, v:{ Visit:u, Queue:'['+q.join(',')+']' }, e:'Dequeue & visit '+u+'.' }); tr[u].forEach(c=>q.push(c)); }
+        } else {
+          const go = u => {
+            if (!u) return;
+            if (m==='preorder') { vis.push(u); ord.push(u); out.push({ t:'tree', c:u, vis:[...vis], ord:[...ord], ln:2, v:{ Visit:u }, e:'Preorder visit '+u+'.' }); }
+            go(tr[u][0]);
+            if (m==='inorder') { vis.push(u); ord.push(u); out.push({ t:'tree', c:u, vis:[...vis], ord:[...ord], ln:3, v:{ Visit:u }, e:'Inorder visit '+u+'.' }); }
+            go(tr[u][1]);
+            if (m==='postorder') { vis.push(u); ord.push(u); out.push({ t:'tree', c:u, vis:[...vis], ord:[...ord], ln:4, v:{ Visit:u }, e:'Postorder visit '+u+'.' }); }
+          };
+          go(1);
+        }
+        return { steps:out, brute:7, opt:7, sub:m.toUpperCase()+' -> ['+ord.join(', ')+']' };
+      }
+      if (pid === 'dfs') {
+        if (v === 1) {
+          const tgt = Number(actIn.target)||8, tr = {1:[2,3],2:[4,5],3:[6,7],4:[],5:[],6:[],7:[]};
+          const out = [{ t:'tree', c:1, vis:[], ord:[], ln:0, v:{ Target:tgt }, e:'Search root-to-leaf path summing to '+tgt+'.' }];
+          let found = false;
+          const go = (u, rem, path) => {
+            if (!u || found) return;
+            const nr = rem - u, np = [...path, u];
+            const isLeaf = !tr[u].length;
+            if (isLeaf && nr === 0) found = true;
+            out.push({ t:'tree', c:u, vis:np, ord:np, ln:isLeaf?3:2, v:{ Node:u, Rem:nr, Path:np.join('->') }, e:isLeaf?(nr===0?'Leaf '+u+'! Remaining = 0 -> FOUND!':'Leaf '+u+', rem='+nr+' != 0 -> Backtrack.'):'Visit '+u+', remaining = '+nr+'.' });
+            tr[u].forEach(c => go(c, nr, np));
+          };
+          go(1, tgt, []);
+          return { steps:out, brute:7, opt:out.length-1, sub:'Target Sum '+tgt+' -> '+(found?'Path Found!':'Not Found') };
+        }
+        const adj = {0:[1,2],1:[3,4],2:[5],3:[],4:[5],5:[]}, st = Math.min(5, Math.max(0, Number(actIn.start)||0));
+        const vis = {}, stk = [], out = [{ t:'graph', c:null, vis:[], items:[], isDfs:1, ln:0, v:{ Start:st }, e:'Start DFS at Node '+st+'.' }];
+        const go = u => {
+          vis[u]=1; stk.push(u); out.push({ t:'graph', c:u, vis:Object.keys(vis).map(Number), items:[...stk], isDfs:1, ln:1, v:{ Node:u, CallStack:'['+stk.join(',')+']' }, e:'Visit '+u+', push to Call Stack.' });
+          adj[u].forEach(nb=>{ if(!vis[nb]) go(nb); });
+          stk.pop(); out.push({ t:'graph', c:stk[stk.length-1]??null, vis:Object.keys(vis).map(Number), items:[...stk], isDfs:1, ln:4, v:{ Backtrack:u, CallStack:'['+stk.join(',')+']' }, e:'Backtrack from '+u+'.' });
+        };
+        go(st);
+        return { steps:out, brute:24, opt:Object.keys(vis).length, sub:'Graph DFS | Start = '+st };
+      }
+      if (pid === 'bfs') {
+        const adj = {0:[1,2],1:[3,4],2:[5],3:[],4:[5],5:[]}, st = Math.min(5, Math.max(0, Number(actIn.start)||0)), tgt = v===1?Math.min(5,Math.max(0,Number(actIn.target)||5)):-1;
+        const vis = {[st]:1}, dist = {[st]:0}, q = [st], out = [{ t:'graph', c:null, vis:[st], items:[st], ln:0, v:{ Queue:'['+st+']', Dist:0 }, e:'Enqueue '+st+' (dist 0).' }];
+        while (q.length) {
+          const u = q.shift();
+          if (tgt!==-1 && u===tgt) { out.push({ t:'graph', c:u, vis:Object.keys(vis).map(Number), items:[...q], ln:3, v:{ Found:u, ShortestDist:dist[u] }, e:'Reached Target '+tgt+' in '+dist[u]+' edges!' }); break; }
+          out.push({ t:'graph', c:u, vis:Object.keys(vis).map(Number), items:[...q], ln:2, v:{ Dequeued:u, Dist:dist[u] }, e:'Dequeue '+u+' (dist '+dist[u]+').' });
+          adj[u].forEach(nb=>{ if(!vis[nb]) { vis[nb]=1; dist[nb]=dist[u]+1; q.push(nb); out.push({ t:'graph', c:u, vis:Object.keys(vis).map(Number), items:[...q], ln:5, v:{ Enqueued:nb, Dist:dist[nb] }, e:'Enqueue neighbor '+nb+' at dist '+dist[nb]+'.' }); } });
+        }
+        return { steps:out, brute:24, opt:Object.keys(vis).length, sub:tgt!==-1?'Shortest Path '+st+'->'+tgt+' = '+(dist[tgt]??'Unreachable'):'Level-by-Level BFS | Start = '+st };
+      }
+      if (pid === 'matrix-traversal') {
+        const base = [[1,1,0,0,0],[1,0,0,1,1],[0,0,0,1,0],[0,1,0,0,0],[0,1,1,0,1]];
+        const im = Array.from({length:5},()=>[0,0,0,0,0]), g = base.map(r=>[...r]);
+        const out = [{ t:'grid', base, im:im.map(r=>[...r]), c:null, ln:0, v:{ Mode:v===1?'Flood Fill':'Islands' }, e:v===1?'Start Flood Fill from (0,0).':'Scan 5x5 grid for Islands.' }];
+        let cnt=0, ops=0;
+        const fl = (r,c,idN) => {
+          if (r<0||c<0||r>=5||c>=5||g[r][c]!==1) return;
+          ops++; g[r][c]=0; im[r][c]=idN;
+          out.push({ t:'grid', base, im:im.map(x=>[...x]), c:[r,c], ln:2, v:{ Cell:'('+r+','+c+')', Region:'#'+idN }, e:'Fill ('+r+','+c+') as Region #'+idN+'.' });
+          fl(r+1,c,idN); fl(r-1,c,idN); fl(r,c+1,idN); fl(r,c-1,idN);
+        };
+        if (v===1) fl(0,0,2);
+        else { for(let r=0;r<5;r++) for(let c=0;c<5;c++) if(g[r][c]===1){ cnt++; fl(r,c,cnt); } }
+        return { steps:out, brute:125, opt:ops, sub:v===1?'Flood Fill from (0,0) -> '+ops+' cells':'5x5 Grid | Total Islands = '+cnt };
+      }
+      if (pid === 'backtracking') {
+        const arr = parseArr(actIn.arr, 3), out = [], res = [];
+        if (v === 1) {
+          const used = arr.map(()=>false);
+          const perm = path => {
+            if (path.length === arr.length) { res.push([...path]); out.push({ t:'bt', path:[...path], res:res.map(x=>[...x]), ln:1, v:{ Perm:'['+path+']', Total:res.length }, e:'Recorded permutation ['+path.join(', ')+'].' }); return; }
+            for (let i=0; i<arr.length; i++) {
+              if (used[i]) continue;
+              used[i]=true; path.push(arr[i]); out.push({ t:'bt', path:[...path], res:res.map(x=>[...x]), ln:4, v:{ Choose:arr[i], Path:'['+path+']' }, e:'Choose '+arr[i]+'.' });
+              perm(path);
+              const rm = path.pop(); used[i]=false; out.push({ t:'bt', path:[...path], res:res.map(x=>[...x]), ln:6, v:{ Unchoose:rm, Path:'['+path+']' }, e:'Backtrack: unchoose '+rm+'.' });
+            }
+          };
+          perm([]);
+          return { steps:out, brute:res.length*arr.length, opt:res.length, sub:'Permutations: '+res.length };
+        }
+        const bt = (s, path) => {
+          res.push([...path]); out.push({ t:'bt', path:[...path], res:res.map(x=>[...x]), ln:1, v:{ Path:'['+path+']', Total:res.length }, e:'Record subset ['+path.join(', ')+'].' });
+          for (let i=s; i<arr.length; i++) {
+            path.push(arr[i]); out.push({ t:'bt', path:[...path], res:res.map(x=>[...x]), ln:3, v:{ Choose:arr[i], Path:'['+path+']' }, e:'Choose '+arr[i]+'.' });
+            bt(i+1, path);
+            const rm = path.pop(); out.push({ t:'bt', path:[...path], res:res.map(x=>[...x]), ln:5, v:{ Unchoose:rm, Path:'['+path+']' }, e:'Backtrack: pop '+rm+'.' });
+          }
+        };
+        bt(0, []);
+        return { steps:out, brute:Math.pow(2,arr.length)*arr.length, opt:res.length, sub:'Subsets: '+res.length };
+      }
+      // Dynamic Programming
+      if (v === 0) {
+        const n = Math.min(10, Math.max(2, Number(actIn.n)||6)), dp = Array(n+1).fill(null); dp[0]=1; dp[1]=1;
+        const out = [{ t:'dp', dp:[...dp], c:1, deps:[], f:'Base: dp[0]=1, dp[1]=1', ln:1, v:{ 'dp[0]':1, 'dp[1]':1 }, e:'Base cases: 1 way for 0 or 1 stair.' }];
+        for (let i=2; i<=n; i++) { dp[i]=dp[i-1]+dp[i-2]; out.push({ t:'dp', dp:[...dp], c:i, deps:[i-1,i-2], f:'dp['+i+'] = dp['+(i-1)+'] + dp['+(i-2)+'] = '+dp[i], ln:3, v:{ i, ['dp['+i+']']:dp[i] }, e:'dp['+i+'] = '+dp[i-1]+' + '+dp[i-2]+' = '+dp[i]+'.' }); }
+        return { steps:out, brute:Math.pow(2,n), opt:n-1, sub:'Climbing '+n+' Stairs = '+dp[n]+' ways' };
+      }
+      if (v === 1) {
+        const h = parseArr(actIn.arr, 8); if (h.length<2) throw new Error('Enter at least 2 houses.');
+        const dp = Array(h.length).fill(null); dp[0]=h[0]; dp[1]=Math.max(h[0],h[1]);
+        const out = [{ t:'dp', dp:[...dp], c:1, deps:[], f:'Base: dp[0]='+dp[0]+', dp[1]='+dp[1], ln:1, v:{ 'dp[0]':dp[0], 'dp[1]':dp[1] }, e:'Base cases set.' }];
+        for (let i=2; i<h.length; i++) { dp[i]=Math.max(dp[i-1], dp[i-2]+h[i]); out.push({ t:'dp', dp:[...dp], c:i, deps:[i-1,i-2], f:'dp['+i+'] = max('+dp[i-1]+', '+dp[i-2]+'+'+h[i]+') = '+dp[i], ln:3, v:{ House:h[i], ['dp['+i+']']:dp[i] }, e:'dp['+i+'] = '+dp[i]+'.' }); }
+        return { steps:out, brute:Math.pow(2,h.length), opt:h.length-1, sub:'Max Loot = '+dp[h.length-1] };
+      }
+      const coins = parseArr(actIn.arr, 5).filter(x=>x>0), amt = Math.min(10, Math.max(2, Number(actIn.target)||7));
+      if (!coins.length) throw new Error('Enter positive coin values.');
+      const dp = Array(amt+1).fill(Infinity); dp[0]=0;
+      const out = [{ t:'dp', dp:[...dp], c:0, deps:[], f:'Base: dp[0] = 0 coins', ln:0, v:{ Amount:amt, 'dp[0]':0 }, e:'Initialize dp[0]=0, others INF.' }];
+      for (let a=1; a<=amt; a++) {
+        let bestFrom = -1;
+        coins.forEach(c=>{ if(a-c>=0 && dp[a-c]+1 < dp[a]) { dp[a]=dp[a-c]+1; bestFrom=a-c; } });
+        out.push({ t:'dp', dp:[...dp], c:a, deps:bestFrom!==-1?[bestFrom]:[], f:bestFrom!==-1?'dp['+a+'] = dp['+bestFrom+'] + 1 = '+dp[a]:'dp['+a+'] = INF', ln:3, v:{ a, ['dp['+a+']']:dp[a]===Infinity?'∞':dp[a] }, e:bestFrom!==-1?'dp['+a+'] = '+dp[a]+' coins.':'Amount '+a+' unreachable.' });
+      }
+      return { steps:out, brute:Math.pow(coins.length,amt), opt:amt*coins.length, sub:'Min Coins for '+amt+' = '+(dp[amt]===Infinity?-1:dp[amt]) };
+    }
+
+    /* =========================================================================
+       4. REUSABLE VISUALIZER RENDERER
+    ========================================================================= */
+    function renderStep() {
+      const s = steps[sIdx]; if (!s) return;
+      const p = PATTERNS.find(x=>x.id===curPid), vObj = p.variants[curVar] || p.variants[0];
+      document.getElementById('stepTag').textContent = 'Step '+(sIdx+1)+' / '+steps.length;
+      document.getElementById('stepSlider').value = sIdx;
+      document.getElementById('stepExp').textContent = s.e;
+
+      const lines = gLang==='cpp' ? vObj.cpp : vObj.py;
+      document.getElementById('liveCode').innerHTML = lines.map((txt,i)=>
+        '<div class="cline '+(i===s.ln?'active':'')+'"><span class="lnum">'+(i+1)+'</span><span style="white-space:pre;">'+esc(txt)+'</span></div>'
+      ).join('');
+      document.getElementById('varsGrid').innerHTML = Object.keys(s.v||{}).map(k=>
+        '<div class="vitem"><span style="color:var(--muted);">'+esc(k)+'</span><span style="font-family:var(--mono);font-weight:700;color:#34d399;">'+esc(s.v[k])+'</span></div>'
+      ).join('');
+
+      const pb = document.getElementById('predBox');
+      if (predMode && s.pred && sIdx >= predUnlocked) {
+        stopPlay(); pb.classList.remove('hidden');
+        document.getElementById('predQ').textContent = s.pred.q;
+        document.getElementById('predFb').textContent = '';
+        document.getElementById('predOpts').innerHTML = s.pred.opts.map((o,i)=>'<button class="btns" onclick="ansPred('+i+')">'+esc(o)+'</button>').join('');
+      } else pb.classList.add('hidden');
+
+      const st = document.getElementById('stage');
+      if (s.t === 'arr') {
+        st.innerHTML = '<div class="arow">'+s.arr.map((v,i)=>{
+          const f = s.fix===i, cls = s.ok&&(f||i===s.l||i===s.r)?'emerald':(f?'rose':(i===s.l?'indigo':(i===s.r?'amber':'')));
+          return '<div class="acell"><span style="font-size:10px;color:var(--muted);">'+i+'</span><div class="abox '+cls+'">'+v+'</div><span style="font-size:10px;font-weight:800;height:14px;">'+(f?'<span style="color:#fb7185">i</span> ':'')+(i===s.l?'<span style="color:#818cf8">L</span> ':'')+(i===s.r?'<span style="color:#fbbf24">R</span>':'')+'</span></div>';
+        }).join('')+'</div>';
+      } else if (s.t === 'win') {
+        st.innerHTML = '<div class="arow">'+s.arr.map((v,i)=>{
+          const inW = i>=s.s && i<=s.eIdx, cls = i===s.add?'emerald':(i===s.rem?'rose':(inW?'indigo':'dim'));
+          return '<div class="acell"><span style="font-size:10px;font-weight:800;height:14px;">'+(i===s.add?'<span style="color:#34d399">+IN</span>':(i===s.rem?'<span style="color:#fb7185">-OUT</span>':''))+'</span><div class="abox '+cls+'">'+v+'</div><span style="font-size:10px;color:var(--muted);">'+i+'</span></div>';
+        }).join('')+'</div>';
+      } else if (s.t === 'pref') {
+        st.innerHTML = '<div class="arow">'+s.arr.map((v,i)=>'<div class="abox '+(i===s.aO?'amber':(s.q&&i>=s.q.l&&i<=s.q.r?'emerald':''))+'">'+v+'</div>').join('')+'</div><div class="arow">'+s.P.map((v,i)=>'<div class="acell"><div class="abox '+(i===s.aP?'indigo':(s.q&&(i===s.q.l||i===s.q.r+1)?'emerald':''))+'">'+(v===null?'·':v)+'</div><span style="font-size:10px;color:var(--muted);">P['+i+']</span></div>').join('')+'</div>';
+      } else if (s.t === 'pmap') {
+        st.innerHTML = '<div class="arow">'+s.arr.map((v,i)=>'<div class="abox '+(i===s.ci?(s.hit?'emerald':'indigo'):'')+'">'+v+'</div>').join('')+'</div><div class="grp" style="margin-top:8px;justify-content:center;">'+Object.keys(s.freq).map(k=>'<span class="tag">'+k+': '+s.freq[k]+'x</span>').join('')+'</div>';
+      } else if (s.t === 'stack') {
+        st.innerHTML = '<div class="grp" style="justify-content:center;gap:18px;"><div><div class="arow">'+s.arr.map((v,i)=>'<div class="abox '+(i===s.ci?'amber':'')+'">'+v+'</div>').join('')+'</div><div class="arow">'+s.res.map(v=>'<div class="abox '+(v>0?'emerald':'dim')+'">'+v+'</div>').join('')+'</div></div><div style="width:105px;min-height:125px;border:2px solid var(--indigo);border-top:none;border-radius:0 0 10px 10px;padding:6px;display:flex;flex-direction:column-reverse;gap:4px;">'+(s.st.length?s.st.map(i=>'<div style="background:var(--indigo-s);color:#c7d2fe;text-align:center;padding:3px;border-radius:6px;font-family:var(--mono);font-size:11px;font-weight:700;">i:'+i+' ('+s.arr[i]+')</div>').join(''):'<span style="margin:auto;font-size:11px;color:var(--muted);">Empty</span>')+'</div></div>';
+      } else if (s.t === 'iv') {
+        const mx = Math.max(20, ...s.iv.flat());
+        const bars = (list, isM) => list.map((ab,i)=>'<div style="position:relative;height:24px;width:100%;margin-bottom:4px;"><div style="position:absolute;left:'+(ab[0]/mx*100)+'%;width:'+Math.max(10,(ab[1]-ab[0])/mx*100)+'%;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;font-weight:700;background:'+(isM?'var(--emerald-s)':(i===s.ci?(s.ov?'var(--rose-s)':'var(--indigo-s)'):'var(--card)'))+';border:1.5px solid '+(isM?'var(--emerald)':(i===s.ci?(s.ov?'var(--rose)':'var(--indigo)'):'var(--bstrong)'))+';">['+ab[0]+','+ab[1]+']</div></div>').join('');
+        st.innerHTML = '<div style="width:100%;">'+bars(s.iv,false)+(s.m.length?'<div style="border-top:1px solid var(--border);margin-top:8px;padding-top:8px;">'+bars(s.m,true)+'</div>':'')+'</div>';
+      } else if (s.t === 'bs') {
+        st.innerHTML = '<div class="arow">'+s.arr.map((v,i)=>'<div class="acell"><span style="font-size:10px;color:var(--muted);">'+i+'</span><div class="abox '+(s.ok&&i===s.m?'emerald':(i===s.m?'amber':(i<s.l||i>s.h?'dim':'')))+'">'+v+'</div><span style="font-size:10px;font-weight:800;">'+(i===s.l?'L ':'')+(i===s.m?'M ':'')+(i===s.h?'H':'')+'</span></div>').join('')+'</div>';
+      } else if (s.t === 'koko') {
+        st.innerHTML = '<div style="font-family:var(--mono);font-size:12px;color:#a5b4fc;margin-bottom:8px;">Speed ['+s.l+'..'+s.h+'] · Mid k = '+s.m+'</div><div class="arow">'+s.piles.map(p=>'<div class="acell"><div class="abox '+(s.ok?'emerald':'amber')+'">'+p+'</div><span style="font-size:10px;color:var(--muted);">'+Math.ceil(p/s.m)+'h</span></div>').join('')+'</div><span class="mpill '+(s.ok?'mopt':'mbrute')+'" style="margin-top:8px;">Hours: '+s.hrs+' / '+s.hLim+'</span>';
+      } else if (s.t === 'll') {
+        const xs = [55,145,235,325,415];
+        st.innerHTML = '<svg viewBox="0 0 470 155" style="width:100%;max-width:450px;">'+[0,1,2,3].map(i=>'<line x1="'+(xs[i]+20)+'" y1="70" x2="'+(xs[i+1]-20)+'" y2="70" stroke="#64748b" stroke-width="2.5"/>').join('')+(s.cyc>=0&&s.cyc<=4?'<path d="M '+xs[4]+' 90 C '+xs[4]+' 145, '+xs[s.cyc]+' 145, '+xs[s.cyc]+' 93" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="5,4"/>':'')+xs.map((x,i)=>'<g><circle cx="'+x+'" cy="70" r="19" fill="'+(s.hit&&s.s===i?'#065f46':'#1e293b')+'" stroke="'+(s.hit&&s.s===i?'#10b981':(s.s===i||s.f===i?'#818cf8':'#475569'))+'" stroke-width="3"/><text x="'+x+'" y="75" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">'+(i+1)+'</text>'+(s.s===i?'<text x="'+x+'" y="40" text-anchor="middle" fill="#10b981" font-size="10" font-weight="bold">SLOW</text>':'')+(s.f===i?'<text x="'+x+'" y="23" text-anchor="middle" fill="#f59e0b" font-size="10" font-weight="bold">FAST</text>':'')+'</g>').join('')+'</svg>';
+      } else if (s.t === 'rev') {
+        const n=s.arr.length, g=Math.min(82,390/n), sx=45;
+        st.innerHTML = '<svg viewBox="0 0 '+(sx*2+(n-1)*g)+' 130" style="width:100%;max-width:460px;">'+s.arr.slice(0,-1).map((_,i)=>'<line x1="'+(sx+i*g+19)+'" y1="65" x2="'+(sx+(i+1)*g-19)+'" y2="65" stroke="'+(i<s.rev-1?'#10b981':'#64748b')+'" stroke-width="3" stroke-dasharray="'+(i<s.rev-1?'0':'4,3')+'"/>').join('')+s.arr.map((v,i)=>'<g><circle cx="'+(sx+i*g)+'" cy="65" r="19" fill="#1e293b" stroke="'+(s.curr===i?'#f59e0b':(s.prev===i?'#10b981':'#475569'))+'" stroke-width="3"/><text x="'+(sx+i*g)+'" y="70" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">'+v+'</text>'+(s.prev===i?'<text x="'+(sx+i*g)+'" y="105" text-anchor="middle" fill="#10b981" font-size="10" font-weight="bold">prev</text>':'')+(s.curr===i?'<text x="'+(sx+i*g)+'" y="35" text-anchor="middle" fill="#f59e0b" font-size="10" font-weight="bold">curr</text>':'')+'</g>').join('')+'</svg>';
+      } else if (s.t === 'heap') {
+        const h=s.h, pos=[[160,24],[95,74],[225,74],[60,124],[130,124],[190,124],[260,124]];
+        st.innerHTML = '<div class="arow">'+s.st.map((v,i)=>'<div class="abox '+(i===s.ci?'amber':'')+'">'+v+'</div>').join('')+'</div><div class="grp" style="justify-content:center;margin-top:8px;"><svg viewBox="0 0 320 150" style="width:230px;height:110px;background:var(--indigo-s);border-radius:10px;">'+h.map((_,i)=>i&&pos[i]?'<line x1="'+pos[Math.floor((i-1)/2)][0]+'" y1="'+pos[Math.floor((i-1)/2)][1]+'" x2="'+pos[i][0]+'" y2="'+pos[i][1]+'" stroke="#6366f1" stroke-width="2"/>':'').join('')+(h.length?h.map((v,i)=>pos[i]?'<g><circle cx="'+pos[i][0]+'" cy="'+pos[i][1]+'" r="15" fill="'+(i===0?'#312e81':'#064e3b')+'" stroke="'+(i===0?'#818cf8':'#10b981')+'" stroke-width="2.5"/><text x="'+pos[i][0]+'" y="'+(pos[i][1]+4)+'" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">'+v+'</text></g>':'').join(''):'<text x="160" y="78" text-anchor="middle" fill="#94a3b8" font-size="12">Heap Empty</text>')+'</svg></div>';
+      } else if (s.t === 'tree') {
+        const pos={1:[200,28],2:[110,85],3:[290,85],4:[65,142],5:[155,142],6:[245,142],7:[335,142]}, ed=[[1,2],[1,3],[2,4],[2,5],[3,6],[3,7]];
+        st.innerHTML = '<svg viewBox="0 0 400 172" style="width:100%;max-width:370px;">'+ed.map(e=>'<line x1="'+pos[e[0]][0]+'" y1="'+pos[e[0]][1]+'" x2="'+pos[e[1]][0]+'" y2="'+pos[e[1]][1]+'" stroke="#475569" stroke-width="2.5"/>').join('')+Object.keys(pos).map(k=>{ const n=+k, xy=pos[k], c=s.c===n, v=s.vis.includes(n); return '<g><circle cx="'+xy[0]+'" cy="'+xy[1]+'" r="17" fill="'+(c?'#b45309':(v?'#065f46':'#1e293b'))+'" stroke="'+(c?'#fbbf24':(v?'#10b981':'#475569'))+'" stroke-width="3"/><text x="'+xy[0]+'" y="'+(xy[1]+5)+'" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">'+n+'</text></g>'; }).join('')+'</svg><div class="arow" style="padding:0;">'+s.ord.map(x=>'<span class="mpill mopt">'+x+'</span>').join('')+'</div>';
+      } else if (s.t === 'graph') {
+        const pos={0:[65,92],1:[170,38],2:[170,146],3:[285,28],4:[285,92],5:[285,156]}, ed=[[0,1],[0,2],[1,3],[1,4],[2,5],[4,5]];
+        st.innerHTML = '<div class="grp" style="justify-content:center;gap:14px;"><svg viewBox="0 0 340 185" style="width:100%;max-width:310px;">'+ed.map(e=>'<line x1="'+pos[e[0]][0]+'" y1="'+pos[e[0]][1]+'" x2="'+pos[e[1]][0]+'" y2="'+pos[e[1]][1]+'" stroke="#475569" stroke-width="2.5"/>').join('')+Object.keys(pos).map(k=>{ const u=+k, xy=pos[k], c=s.c===u, v=s.vis.includes(u); return '<g><circle cx="'+xy[0]+'" cy="'+xy[1]+'" r="17" fill="'+(c?'#b45309':(v?'#065f46':'#1e293b'))+'" stroke="'+(c?'#fbbf24':(v?'#10b981':'#475569'))+'" stroke-width="3"/><text x="'+xy[0]+'" y="'+(xy[1]+5)+'" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">'+u+'</text></g>'; }).join('')+'</svg><div style="width:120px;padding:10px;border-radius:10px;border:1px solid var(--bstrong);text-align:center;"><div style="font-size:11px;font-weight:700;color:#a5b4fc;margin-bottom:6px;">'+(s.isDfs?'Call Stack':'FIFO Queue')+'</div><div class="grp" style="justify-content:center;gap:4px;">'+(s.items.length?s.items.map(x=>'<span class="tag">'+x+'</span>').join(''):'<span style="font-size:11px;color:var(--muted);">Empty</span>')+'</div></div></div>';
+      } else if (s.t === 'grid') {
+        const pal=['','#10b981','#06b6d4','#f59e0b','#a855f7'];
+        st.innerHTML = '<div style="display:grid;grid-template-columns:repeat(5,42px);gap:6px;">'+s.base.map((row,r)=>row.map((cell,c)=>{ const idN=s.im[r][c], cur=s.c&&s.c[0]===r&&s.c[1]===c; return '<div style="height:42px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;font-weight:800;border:2px solid '+(cur?'#fff':(idN?pal[idN%5]:(cell?'#475569':'#1e293b')))+';background:'+(idN?pal[idN%5]+'33':(cell?'#1e293b':'#0f172a'))+';">'+(idN?'#'+idN:cell)+'</div>'; }).join('')).join('')+'</div>';
+      } else if (s.t === 'bt') {
+        st.innerHTML = '<div class="grp" style="justify-content:center;margin-bottom:10px;"><span class="tag">Active Path: ['+s.path.join(', ')+']</span><span class="mpill" style="background:var(--amber-s);color:#fcd34d;">Depth: '+(s.path.length+1)+'</span></div><div class="grp" style="justify-content:center;gap:6px;">'+s.res.map(x=>'<span class="mpill mopt">['+x.join(',')+']</span>').join('')+'</div>';
+      } else if (s.t === 'dp') {
+        st.innerHTML = '<div style="font-family:var(--mono);font-size:12px;color:#fcd34d;margin-bottom:8px;">'+esc(s.f)+'</div><div class="arow">'+s.dp.map((v,i)=>'<div class="acell"><div class="abox '+(i===s.c?'emerald':(s.deps.includes(i)?'amber':''))+'">'+(v===null?'·':(v===Infinity?'∞':v))+'</div><span style="font-size:10px;color:var(--muted);">dp['+i+']</span></div>').join('')+'</div>';
+      }
+    }
+
+    /* =========================================================================
+       5. INPUTS, CONTROLS, TABS, DRILLS & MODALS
+    ========================================================================= */
+    function renderInputs() {
+      const box = document.getElementById('ciWrap'), d = actIn;
+      const fields = Object.keys(d).filter(k=>!['order','preset','nodes'].includes(k));
+      if (!fields.length) { box.innerHTML = '<span style="font-size:12px;color:var(--muted);">Preset visual ready — switch variants above or press Play!</span>'; return; }
+      box.innerHTML = fields.map(k=>'<span style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;">'+esc(k)+':</span><input id="ci-'+k+'" class="finput" style="width:'+(typeof d[k]==='number'?'68px':'175px')+';" value="'+esc(d[k])+'" />').join('');
+    }
+    function runCustom() {
+      const err = document.getElementById('ciErr'); err.classList.add('hidden');
+      try {
+        Object.keys(actIn).forEach(k=>{ const el = document.getElementById('ci-'+k); if(el) actIn[k] = typeof actIn[k]==='number' ? Number(el.value) : el.value; });
+        buildViz(); toast('Updated!');
+      } catch (e) { err.textContent = '⚠️ '+e.message; err.classList.remove('hidden'); }
+    }
+    function applyDefault() {
+      const p = PATTERNS.find(x=>x.id===curPid);
+      actIn = {...(p.variants[curVar]||p.variants[0]).def};
+      document.getElementById('ciErr').classList.add('hidden');
+      renderInputs(); buildViz();
+    }
+    function buildViz() {
+      stopPlay();
+      const res = genSteps(curPid, curVar);
+      steps = res.steps; sIdx = 0; predUnlocked = 0;
+      document.getElementById('vizSub').textContent = res.sub;
+      document.getElementById('stepSlider').max = Math.max(0, steps.length-1);
+      document.getElementById('opsBar').innerHTML = '<span class="mpill mbrute">Brute: ~'+res.brute+' ops</span><span style="font-size:12px;color:var(--muted);">vs</span><span class="mpill mopt">Pattern: '+res.opt+' ops</span>';
+      document.getElementById('dryBody').innerHTML = steps.slice(0,8).map((st,i)=>'<tr><td style="font-family:var(--mono);color:#a5b4fc;">#'+(i+1)+'</td><td style="font-family:var(--mono);color:#6ee7b7;">'+esc(Object.entries(st.v||{}).map(([k,v])=>k+'='+v).join(', '))+'</td><td>'+esc(st.e)+'</td></tr>').join('');
+      renderStep();
+    }
+    function selectVariant(idx) {
+      curVar = Number(idx)||0;
+      const p = PATTERNS.find(x=>x.id===curPid);
+      document.getElementById('vTag').textContent = 'Variant '+(curVar+1)+' / '+p.variants.length;
+      document.getElementById('vizTitle').textContent = p.variants[curVar].label;
+      applyDefault();
+    }
+    function loadPattern(pid) {
+      stopPlay(); curPid = pid; curVar = 0;
+      const p = PATTERNS.find(x=>x.id===pid); if (!p) return;
+      document.getElementById('hNum').textContent = '#'+p.num;
+      document.getElementById('hTitle').textContent = p.name;
+      document.getElementById('hCat').textContent = p.cat;
+      document.getElementById('aIcon').textContent = p.icon;
+      document.getElementById('aText').textContent = p.analogy;
+      document.getElementById('vSel').innerHTML = p.variants.map((v,i)=>'<option value="'+i+'">'+esc(v.label)+'</option>').join('');
+      document.getElementById('vTag').textContent = 'Variant 1 / '+p.variants.length;
+      document.getElementById('vizTitle').textContent = p.variants[0].label;
+      document.getElementById('cluesUl').innerHTML = p.clues.map(c=>'<li><span style="color:var(--emerald);font-weight:800;">✓</span> '+esc(c)+'</li>').join('');
+      document.getElementById('coreIdea').textContent = p.core;
+      document.getElementById('bruteC').textContent = p.brute;
+      document.getElementById('optC').textContent = p.opt;
+      applyDefault(); renderCodeTab(); renderPractice(p); renderSidebar(); toggleSidebar(false);
+    }
+
+    /* Playback & Predict */
+    function ansPred(i) {
+      const s = steps[sIdx], ok = i===s.pred.a, fb = document.getElementById('predFb');
+      recStat(curPid, ok);
+      if (ok) { fb.style.color='#34d399'; fb.textContent='✓ Correct!'; predUnlocked=sIdx+1; setTimeout(()=>{ if(sIdx<steps.length-1){sIdx++;renderStep();} }, 450); }
+      else { fb.style.color='#fb7185'; fb.textContent='✕ '+s.pred.w; }
+    }
+    function togglePredict() { predMode = document.getElementById('predTog').checked; predUnlocked = sIdx; renderStep(); }
+    function jumpStep(v) { stopPlay(); sIdx = Number(v); renderStep(); }
+    function stepNext() { if(predMode&&steps[sIdx]?.pred&&sIdx>=predUnlocked){toast('Answer Predict Next Step first!');return;} if(sIdx<steps.length-1){sIdx++;renderStep();}else stopPlay(); }
+    function stepBack() { stopPlay(); if(sIdx>0){sIdx--;renderStep();} }
+    function resetViz() { stopPlay(); sIdx=0; predUnlocked=0; renderStep(); }
+    function togglePlay() {
+      if (playing) { stopPlay(); return; }
+      if (sIdx>=steps.length-1) sIdx=0;
+      playing = true; document.getElementById('playBtn').textContent = '⏸ Pause';
+      pTimer = setInterval(()=>{ if(predMode&&steps[sIdx]?.pred&&sIdx>=predUnlocked){stopPlay();return;} if(sIdx<steps.length-1){sIdx++;renderStep();}else stopPlay(); }, Math.round(950/spd));
+    }
+    function stopPlay() { playing=false; clearInterval(pTimer); document.getElementById('playBtn').textContent='▶ Play'; }
+    function setSpeed(v) { spd=Number(v); document.getElementById('spdLbl').textContent=spd.toFixed(1)+'x'; if(playing){stopPlay();togglePlay();} }
+
+    /* Tabs, Lang & Drills */
+    function switchTab(t) {
+      curTab = t;
+      ['visualizer','intuition','code','practice'].forEach(x=>{ document.getElementById('panel-'+x).classList.toggle('hidden', x!==t); document.getElementById('tab-'+x).classList.toggle('active', x===t); });
+    }
+    function setLang(l) {
+      gLang = l; SafeStore.set(LS.lang, l);
+      ['gPy','lPy'].forEach(id=>document.getElementById(id).classList.toggle('active', l==='python'));
+      ['gCpp','lCpp'].forEach(id=>document.getElementById(id).classList.toggle('active', l==='cpp'));
+      renderStep(); renderCodeTab();
+    }
+    function toggleDrill(m) {
+      if (m==='blanks' && document.getElementById('blanksTog').checked) document.getElementById('bugTog').checked = false;
+      if (m==='bug' && document.getElementById('bugTog').checked) document.getElementById('blanksTog').checked = false;
+      renderCodeTab();
+    }
+    function renderCodeTab() {
+      const p = PATTERNS.find(x=>x.id===curPid), isBl = document.getElementById('blanksTog').checked, isBg = document.getElementById('bugTog').checked;
+      document.getElementById('tPy').className = gLang==='python'?'btnp':'btns';
+      document.getElementById('tCpp').className = gLang==='cpp'?'btnp':'btns';
+      const stl = document.getElementById('stlNote');
+      if (gLang==='cpp') { stl.textContent = '💡 C++ STL Tip: '+p.stl; stl.classList.remove('hidden'); } else stl.classList.add('hidden');
+      document.getElementById('stdCodeWrap').classList.toggle('hidden', isBl||isBg);
+      document.getElementById('blanksWrap').classList.toggle('hidden', !isBl);
+      document.getElementById('bugWrap').classList.toggle('hidden', !isBg);
+      document.getElementById('stdCode').textContent = (gLang==='cpp'?p.variants[0].cpp:p.variants[0].py).join('\n');
+      if (isBl) {
+        const b = p.blanks[gLang]; let html = esc(b.lines.join('\n'));
+        b.ans.forEach((_,i)=>{ html = html.replace('{{'+i+'}}', '<input id="bl-'+i+'" class="binput" placeholder="blank '+(i+1)+'" />'); });
+        document.getElementById('blanksArea').innerHTML = '<pre style="white-space:pre-wrap;">'+html+'</pre>';
+        document.getElementById('blanksFb').textContent = '';
+      }
+      if (isBg) {
+        const bh = p.bug[gLang];
+        document.getElementById('bugFix').classList.add('hidden'); document.getElementById('bugFb').textContent = '';
+        document.getElementById('bugCode').innerHTML = bh.lines.map((ln,i)=>'<div id="bg-'+i+'" class="bline" onclick="pickBug('+i+')"><span class="lnum">'+(i+1)+'</span><span style="white-space:pre;">'+esc(ln)+'</span></div>').join('');
+      }
+    }
+    function checkBlanks() {
+      const b = PATTERNS.find(x=>x.id===curPid).blanks[gLang]; let ok=0;
+      b.ans.forEach((a,i)=>{ const el=document.getElementById('bl-'+i), good=el.value.trim().replace(/\s+/g,' ')===a.trim().replace(/\s+/g,' '); el.style.borderColor=good?'#10b981':'#f43f5e'; if(good) ok++; });
+      const fb=document.getElementById('blanksFb'); fb.style.color=ok===b.ans.length?'#34d399':'#fbbf24'; fb.textContent=ok===b.ans.length?'🎉 All correct!':ok+'/'+b.ans.length+' correct';
+    }
+    function hintBlanks() { const b = PATTERNS.find(x=>x.id===curPid).blanks[gLang]; const fb=document.getElementById('blanksFb'); fb.style.color='#a5b4fc'; fb.textContent='💡 '+b.hint; }
+    function revealBlanks() { PATTERNS.find(x=>x.id===curPid).blanks[gLang].ans.forEach((a,i)=>{ const el=document.getElementById('bl-'+i); if(el){el.value=a;el.style.borderColor='#10b981';} }); }
+    function pickBug(i) {
+      const bh = PATTERNS.find(x=>x.id===curPid).bug[gLang], fb = document.getElementById('bugFb');
+      document.querySelectorAll('.bline').forEach(e=>e.classList.remove('wrong','right'));
+      if (i===bh.bl) {
+        document.getElementById('bg-'+i).classList.add('right'); fb.textContent='';
+        document.getElementById('bugFix').classList.remove('hidden');
+        document.getElementById('bugOpts').innerHTML = bh.opts.map((o,idx)=>'<button class="btns" style="text-align:left;font-family:var(--mono);" onclick="ansBug('+idx+')">'+esc(o)+'</button>').join('');
+      } else { document.getElementById('bg-'+i).classList.add('wrong'); fb.style.color='#fb7185'; fb.textContent='✕ Line '+(i+1)+' is fine!'; recStat(curPid, false); }
+    }
+    function ansBug(idx) {
+      const bh = PATTERNS.find(x=>x.id===curPid).bug[gLang], ok = idx===bh.ans, fb = document.getElementById('bugFb');
+      recStat(curPid, ok); fb.style.color=ok?'#34d399':'#fb7185'; fb.textContent=(ok?'🎉 Bug Squashed! ':'✕ Not quite! ')+bh.why;
+    }
+    function copyCode() {
+      const ta=document.createElement('textarea'); ta.value=document.getElementById('stdCode').textContent; document.body.appendChild(ta); ta.select();
+      try{document.execCommand('copy');toast('Code copied!');}catch(e){} document.body.removeChild(ta);
+    }
+
+    /* Practice, Modals, Analytics, Backup */
+    function renderPractice(p) {
+      document.getElementById('pracList').innerHTML = p.probs.map(pr=>{
+        const done = !!solved[pr.id], nt = notes[pr.id]||'';
+        return '<div class="pcard"><div class="row"><label class="grp" style="cursor:pointer;"><input type="checkbox" '+(done?'checked':'')+' onchange="togSolved(\''+pr.id+'\')" style="width:16px;height:16px;accent-color:var(--emerald);" /><span style="font-size:14px;font-weight:700;'+(done?'text-decoration:line-through;color:var(--muted);':'')+'">'+esc(pr.t)+'</span></label><div class="grp"><span class="diff diff-'+pr.d+'">'+pr.d+'</span><a class="lclink" href="https://leetcode.com/problems/'+pr.slug+'/" target="_blank" rel="noopener noreferrer">LeetCode ↗</a><button class="btns" onclick="document.getElementById(\'h-'+pr.id+'\').classList.toggle(\'hidden\')">💡 Hint</button></div></div><p style="font-size:12.5px;color:var(--muted);margin-top:6px;">'+esc(pr.s)+'</p><div id="h-'+pr.id+'" class="exp hidden" style="margin-top:8px;">💡 '+esc(pr.h)+'</div><textarea class="narea" rows="2" placeholder="Personal Mistake Note (auto-saved)..." oninput="saveNote(\''+pr.id+'\',this.value)">'+esc(nt)+'</textarea></div>';
+      }).join('');
+    }
+    function togSolved(id) {
+      if (solved[id]) delete solved[id]; else { solved[id]={ at:Date.now(), st:0 }; toast('Solved! Scheduled for 1-3-7 Revision.'); }
+      SafeStore.set(LS.solved, solved); renderPractice(PATTERNS.find(x=>x.id===curPid)); updateProg(); renderSidebar();
+    }
+    function saveNote(id, v) { notes[id]=v; SafeStore.set(LS.notes, notes); }
+
+    function getDue() {
+      const iv=[1,3,7], now=Date.now()+simDay*86400000, due=[];
+      PATTERNS.forEach(p=>p.probs.forEach(pr=>{ const r=solved[pr.id]; if(r && r.st<3 && (now-r.at)/86400000>=iv[r.st]) due.push({p,pr,iv:iv[r.st]}); }));
+      return due;
+    }
+    function simNextDay() { simDay++; SafeStore.set(LS.sim, simDay); updateProg(); renderAnalytics(); toast('Simulated +1 Day'); }
+    function markRev(id) { if(solved[id]){ solved[id].st++; solved[id].at=Date.now()+simDay*86400000; SafeStore.set(LS.solved,solved); updateProg(); renderAnalytics(); toast('Reviewed!'); } }
+
+    function openAnalytics() { openModal('analyticsModal'); renderAnalytics(); }
+    function renderAnalytics() {
+      const due = getDue();
+      const cards = PATTERNS.map(p=>{
+        const sc = p.probs.filter(pr=>solved[pr.id]).length, st = pStats[p.id]||{r:0,t:0}, acc = st.t?Math.round(st.r/st.t*100):null;
+        const score = Math.round((sc/p.probs.length)*60 + (acc!==null?acc:50)*0.4);
+        return { p, sc, acc, score, col:score>=75?'var(--emerald)':(score>=45?'var(--amber)':'var(--rose)') };
+      }).sort((a,b)=>a.score-b.score);
+      document.getElementById('anBody').innerHTML =
+        '<h3 style="font-size:13px;color:#6ee7b7;margin-bottom:8px;">🔁 1–3–7 Revision Queue ('+due.length+' Due)</h3>'+
+        (due.length?due.map(x=>'<div class="pcard row"><div><span class="mpill mopt">Day-'+x.iv+'</span> <strong style="margin-left:6px;font-size:13px;">'+esc(x.pr.t)+'</strong></div><button class="btne" onclick="markRev(\''+x.pr.id+'\')">✓ Reviewed</button></div>').join(''):'<p style="font-size:12px;color:var(--muted);margin-bottom:14px;">No revisions due yet. Mark a problem Solved and click <strong>Demo: +1 Day</strong>!</p>')+
+        '<h3 style="font-size:13px;color:#a5b4fc;margin:14px 0 8px;">📊 Weakness Heatmap (Weakest First)</h3><div class="hgrid">'+
+        cards.map(c=>'<div class="hcard" style="border-left:4px solid '+c.col+';" onclick="closeModal(\'analyticsModal\');loadPattern(\''+c.p.id+'\');"><div class="row"><strong>'+c.p.icon+' '+esc(c.p.name)+'</strong><span style="font-family:var(--mono);font-size:11px;font-weight:800;color:'+c.col+';">'+c.score+'%</span></div><div style="font-size:11px;color:var(--muted);margin-top:4px;">Solved: '+c.sc+'/'+c.p.probs.length+' · Drill Acc: '+(c.acc!==null?c.acc+'%':'N/A')+'</div></div>').join('')+'</div>';
+    }
+
+    function openRoadmap() { openModal('roadmapModal'); renderRoadmap(); }
+    function renderRoadmap() {
+      const cnt = Object.values(compDays).filter(Boolean).length;
+      document.getElementById('rmBadge').textContent = cnt+' / 30 Days';
+      document.getElementById('rmBody').innerHTML = ROADMAP.map(w=>'<div style="margin-bottom:14px;"><h3 style="font-size:13px;color:#a5b4fc;margin-bottom:8px;">'+esc(w.w)+'</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;">'+
+        w.d.map(it=>{ const ch=!!compDays[it.n]; return '<div class="row" style="padding:8px 10px;border-radius:9px;border:1px solid '+(ch?'rgba(16,185,129,0.4)':'var(--border)')+';background:'+(ch?'var(--emerald-s)':'var(--bg)')+';"><label class="grp" style="cursor:pointer;font-size:12px;"><input type="checkbox" '+(ch?'checked':'')+' onchange="togDay('+it.n+')" style="accent-color:var(--emerald);" /><span><strong>D'+it.n+':</strong> '+esc(it.g)+'</span></label><button class="tag" onclick="closeModal(\'roadmapModal\');loadPattern(\''+it.p+'\');">Go→</button></div>'; }).join('')+'</div></div>').join('');
+    }
+    function togDay(n) { compDays[n]=!compDays[n]; SafeStore.set(LS.days, compDays); renderRoadmap(); }
+
+    function selCon(i) {
+      const c = CONSTRAINTS[i];
+      CONSTRAINTS.forEach((_,idx)=>{ const b=document.getElementById('cb-'+idx); if(b) b.className=idx===i?'btnp':'btns'; });
+      document.getElementById('cRes').innerHTML = '<div class="row" style="margin-bottom:4px;"><strong>Target: <span style="color:var(--emerald);font-family:var(--mono);">'+esc(c.comp)+'</span></strong><span style="color:#fcd34d;font-size:11.5px;">💡 '+esc(c.tip)+'</span></div><div style="color:#cbd5e1;">Patterns: <strong style="color:#a5b4fc;">'+esc(c.pat)+'</strong></div>';
+    }
+
+    function openQuiz() { openModal('quizModal'); qScore=0; qStreak=0; nextQuiz(); }
+    function closeQuiz() { clearInterval(qTimer); closeModal('quizModal'); }
+    function nextQuiz() {
+      clearInterval(qTimer); qSec=30; curQ = QUIZ[Math.floor(Math.random()*QUIZ.length)];
+      const wrong = PATTERNS.map(p=>p.name).filter(n=>n!==curQ.a).sort(()=>Math.random()-0.5).slice(0,3);
+      const opts = [curQ.a, ...wrong].sort(()=>Math.random()-0.5);
+      document.getElementById('quizBody').innerHTML = '<div class="row" style="margin-bottom:12px;"><div class="grp"><span class="tag">Score: '+qScore+'</span><span class="mpill" style="background:var(--amber-s);color:#fcd34d;">🔥 '+qStreak+'</span></div><span id="qT" class="mpill mbrute">⏱ 30s</span></div><div class="card" style="background:var(--bg);margin-bottom:12px;font-size:14px;font-weight:600;">'+esc(curQ.q)+'</div><div id="qO" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;">'+opts.map((o,i)=>'<button class="btns" style="padding:10px;text-align:left;" onclick="ansQuiz('+i+')" data-o="'+esc(o)+'">'+esc(o)+'</button>').join('')+'</div><div id="qFb" class="hidden" style="margin-top:12px;padding:12px;border-radius:10px;font-size:12.5px;"></div>';
+      qTimer = setInterval(()=>{ qSec--; const el=document.getElementById('qT'); if(el) el.textContent='⏱ '+qSec+'s'; if(qSec<=0){clearInterval(qTimer);ansQuiz(-1);} }, 1000);
+    }
+    function ansQuiz(idx) {
+      clearInterval(qTimer); const btns=document.querySelectorAll('#qO button'), ch=idx>=0&&btns[idx]?btns[idx].getAttribute('data-o'):'__T__', ok=ch===curQ.a;
+      const mp = PATTERNS.find(p=>p.name===curQ.a); if(mp) recStat(mp.id, ok);
+      if(ok){qScore++;qStreak++;}else qStreak=0;
+      const fb=document.getElementById('qFb'); fb.classList.remove('hidden'); fb.style.background=ok?'var(--emerald-s)':'var(--rose-s)'; fb.style.border='1px solid '+(ok?'var(--emerald)':'var(--rose)');
+      fb.innerHTML='<strong>'+(ok?'✓ Spot on!':(ch==='__T__'?'⏱ Time up!':'✕ Correct: '+esc(curQ.a)))+'</strong><p style="margin-top:4px;">💡 '+esc(curQ.c)+'</p><button class="btnp" style="margin-top:10px;" onclick="nextQuiz()">Next →</button>';
+      btns.forEach(b=>b.disabled=true);
+    }
+
+    function openOa() { openModal('oaModal'); if(!oaList.length) genOa(); }
+    function genOa() {
+      const all=[]; PATTERNS.forEach(p=>p.probs.forEach(pr=>all.push({...pr, pid:p.id, pname:p.name, opt:p.opt})));
+      const pick = d => { const a=all.filter(x=>x.d===d); return a[Math.floor(Math.random()*a.length)]||all[0]; };
+      oaList=[pick('Easy'),pick('Medium'),pick('Hard')]; oaSec=2700; oaRun=false; clearInterval(oaInt);
+      document.getElementById('oaBtn').textContent='▶ Start'; document.getElementById('oaTime').textContent='⏱ 45:00';
+      document.getElementById('oaBody').innerHTML = oaList.map((pr,i)=>'<div class="pcard"><div class="row"><strong style="font-size:14px;">Q'+(i+1)+'. '+esc(pr.t)+'</strong><span class="diff diff-'+pr.d+'">'+pr.d+'</span></div><p style="font-size:12.5px;color:var(--muted);margin:6px 0 10px;">'+esc(pr.s)+'</p><div class="grp" style="margin-bottom:8px;"><button class="btns" onclick="document.getElementById(\'oh-'+i+'\').classList.remove(\'hidden\')">1. Hint</button><button class="pill pill-a" onclick="document.getElementById(\'op-'+i+'\').classList.remove(\'hidden\')">2. Pattern</button><a class="lclink" href="https://leetcode.com/problems/'+pr.slug+'/" target="_blank" rel="noopener noreferrer">LeetCode ↗</a></div><div id="oh-'+i+'" class="hidden" style="font-size:12px;color:#c7d2fe;margin-bottom:4px;">💡 '+esc(pr.h)+'</div><div id="op-'+i+'" class="hidden" style="font-size:12px;color:#fcd34d;margin-bottom:8px;">🎯 Pattern: <strong>'+esc(pr.pname)+'</strong> ('+esc(pr.opt)+')</div><div class="grp" style="padding-top:8px;border-top:1px solid var(--border);"><button class="btne" style="padding:4px 10px;font-size:11px;" onclick="rateOa('+i+',1,this)">✓ Clean</button><button class="btns" style="padding:4px 10px;font-size:11px;" onclick="rateOa('+i+',0,this)">~ Needed Hint</button></div></div>').join('');
+    }
+    function rateOa(i, ok, btn) { recStat(oaList[i].pid, !!ok); btn.parentElement.innerHTML='<span style="font-size:12px;font-weight:700;color:'+(ok?'#34d399':'#fcd34d')+';">✓ Logged!</span>'; }
+    function toggleOa() {
+      if(oaRun){oaRun=false;clearInterval(oaInt);document.getElementById('oaBtn').textContent='▶ Start';}
+      else{oaRun=true;document.getElementById('oaBtn').textContent='⏸ Pause';oaInt=setInterval(()=>{if(oaSec>0){oaSec--;document.getElementById('oaTime').textContent='⏱ '+String(Math.floor(oaSec/60)).padStart(2,'0')+':'+String(oaSec%60).padStart(2,'0');}else{toggleOa();toast('OA Time Up!');}},1000);}
+    }
+
+    function exportJson() {
+      const b=new Blob([JSON.stringify({solved,compDays,notes,pStats,gLang},null,2)],{type:'application/json'}), u=URL.createObjectURL(b), a=document.createElement('a');
+      a.href=u; a.download='dsa_mastery_backup.json'; a.click(); URL.revokeObjectURL(u); toast('Backup downloaded!');
+    }
+    function copyJson() {
+      const ta=document.createElement('textarea'); ta.value=JSON.stringify({solved,compDays,notes,pStats,gLang},null,2); document.body.appendChild(ta); ta.select();
+      try{document.execCommand('copy');toast('Backup copied!');}catch(e){} document.body.removeChild(ta);
+    }
+    function applyBackup(raw) {
+      try {
+        const d=JSON.parse(raw);
+        if(d.solved){solved=d.solved;SafeStore.set(LS.solved,solved);}
+        if(d.compDays){compDays=d.compDays;SafeStore.set(LS.days,compDays);}
+        if(d.notes){notes=d.notes;SafeStore.set(LS.notes,notes);}
+        if(d.pStats){pStats=d.pStats;SafeStore.set(LS.stats,pStats);}
+        updateProg(); loadPattern(curPid); closeModal('backupModal'); toast('Restored!');
+      } catch(e) { toast('Invalid JSON!'); }
+    }
+    function importFile(ev) { const f=ev.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=e=>applyBackup(e.target.result); r.readAsText(f); }
+    function importPaste() { applyBackup(document.getElementById('pasteJson').value); }
+
+    function togglePomo() {
+      if(pomoRun){pomoRun=false;clearInterval(pomoInt);document.getElementById('pomoBtn').textContent='▶';}
+      else{pomoRun=true;document.getElementById('pomoBtn').textContent='⏸';pomoInt=setInterval(()=>{if(pomoSec>0){pomoSec--;document.getElementById('pomoTxt').textContent=String(Math.floor(pomoSec/60)).padStart(2,'0')+':'+String(pomoSec%60).padStart(2,'0');}else{togglePomo();toast('Pomodoro Complete!');}},1000);}
+    }
+    function resetPomo() { if(pomoRun) togglePomo(); pomoSec=1500; document.getElementById('pomoTxt').textContent='25:00'; }
+
+    function updateProg() {
+      let tot=0, dn=0; PATTERNS.forEach(p=>p.probs.forEach(pr=>{tot++;if(solved[pr.id])dn++;}));
+      const pct = tot?Math.round(dn/tot*100):0;
+      document.getElementById('progPct').textContent=pct+'%';
+      document.getElementById('progBar').style.width=pct+'%';
+      document.getElementById('progSub').textContent=dn+' / '+tot+' problems solved';
+      document.getElementById('revBadge').textContent=getDue().length;
+    }
+    function renderSidebar() {
+      const q=(document.getElementById('pSearch').value||'').toLowerCase(), cats=[...new Set(PATTERNS.map(p=>p.cat))];
+      document.getElementById('sList').innerHTML = cats.map(c=>{
+        const items=PATTERNS.filter(p=>p.cat===c&&(p.name.toLowerCase().includes(q)||p.num.includes(q)));
+        if(!items.length) return '';
+        return '<div class="cat">'+esc(c)+'</div>'+items.map(p=>{
+          const sc=p.probs.filter(pr=>solved[pr.id]).length, dot=sc===p.probs.length?'done':(sc>0?'part':'');
+          return '<button class="nbtn '+(p.id===curPid?'active':'')+'" onclick="loadPattern(\''+p.id+'\')"><span style="display:flex;gap:7px;overflow:hidden;"><span>'+p.icon+'</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+p.num+'. '+esc(p.name)+'</span></span><span class="dot '+dot+'"></span></button>';
+        }).join('');
+      }).join('');
+    }
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function toggleSidebar(s) { document.getElementById('sidebar').classList.toggle('open',s); document.getElementById('mobBack').classList.toggle('open',s); }
+    function toast(m) { const t=document.getElementById('toast'); t.textContent=m; t.style.display='block'; clearTimeout(t._t); t._t=setTimeout(()=>t.style.display='none',2200); }
+
+    document.addEventListener('keydown', e => {
+      if (['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)) return;
+      if (e.code==='Space') { e.preventDefault(); if(curTab==='visualizer') togglePlay(); }
+      else if (e.key==='ArrowRight' && curTab==='visualizer') stepNext();
+      else if (e.key==='ArrowLeft' && curTab==='visualizer') stepBack();
+      else if ((e.key==='r'||e.key==='R') && curTab==='visualizer') resetViz();
+      else if (e.key==='l'||e.key==='L') setLang(gLang==='python'?'cpp':'python');
+    });
+
+    (function boot() {
+      const today = new Date().toISOString().slice(0,10);
+      const sk = SafeStore.get(LS.streak, { c:1, d:today });
+      if (sk.d !== today) { sk.c = (new Date(today)-new Date(sk.d))/86400000===1 ? sk.c+1 : 1; sk.d = today; SafeStore.set(LS.streak, sk); }
+      document.getElementById('streakNum').textContent = sk.c;
+      document.getElementById('cBtns').innerHTML = CONSTRAINTS.map((c,i)=>'<button id="cb-'+i+'" class="btns" onclick="selCon('+i+')">'+esc(c.n)+'</button>').join('');
+      selCon(4);
+      document.getElementById('cheatBody').innerHTML = CHEAT.map(r=>'<tr><td>'+esc(r.c)+'</td><td style="font-weight:700;color:#a5b4fc;">'+esc(r.p)+'</td><td style="font-family:var(--mono);color:var(--emerald);">'+esc(r.t)+'</td></tr>').join('');
+      setLang(gLang);
+      updateProg();
+      loadPattern('two-pointers');
+    })();
+  </script>
+<script>
+(function () {
+  var css = '.iobox{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.iobox>div{border-radius:10px;padding:10px 12px}.io-in{background:var(--indigo-s);border:1px solid rgba(99,102,241,.4)}.io-out{background:var(--emerald-s);border:1px solid rgba(16,185,129,.45)}.iobox b{display:block;font-size:10px;letter-spacing:.08em;margin-bottom:4px}.io-in b{color:#a5b4fc}.io-out b{color:#6ee7b7}.iobox code{font-family:var(--mono);font-size:12.5px;color:#fff;word-break:break-word}@media(max-width:640px){.iobox{grid-template-columns:1fr}}';
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+  document.getElementById('ciErr').insertAdjacentHTML('afterend', '<div id="ioBox" class="iobox"></div>');
+
+  function J(a) { return '[' + a.join(', ') + ']'; }
+  function A(n) { return parseArr(actIn.arr, n); }
+  var ASC = function (x, y) { return x - y; };
+  var EDGES = 'edges 0→1, 0→2, 1→3, 1→4, 2→5, 4→5';
+  var ADJ = { 0: [1, 2], 1: [3, 4], 2: [5], 3: [], 4: [5], 5: [] };
+
+  function computeIO(pid, v) {
+    var a, i, l, r, s, k, t, res;
+
+    if (pid === 'two-pointers') {
+      if (v === 1) {
+        a = A(8).sort(ASC); var seen = {}; res = [];
+        for (i = 0; i < a.length - 2; i++) {
+          if (i > 0 && a[i] === a[i - 1]) continue;
+          l = i + 1; r = a.length - 1;
+          while (l < r) {
+            s = a[i] + a[l] + a[r];
+            if (s === 0) { t = '[' + a[i] + ', ' + a[l] + ', ' + a[r] + ']'; if (!seen[t]) { seen[t] = 1; res.push(t); } l++; r--; }
+            else if (s < 0) l++; else r--;
+          }
+        }
+        return { inp: 'nums = ' + J(a) + ' (sorted)', out: res.length ? res.join('  ') : 'No triplet sums to 0' };
+      }
+      a = A(9).sort(ASC); t = Number(actIn.target); l = 0; r = a.length - 1;
+      while (l < r) { s = a[l] + a[r]; if (s === t) break; if (s < t) l++; else r--; }
+      return { inp: 'arr = ' + J(a) + ' (sorted), target = ' + t, out: l < r ? '[' + l + ', ' + r + ']  →  ' + a[l] + ' + ' + a[r] + ' = ' + t : '[-1, -1]  (no pair)' };
+    }
+
+    if (pid === 'sliding-window') {
+      if (v === 1) {
+        s = String(actIn.str || '').trim().slice(0, 10); var bs = '', sc;
+        for (l = 0; l < s.length; l++) { sc = {}; for (r = l; r < s.length; r++) { if (sc[s[r]]) break; sc[s[r]] = 1; if (r - l + 1 > bs.length) bs = s.slice(l, r + 1); } }
+        return { inp: 's = "' + s + '"', out: 'Length = ' + bs.length + '  →  "' + bs + '"' };
+      }
+      a = A(9); k = Math.min(a.length, Math.max(1, Number(actIn.k) || 3));
+      var sum = 0, best, bi = 0;
+      for (i = 0; i < k; i++) sum += a[i];
+      best = sum;
+      for (i = k; i < a.length; i++) { sum += a[i] - a[i - k]; if (sum > best) { best = sum; bi = i - k + 1; } }
+      return { inp: 'arr = ' + J(a) + ', k = ' + k, out: 'Max sum = ' + best + '  →  window ' + J(a.slice(bi, bi + k)) };
+    }
+
+    if (pid === 'prefix-sum') {
+      a = A(8);
+      if (v === 1) {
+        k = Number(actIn.target); var subs = [], c;
+        for (i = 0; i < a.length; i++) { c = 0; for (r = i; r < a.length; r++) { c += a[r]; if (c === k) subs.push('[' + i + '..' + r + ']'); } }
+        return { inp: 'arr = ' + J(a) + ', K = ' + k, out: 'Count = ' + subs.length + (subs.length ? '  →  subarrays ' + subs.join(' ') : '') };
+      }
+      l = Math.min(a.length - 1, Math.max(0, Number(actIn.l) || 0));
+      r = Math.min(a.length - 1, Math.max(l, Number(actIn.r) || 3));
+      var P = [0]; for (i = 0; i < a.length; i++) P.push(P[i] + a[i]);
+      return { inp: 'arr = ' + J(a) + ', query = [' + l + '..' + r + ']', out: 'P = ' + J(P) + '  →  P[' + (r + 1) + '] − P[' + l + '] = ' + (P[r + 1] - P[l]) };
+    }
+
+    if (pid === 'monotonic-stack') {
+      a = A(8); res = []; var stk = [];
+      for (i = 0; i < a.length; i++) res.push(v === 1 ? 0 : -1);
+      for (i = 0; i < a.length; i++) {
+        while (stk.length && a[stk[stk.length - 1]] < a[i]) { t = stk.pop(); res[t] = v === 1 ? i - t : a[i]; }
+        stk.push(i);
+      }
+      return { inp: (v === 1 ? 'temps = ' : 'arr = ') + J(a), out: (v === 1 ? 'Days to wait = ' : 'Next greater = ') + J(res) };
+    }
+
+    if (pid === 'overlapping-intervals') {
+      var iv = String(actIn.intervals || '').split(',').map(function (p) { return p.trim().split('-').map(Number); })
+        .filter(function (x) { return x.length === 2 && !isNaN(x[0]) && !isNaN(x[1]); });
+      iv.sort(function (x, y) { return x[0] - y[0]; });
+      var fmt = function (x) { return '[' + x[0] + ', ' + x[1] + ']'; };
+      var inp = 'intervals = ' + iv.map(fmt).join(' ');
+      if (v === 1) {
+        var ok = true;
+        for (i = 1; i < iv.length; i++) if (iv[i][0] < iv[i - 1][1]) { ok = false; break; }
+        return { inp: inp, out: ok ? 'True  (can attend all meetings)' : 'False  (meetings conflict)' };
+      }
+      var m = [iv[0].slice()];
+      for (i = 1; i < iv.length; i++) { t = m[m.length - 1]; if (iv[i][0] <= t[1]) t[1] = Math.max(t[1], iv[i][1]); else m.push(iv[i].slice()); }
+      return { inp: inp, out: m.map(fmt).join(' ') };
+    }
+
+    if (pid === 'modified-binary-search') {
+      if (v === 1) {
+        a = A(7); var hl = Math.max(a.length, Number(actIn.target) || 8); l = 1; r = Math.max.apply(null, a); var ans = r;
+        while (l <= r) {
+          var md = Math.floor((l + r) / 2), hr = 0;
+          a.forEach(function (p) { hr += Math.ceil(p / md); });
+          if (hr <= hl) { ans = md; r = md - 1; } else l = md + 1;
+        }
+        return { inp: 'piles = ' + J(a) + ', h = ' + hl + ' hours', out: 'Min eating speed k = ' + ans };
+      }
+      a = A(9); t = Number(actIn.target); l = 0; r = a.length - 1; var idx = -1;
+      while (l <= r) {
+        var mm = Math.floor((l + r) / 2);
+        if (a[mm] === t) { idx = mm; break; }
+        if (a[l] <= a[mm]) { if (a[l] <= t && t < a[mm]) r = mm - 1; else l = mm + 1; }
+        else { if (a[mm] < t && t <= a[r]) l = mm + 1; else r = mm - 1; }
+      }
+      return { inp: 'arr = ' + J(a) + ', target = ' + t, out: idx >= 0 ? 'Index = ' + idx + '  (arr[' + idx + '] = ' + t + ')' : '-1  (not found)' };
+    }
+
+    if (pid === 'fast-slow-pointers') {
+      if (v === 1) return { inp: 'List: 1 → 2 → 3 → 4 → 5', out: 'Middle node = 3' };
+      var cy = Number(actIn.cycleTo), has = cy >= 0 && cy <= 4;
+      return { inp: 'List: 1 → 2 → 3 → 4 → 5, tail → ' + (has ? 'node ' + (cy + 1) : 'null'), out: has ? 'True  (cycle starts at node ' + (cy + 1) + ')' : 'False  (no cycle)' };
+    }
+
+    if (pid === 'in-place-reversal') {
+      a = A(6);
+      if (v === 1) {
+        l = Math.min(a.length, Math.max(1, Number(actIn.l) || 2)); r = Math.min(a.length, Math.max(l, Number(actIn.r) || 4));
+        var b = a.slice(0, l - 1).concat(a.slice(l - 1, r).reverse(), a.slice(r));
+        return { inp: 'list = ' + J(a) + ', left = ' + l + ', right = ' + r, out: J(b) };
+      }
+      return { inp: 'list = ' + J(a), out: J(a.slice().reverse()) };
+    }
+
+    if (pid === 'top-k-heap') {
+      a = A(8); k = Math.min(a.length, Math.max(1, Number(actIn.k) || 3));
+      var top = a.slice().sort(function (x, y) { return y - x; }).slice(0, k);
+      return { inp: 'stream = ' + J(a) + ', k = ' + k, out: v === 1 ? 'Kth largest (K = ' + k + ') = ' + top[k - 1] : 'Top ' + k + ' largest = ' + J(top) };
+    }
+
+    if (pid === 'binary-tree-traversal') {
+      var O = [[4, 2, 5, 1, 6, 3, 7], [1, 2, 4, 5, 3, 6, 7], [4, 5, 2, 6, 7, 3, 1], [1, 2, 3, 4, 5, 6, 7]];
+      var N = ['Inorder', 'Preorder', 'Postorder', 'Level order'];
+      return { inp: 'Tree: 1 → (2 → 4, 5) (3 → 6, 7)', out: N[v] + ' = ' + J(O[v]) };
+    }
+
+    if (pid === 'dfs') {
+      if (v === 1) {
+        t = Number(actIn.target) || 8; var tr = { 1: [2, 3], 2: [4, 5], 3: [6, 7], 4: [], 5: [], 6: [], 7: [] }, fp = null;
+        (function go(u, rem, path) {
+          if (fp) return;
+          var p = path.concat(u), nr = rem - u;
+          if (!tr[u].length) { if (nr === 0) fp = p; return; }
+          tr[u].forEach(function (c) { go(c, nr, p); });
+        })(1, t, []);
+        return { inp: 'Tree: 1 → (2 → 4, 5) (3 → 6, 7), target = ' + t, out: fp ? 'True  →  path ' + fp.join(' → ') : 'False  (no root-to-leaf path sums to ' + t + ')' };
+      }
+      var vis = {}, ord = []; s = Math.min(5, Math.max(0, Number(actIn.start) || 0));
+      (function go(u) { vis[u] = 1; ord.push(u); ADJ[u].forEach(function (n) { if (!vis[n]) go(n); }); })(s);
+      return { inp: 'Graph ' + EDGES + ', start = ' + s, out: 'DFS order = ' + J(ord) };
+    }
+
+    if (pid === 'bfs') {
+      s = Math.min(5, Math.max(0, Number(actIn.start) || 0));
+      var tg = v === 1 ? Math.min(5, Math.max(0, Number(actIn.target) || 5)) : -1;
+      var vs = {}, ds = {}, q = [s], o = []; vs[s] = 1; ds[s] = 0;
+      while (q.length) { var u = q.shift(); o.push(u); ADJ[u].forEach(function (n) { if (!vs[n]) { vs[n] = 1; ds[n] = ds[u] + 1; q.push(n); } }); }
+      return { inp: 'Graph ' + EDGES + ', start = ' + s + (tg >= 0 ? ', target = ' + tg : ''),
+        out: tg >= 0 ? 'Shortest distance = ' + (ds[tg] === undefined ? 'unreachable' : ds[tg] + ' edges') : 'BFS order = ' + J(o) + '  (dist: ' + o.map(function (x) { return x + '→' + ds[x]; }).join(', ') + ')' };
+    }
+
+    if (pid === 'matrix-traversal') {
+      var g = [[1, 1, 0, 0, 0], [1, 0, 0, 1, 1], [0, 0, 0, 1, 0], [0, 1, 0, 0, 0], [0, 1, 1, 0, 1]];
+      var gs = g.map(function (row) { return row.join(''); }).join(' | ');
+      var fl = function (r, c) { if (r < 0 || c < 0 || r >= 5 || c >= 5 || g[r][c] !== 1) return 0; g[r][c] = 0; return 1 + fl(r + 1, c) + fl(r - 1, c) + fl(r, c + 1) + fl(r, c - 1); };
+      if (v === 1) return { inp: '5×5 grid: ' + gs + ', start = (0,0)', out: 'Flood fill recolors ' + fl(0, 0) + ' connected cells' };
+      var sizes = [];
+      for (var rr = 0; rr < 5; rr++) for (var cc = 0; cc < 5; cc++) if (g[rr][cc] === 1) sizes.push(fl(rr, cc));
+      return { inp: '5×5 grid: ' + gs, out: 'Islands = ' + sizes.length + '  (sizes: ' + J(sizes) + ')' };
+    }
+
+    if (pid === 'backtracking') {
+      a = A(3); res = [];
+      if (v === 1) {
+        (function p(path, used) {
+          if (path.length === a.length) { res.push('[' + path.join(',') + ']'); return; }
+          for (var j = 0; j < a.length; j++) { if (used[j]) continue; used[j] = 1; path.push(a[j]); p(path, used); path.pop(); used[j] = 0; }
+        })([], {});
+        return { inp: 'arr = ' + J(a), out: res.length + ' permutations: ' + res.join(' ') };
+      }
+      (function b(st0, path) {
+        res.push('[' + path.join(',') + ']');
+        for (var j = st0; j < a.length; j++) { path.push(a[j]); b(j + 1, path); path.pop(); }
+      })(0, []);
+      return { inp: 'arr = ' + J(a), out: res.length + ' subsets: ' + res.join(' ') };
+    }
+
+    if (pid === 'dynamic-programming') {
+      if (v === 0) {
+        var n = Math.min(10, Math.max(2, Number(actIn.n) || 6)), d = [1, 1];
+        for (i = 2; i <= n; i++) d[i] = d[i - 1] + d[i - 2];
+        return { inp: 'n = ' + n + ' stairs (1 or 2 steps)', out: d[n] + ' ways   (dp = ' + J(d) + ')' };
+      }
+      if (v === 1) {
+        a = A(8); var d2 = [a[0], Math.max(a[0], a[1])];
+        for (i = 2; i < a.length; i++) d2[i] = Math.max(d2[i - 1], d2[i - 2] + a[i]);
+        return { inp: 'houses = ' + J(a), out: 'Max loot = ' + d2[a.length - 1] + '   (dp = ' + J(d2) + ')' };
+      }
+      var coins = A(5).filter(function (x) { return x > 0; }), amt = Math.min(10, Math.max(2, Number(actIn.target) || 7)), d3 = [0];
+      for (i = 1; i <= amt; i++) { d3[i] = Infinity; coins.forEach(function (c) { if (i - c >= 0 && d3[i - c] + 1 < d3[i]) d3[i] = d3[i - c] + 1; }); }
+      return { inp: 'coins = ' + J(coins) + ', amount = ' + amt, out: d3[amt] === Infinity ? '-1  (impossible)' : d3[amt] + ' coins' };
+    }
+
+    return { inp: '', out: '' };
+  }
+
+  function renderIO() {
+    var el = document.getElementById('ioBox'); if (!el) return;
+    try {
+      var io = computeIO(curPid, curVar);
+      el.innerHTML = '<div class="io-in"><b>📥 INPUT</b><code>' + esc(io.inp) + '</code></div><div class="io-out"><b>📤 OUTPUT</b><code>' + esc(io.out) + '</code></div>';
+    } catch (e) { el.innerHTML = ''; }
+  }
+
+  var _bv = window.buildViz;
+  window.buildViz = function () { _bv.apply(this, arguments); renderIO(); };
+  window.__computeIO = computeIO;
+  renderIO();
+})();
+</script>
+<script>
+/* ===== DAY / NIGHT MODE ===== */
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  var b = document.getElementById('themeBtn');
+  if (b) b.textContent = t === 'light' ? '☀️' : '🌙';
+  var m = document.querySelector('meta[name="color-scheme"]');
+  if (!m) { m = document.createElement('meta'); m.name = 'color-scheme'; document.head.appendChild(m); }
+  m.content = t === 'light' ? 'light' : 'dark';
+}
+function toggleTheme() {
+  var t = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+  applyTheme(t);
+  try { localStorage.setItem('dp_theme', t); } catch (e) {}
+  toast(t === 'light' ? '☀️ Day mode' : '🌙 Night mode');
+}
+(function () {
+  var t = 'dark';
+  try { t = localStorage.getItem('dp_theme') || 'dark'; } catch (e) {}
+  applyTheme(t === 'light' ? 'light' : 'dark');
+  document.addEventListener('keydown', function (e) {
+    if (['INPUT','TEXTAREA','SELECT'].indexOf(e.target.tagName) > -1 || e.ctrlKey || e.metaKey) return;
+    if (e.key === 't' || e.key === 'T') toggleTheme();
+  });
+})();
+</script>
+</body>
+</html>
