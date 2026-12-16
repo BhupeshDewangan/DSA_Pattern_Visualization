@@ -2,7 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b14" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-180.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DSA Studio" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>DSA 15 Patterns Mastery Studio (Pro Edition · Python & C++)</title>
   <style>
     :root {
@@ -211,7 +221,148 @@
       .menu-btn { display: inline-flex; }
     }
     @media (max-width: 640px) { .tabs { grid-template-columns: repeat(2, 1fr); } }
+
+    /* =====================================================================
+       MOBILE & TOUCH LAYER — phones (≤860px) get a compact header,
+       a tools bottom-sheet, a thumb-friendly bottom tab bar and sheet modals.
+    ===================================================================== */
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    body { -webkit-tap-highlight-color: transparent; }
+    .shell { min-height: 100dvh; }
+    :focus-visible { outline: 2px solid var(--indigo); outline-offset: 2px; }
+    button:active { transform: scale(.97); }
+    .tools-btn, .tools-head, .tools-back, .tab-ico, .tab-s, .swipe-hint { display: none; }
+    .htitle { min-width: 0; }
+    .mbody { overflow-x: auto; }
+    .mback .mbox { animation: popIn .18s ease; }
+    @keyframes popIn { from { transform: translateY(14px); opacity: .5; } to { transform: none; opacity: 1; } }
+    @keyframes sheetUp { from { transform: translateY(60px); opacity: .4; } to { transform: none; opacity: 1; } }
+
+    @media (max-width: 1024px) {
+      .sidebar { width: min(86vw, 320px); height: 100vh; height: 100dvh; box-shadow: 0 0 40px rgba(0,0,0,.5);
+        padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+      .nbtn { padding: 11px 12px; font-size: 13.5px; margin-bottom: 3px; }
+      .sinput { font-size: 16px; padding: 10px 12px; }
+      .menu-btn { min-height: 40px; min-width: 40px; align-items: center; justify-content: center; }
+    }
+
+    @media (max-width: 860px) {
+      /* Compact header */
+      .topbar { flex-wrap: nowrap; padding: 8px 12px; padding-top: calc(8px + env(safe-area-inset-top)); gap: 8px; }
+      .topbar { background: var(--bg); }
+      body.tools-open .topbar { z-index: 70; }
+      .topbar > .grp:first-child { flex: 1; min-width: 0; flex-wrap: nowrap; gap: 10px; }
+      .menu-lbl { display: none; }
+      .menu-btn { font-size: 18px; padding: 6px 10px; }
+      .htitle .grp { flex-wrap: nowrap; min-width: 0; }
+      #hTitle, #hCat { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+      #hTitle { font-size: 15px !important; }
+      .tools-btn { display: inline-flex; position: relative; align-items: center; justify-content: center; min-width: 42px; min-height: 40px;
+        font-size: 18px; background: var(--panel); border: 1px solid var(--bstrong); border-radius: 10px; flex-shrink: 0; }
+      .tools-btn .bcount { position: absolute; top: -6px; right: -6px; }
+
+      /* Tools bottom-sheet */
+      .tools-back { display: block; position: fixed; inset: 0; z-index: 65; background: rgba(2,6,23,.6); opacity: 0; pointer-events: none; transition: opacity .2s; }
+      .tools-back.open { opacity: 1; pointer-events: auto; }
+      html[data-theme="light"] .tools-back { background: rgba(15,23,42,.4); }
+      .tools { position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+        background: var(--panel); border-top: 1px solid var(--bstrong); border-radius: 20px 20px 0 0;
+        padding: 10px 16px calc(18px + env(safe-area-inset-bottom)); max-height: 85vh; max-height: 85dvh; overflow-y: auto;
+        transform: translateY(105%); visibility: hidden; transition: transform .25s ease, visibility 0s .25s; box-shadow: 0 -20px 50px rgba(0,0,0,.45); }
+      .tools.open { transform: none; visibility: visible; transition: transform .25s ease; }
+      .tools::before { content: ""; grid-column: 1 / -1; justify-self: center; width: 40px; height: 4px; border-radius: 99px; background: var(--bstrong); }
+      .tools-head { display: flex; grid-column: 1 / -1; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 800; }
+      .tools > .pill { justify-content: flex-start; padding: 12px 14px; font-size: 13.5px; border-radius: 12px; min-height: 50px; text-align: left; }
+      .tools > .pill.pill-e { grid-column: 1 / -1; }
+      .tools > .pill[title="JSON Backup"]::after { content: "Backup / Restore"; }
+      .tools > .theme-btn::after { content: "Day / Night"; font-size: 13.5px; }
+      .tools > .lsw { grid-column: 1 / -1; display: flex; }
+      .tools > .lsw .lopt { flex: 1; padding: 11px; font-size: 13.5px; }
+      .tools > .pomo { justify-content: space-between; padding: 8px 12px; font-size: 15px; border-radius: 12px; min-height: 50px; }
+      .tools > .pomo #pomoBtn { padding: 8px 12px !important; font-size: 13px !important; }
+      .tools > .pomo button:last-child { font-size: 18px !important; padding: 4px 6px; }
+      .tools > .streak { justify-content: center; font-size: 15px; border-radius: 12px; min-height: 50px; }
+
+      /* Bottom tab bar (thumb zone) */
+      .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; grid-template-columns: repeat(4, 1fr); gap: 4px;
+        border-radius: 0; border: none; border-top: 1px solid var(--bstrong); padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+        box-shadow: 0 -8px 24px rgba(0,0,0,.35); }
+      .tbtn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 6px 2px; min-height: 54px; font-size: 11px; border-radius: 12px; }
+      .tab-ico { display: block; font-size: 20px; line-height: 1; }
+      .tab-l { display: none; }
+      .tab-s { display: block; }
+      .tabs .tbtn.active { background: var(--indigo-s); color: #c7d2fe; box-shadow: inset 0 0 0 1px rgba(99,102,241,.45); }
+      html[data-theme="light"] .tabs .tbtn.active { color: #4338ca; }
+      html[data-theme="light"] .tabs { box-shadow: 0 -4px 16px rgba(15,23,42,.08); }
+
+      /* Workspace spacing (room for bottom bar) */
+      .ws { padding: 12px 12px calc(86px + env(safe-area-inset-bottom)); gap: 12px; }
+      .card { padding: 13px; }
+      .banner { padding: 10px 12px; }
+      .split { gap: 12px; }
+      .toast { left: 16px; right: 16px; bottom: calc(82px + env(safe-area-inset-bottom)); text-align: center; font-size: 13px; }
+
+      /* Touch-friendly controls (≥40px) & no iOS zoom on inputs (16px) */
+      .btns, .btnp, .btne { min-height: 42px; padding: 9px 14px; font-size: 13px; border-radius: 10px; }
+      .finput, .vsel, .narea, .binput, textarea { font-size: 16px; }
+      .vsel { width: 100%; min-height: 44px; }
+      .vsel ~ *, #vSel { flex: 1 1 100%; }
+      #ciWrap { width: 100%; }
+      #ciWrap .finput { flex: 1 1 100%; width: 100% !important; min-height: 42px; }
+      .ci-actions { width: 100%; }
+      .ci-actions > button { flex: 1; }
+      .tchip { min-height: 42px; padding: 8px 12px; font-size: 13px; }
+      .ctrl-btns { display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; gap: 6px; }
+      .ctrl-btns > button { padding: 10px 2px; font-size: 13px; min-height: 46px; }
+      .ctrl-spd { width: 100%; flex-wrap: nowrap; }
+      #spdSlider { flex: 1; width: auto !important; }
+      input[type=range] { min-height: 28px; }
+      .stage { min-height: 200px; padding: 12px; touch-action: pan-y; }
+      .swipe-hint { display: block; text-align: center; font-size: 11px; color: var(--muted); margin-top: 6px; }
+      .chead { flex-wrap: wrap; }
+      .cbody { font-size: 11.5px; }
+      #stdCodeWrap { font-size: 12px !important; padding: 12px !important; }
+      .tbl th, .tbl td { padding: 8px; }
+      .pcard { padding: 12px; }
+      .lclink { padding: 8px 12px; min-height: 36px; }
+      .bline { padding: 8px; }
+      .hgrid { grid-template-columns: 1fr 1fr; }
+
+      /* Modals become full-width bottom sheets */
+      .mback { align-items: flex-end; padding: env(safe-area-inset-top) 0 0; }
+      .mbox { max-width: 100% !important; max-height: 92vh; max-height: 92dvh; border-radius: 20px 20px 0 0; border-bottom: none; }
+      .mback .mbox { animation: sheetUp .25s ease; }
+      .mbox::before { content: ""; display: block; flex-shrink: 0; width: 40px; height: 4px; border-radius: 99px; background: var(--bstrong); margin: 8px auto 0; }
+      .mhead { flex-wrap: wrap; padding: 10px 14px 12px; }
+      .mhead h2 { font-size: 15px !important; }
+      .mbody { padding: 14px 14px calc(20px + env(safe-area-inset-bottom)); }
+    }
+
+    @media (max-width: 420px) {
+      .abox { width: 38px; height: 38px; font-size: 13px; border-radius: 9px; }
+      .arow { gap: 6px; }
+      .hgrid { grid-template-columns: 1fr; }
+      .tools > .pill { font-size: 13px; padding: 11px 12px; }
+      .ctrl-btns > button { font-size: 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
   </style>
+  <!-- Boot guard: keep the app hidden until every script has finished setting it up (stops the reload flash) -->
+  <style>
+    html.booting .shell, html.booting #toast { visibility: hidden; }
+    html.booting body::after { content: "Loading…"; position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+      font: 600 13px system-ui, sans-serif; letter-spacing: .06em; color: #64748b; }
+  </style>
+  <script>
+    (function () {
+      var d = document.documentElement; d.classList.add('booting');
+      try { var t = localStorage.getItem('dp_theme'); if (t === 'light' || t === 'dark') d.setAttribute('data-theme', t); } catch (e) {}
+      setTimeout(function () { d.classList.remove('booting'); }, 4000); /* failsafe if a script errors */
+      if (/^https?:$/.test(location.protocol)) { var m = document.createElement('link'); m.rel = 'manifest'; m.href = 'manifest.webmanifest'; document.head.appendChild(m); }
+    })();
+  </script>
 </head>
 <body>
   <div id="toast" class="toast"></div>
@@ -281,13 +432,16 @@
     <div class="main">
       <header class="topbar">
         <div class="grp">
-          <button class="menu-btn" onclick="toggleSidebar(true)">☰ Patterns</button>
-          <div>
+          <button class="menu-btn" onclick="toggleSidebar(true)" aria-label="Open patterns list">☰<span class="menu-lbl"> Patterns</span></button>
+          <div class="htitle">
             <div class="grp" style="gap:6px;"><span id="hNum" class="tag">#01</span><span id="hTitle" style="font-size:15px;font-weight:800;">Two Pointers</span></div>
             <div id="hCat" style="font-size:11px;color:var(--muted);">Array & Linear</div>
           </div>
         </div>
-        <div class="tools">
+        <button id="toolsBtn" class="tools-btn" onclick="toggleTools()" aria-expanded="false" aria-label="Open tools">⚙️<span id="toolsBadge" class="bcount" style="display:none;">0</span></button>
+        <div id="toolsBack" class="tools-back" onclick="toggleTools(false)"></div>
+        <div id="toolsSheet" class="tools">
+          <div class="tools-head"><span>🧰 Study Tools</span><button class="btns" onclick="toggleTools(false)" aria-label="Close tools">✕</button></div>
           <div class="lsw" title="Toggle Language (L)">
             <button id="gPy" class="lopt active" onclick="setLang('python')">Python</button>
             <button id="gCpp" class="lopt" onclick="setLang('cpp')">C++</button>
@@ -315,10 +469,10 @@
         </div>
 
         <div class="tabs">
-          <button id="tab-visualizer" class="tbtn active" onclick="switchTab('visualizer')">1. Visualizer Studio</button>
-          <button id="tab-intuition" class="tbtn" onclick="switchTab('intuition')">2. Intuition & Example</button>
-          <button id="tab-code" class="tbtn" onclick="switchTab('code')">3. Code, Blanks & Bug Hunt</button>
-          <button id="tab-practice" class="tbtn" onclick="switchTab('practice')">4. Practice & Notes</button>
+          <button id="tab-visualizer" class="tbtn active" onclick="switchTab('visualizer')"><span class="tab-ico">🎬</span><span class="tab-l">1. Visualizer Studio</span><span class="tab-s">Visualize</span></button>
+          <button id="tab-intuition" class="tbtn" onclick="switchTab('intuition')"><span class="tab-ico">💡</span><span class="tab-l">2. Intuition & Example</span><span class="tab-s">Intuition</span></button>
+          <button id="tab-code" class="tbtn" onclick="switchTab('code')"><span class="tab-ico">💻</span><span class="tab-l">3. Code, Blanks & Bug Hunt</span><span class="tab-s">Code</span></button>
+          <button id="tab-practice" class="tbtn" onclick="switchTab('practice')"><span class="tab-ico">✅</span><span class="tab-l">4. Practice & Notes</span><span class="tab-s">Practice</span></button>
         </div>
 
         <!-- TAB 1: VISUALIZER -->
@@ -333,7 +487,7 @@
             </div>
             <div class="row">
               <div id="ciWrap" class="grp"></div>
-              <div class="grp">
+              <div class="grp ci-actions">
                 <button class="btns" onclick="applyDefault()">Reset Input</button>
                 <button class="btnp" onclick="runCustom()">▶ Apply</button>
               </div>
@@ -352,6 +506,7 @@
                 <span id="stepTag" class="tag">Step 1 / 1</span>
               </div>
               <div id="stage" class="stage"></div>
+              <div class="swipe-hint">👆 Swipe the visual ← → to move steps</div>
               <div id="predBox" class="pbox-q hidden">
                 <div class="row"><span style="font-size:12px;font-weight:800;color:#fcd34d;">🧠 Predict Next Step to Unlock!</span><span id="predFb" style="font-size:12px;font-weight:700;"></span></div>
                 <p id="predQ" style="font-size:12.5px;margin-top:6px;color:#fff;"></p>
@@ -361,13 +516,13 @@
               <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:10px;">
                 <input id="stepSlider" type="range" min="0" max="0" value="0" oninput="jumpStep(this.value)" style="width:100%;accent-color:var(--indigo);" />
                 <div class="row">
-                  <div class="grp">
-                    <button class="btns" onclick="resetViz()">Reset (R)</button>
+                  <div class="grp ctrl-btns">
+                    <button class="btns" onclick="resetViz()">↺ Reset</button>
                     <button class="btns" onclick="stepBack()">← Back</button>
                     <button id="playBtn" class="btnp" onclick="togglePlay()">▶ Play</button>
                     <button class="btns" onclick="stepNext()">Next →</button>
                   </div>
-                  <div class="grp">
+                  <div class="grp ctrl-spd">
                     <span style="font-size:11px;color:var(--muted);">Speed</span>
                     <input id="spdSlider" type="range" min="0.5" max="2.5" step="0.25" value="1" oninput="setSpeed(this.value)" style="width:80px;accent-color:var(--indigo);" />
                     <span id="spdLbl" style="font-family:var(--mono);font-size:12px;font-weight:700;">1.0x</span>
@@ -6073,7 +6228,1161 @@ function toggleTheme() {
 })();
 </script>
 
+<script>
+/* ===== MOBILE UX LAYER: tools sheet, back-button, swipe, backdrop close ===== */
+(function () {
+  var mq = window.matchMedia('(max-width: 860px)');
+  var touchy = window.matchMedia('(max-width: 1024px), (pointer: coarse)');
+  var tools = document.getElementById('toolsSheet'), back = document.getElementById('toolsBack');
+  var sidebar = document.getElementById('sidebar');
 
+  /* --- history: phone Back button closes sheets/modals instead of leaving the page --- */
+  var ignorePop = false;
+  function anyOpen() { return !!(document.querySelector('.mback.open') || tools.classList.contains('open') || sidebar.classList.contains('open')); }
+  function layerOpened() { if (touchy.matches && !(history.state && history.state.dsaUI)) history.pushState({ dsaUI: 1 }, ''); }
+  function layerClosed() { if (!anyOpen() && history.state && history.state.dsaUI) { ignorePop = true; history.back(); } }
+  function closeOne(id) { if (id === 'quizModal' && typeof closeQuiz === 'function') closeQuiz(); else closeModal(id); }
+  window.addEventListener('popstate', function () {
+    if (ignorePop) { ignorePop = false; return; }
+    document.querySelectorAll('.mback.open').forEach(function (m) { closeOne(m.id); });
+    if (tools.classList.contains('open')) toggleTools(false);
+    if (sidebar.classList.contains('open')) toggleSidebar(false);
+  });
+
+  var _open = window.openModal, _close = window.closeModal, _side = window.toggleSidebar;
+  window.openModal = function (id) { _open(id); layerOpened(); };
+  window.closeModal = function (id) { _close(id); layerClosed(); };
+  window.toggleSidebar = function (s) { _side(s); if (s) layerOpened(); else layerClosed(); };
+
+  /* --- tools bottom sheet --- */
+  window.toggleTools = function (s) {
+    if (s === undefined) s = !tools.classList.contains('open');
+    tools.classList.toggle('open', s); back.classList.toggle('open', s);
+    document.body.classList.toggle('tools-open', s);
+    document.getElementById('toolsBtn').setAttribute('aria-expanded', s ? 'true' : 'false');
+    if (s) layerOpened(); else layerClosed();
+  };
+  tools.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b || !mq.matches || !tools.classList.contains('open')) return;
+    if (b.closest('.lsw') || b.closest('.pomo') || b.closest('.tools-head') || b.classList.contains('theme-btn')) return;
+    tools.classList.remove('open'); back.classList.remove('open'); document.body.classList.remove('tools-open');
+  });
+  mq.addEventListener && mq.addEventListener('change', function () { if (!mq.matches && tools.classList.contains('open')) toggleTools(false); });
+
+  /* mirror the revision-due badge onto the tools button */
+  var rb = document.getElementById('revBadge'), tb = document.getElementById('toolsBadge');
+  function syncBadge() { var n = parseInt(rb.textContent, 10) || 0; tb.textContent = n; tb.style.display = n > 0 ? '' : 'none'; }
+  new MutationObserver(syncBadge).observe(rb, { childList: true, characterData: true, subtree: true }); syncBadge();
+
+  /* --- tap outside a modal to close it (not the timed OA, to avoid accidents) --- */
+  document.querySelectorAll('.mback').forEach(function (m) {
+    m.addEventListener('click', function (e) { if (e.target === m && m.id !== 'oaModal') closeOne(m.id); });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var open = document.querySelectorAll('.mback.open');
+    if (open.length) closeOne(open[open.length - 1].id);
+    else if (tools.classList.contains('open')) toggleTools(false);
+    else if (sidebar.classList.contains('open')) toggleSidebar(false);
+  });
+
+  /* --- swipe left/right on the visual to step --- */
+  var st = document.getElementById('stage'), sx = 0, sy = 0, t0 = 0, scrollable = false;
+  st.addEventListener('touchstart', function (e) {
+    if (e.touches.length !== 1) return;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; t0 = Date.now();
+    scrollable = st.scrollWidth > st.clientWidth + 4;
+  }, { passive: true });
+  st.addEventListener('touchend', function (e) {
+    if (scrollable || curTab !== 'visualizer') return;
+    var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5 && Date.now() - t0 < 700) {
+      if (dx < 0) stepNext(); else stepBack();
+      if (navigator.vibrate) try { navigator.vibrate(8); } catch (err) {}
+    }
+  }, { passive: true });
+
+  /* --- browser bar colour follows Day/Night mode --- */
+  var tc = document.querySelector('meta[name="theme-color"]');
+  function syncTc() { tc.content = document.documentElement.getAttribute('data-theme') === 'light' ? '#f1f5f9' : '#070b14'; }
+  new MutationObserver(syncTc).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); syncTc();
+
+  /* --- on phones, jump to top when switching tab or pattern --- */
+  function toTop() { if (mq.matches) window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  var _tab = window.switchTab, _load = window.loadPattern;
+  window.switchTab = function (t) { var same = t === curTab; _tab(t); if (!same) toTop(); };
+  window.loadPattern = function (pid) { var r = _load.apply(this, arguments); toTop(); return r; };
+})();
+</script>
+
+<script>
+/* ===== DAILY-USE LAYER: resume where you left off, prev/next pattern,
+   progress on phones, cleaner practice cards ===== */
+(function () {
+  var css =
+    /* progress: thin line under the header + ring next to the tools button */
+    '.tb-prog{position:absolute;left:0;right:0;bottom:-1px;height:3px;display:none;pointer-events:none;background:rgba(148,163,184,.15)}' +
+    '.tb-prog>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--indigo),var(--emerald));transition:width .4s ease}' +
+    '.prog-ring{display:none}' +
+    '@media(max-width:1024px){.tb-prog{display:block}}' +
+    '@media(max-width:860px){.prog-ring{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:40px;height:40px;padding:0;border-radius:50%;' +
+      'background:conic-gradient(var(--emerald) calc(var(--p,0)*1%),var(--bstrong) 0)}' +
+      '.prog-ring>span{width:32px;height:32px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font:800 10px var(--mono);color:var(--emerald)}}' +
+    /* prev / next pattern */
+    '.pnav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:2px}' +
+    '.pnav button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;min-height:58px;padding:11px 14px;border-radius:12px;' +
+      'background:var(--panel);border:1px solid var(--border);color:inherit;text-align:left}' +
+    '.pnav button:hover{border-color:var(--indigo)}' +
+    '.pnav .pn-next{grid-column:2;align-items:flex-end;text-align:right}' +
+    '.pnav small{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}' +
+    '.pnav b{max-width:100%;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.pnav .pn-num{font-family:var(--mono);color:#a5b4fc;margin-right:4px}' +
+    'html[data-theme="light"] .pnav .pn-num{color:#4338ca}' +
+    /* practice cards */
+    '.pc-title{font-size:14.5px;font-weight:700;line-height:1.35}' +
+    '.pc-title.done{text-decoration:line-through;color:var(--muted)}' +
+    '.pc-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}' +
+    '.pc-meta .diff{display:inline-flex;align-items:center;min-height:28px;padding:2px 10px}' +
+    '.pc-meta .lclink,.pc-meta .pc-hint{min-height:28px;padding:4px 10px;font-size:11.5px}' +
+    '.pc-hint{display:inline-flex;align-items:center;gap:4px;border-radius:8px;font-weight:700;background:var(--indigo-s);border:1px solid rgba(99,102,241,.35);color:#c7d2fe}' +
+    'html[data-theme="light"] .pc-hint{color:#4338ca}' +
+    '.pc-desc{font-size:12.5px;color:var(--muted);margin-top:8px}' +
+    '.pc-solve{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;margin-top:10px;padding:10px 12px;border-radius:10px;' +
+      'border:1px solid var(--bstrong);background:var(--bg);cursor:pointer;font-size:13px;font-weight:700;user-select:none}' +
+    '.pc-solve input{width:20px;height:20px;flex-shrink:0;accent-color:var(--emerald)}' +
+    '.pc-solve.on{background:var(--emerald-s);border-color:rgba(16,185,129,.45);color:#6ee7b7}' +
+    'html[data-theme="light"] .pc-solve.on{color:#047857}' +
+    '.pcard .narea.pc-note{display:block;height:40px;min-height:40px;resize:none;overflow:hidden;transition:height .2s ease}' +
+    '.pcard .narea.pc-note:focus{height:110px;resize:vertical;overflow:auto}' +
+    '@media(max-width:860px){.pc-meta .lclink,.pc-meta .pc-hint,.pc-meta .diff{min-height:36px;padding:6px 12px}}';
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+  var KEY = 'dp_last', TABS = ['visualizer', 'intuition', 'code', 'practice'];
+  function byNum() { return PATTERNS.slice().sort(function (a, b) { return Number(a.num) - Number(b.num); }); }
+  function saveSpot() { SafeStore.set(KEY, { pid: curPid, v: curVar, tab: curTab }); }
+
+  /* ---------- 2. prev / next pattern ---------- */
+  var nav = document.createElement('nav');
+  nav.className = 'pnav'; nav.setAttribute('aria-label', 'Previous and next pattern');
+  document.querySelector('main.ws').appendChild(nav);
+
+  function navBtn(p, cls, label) {
+    return '<button type="button" class="' + cls + '" onclick="loadPattern(\'' + p.id + '\')" aria-label="' + label + ' pattern: ' + esc(p.num + ' ' + p.name) + '">' +
+      '<small>' + (cls === 'pn-prev' ? '← ' + label : label + ' →') + '</small><b><span class="pn-num">' + esc(p.num) + '</span>' + esc(p.name) + '</b></button>';
+  }
+  function neighbours() {
+    var list = byNum(), i = list.findIndex(function (p) { return p.id === curPid; });
+    return { prev: i > 0 ? list[i - 1] : null, next: i >= 0 && i < list.length - 1 ? list[i + 1] : null };
+  }
+  function renderNav() {
+    var n = neighbours();
+    nav.innerHTML = (n.prev ? navBtn(n.prev, 'pn-prev', 'Previous') : '') + (n.next ? navBtn(n.next, 'pn-next', 'Next') : '');
+  }
+
+  /* swipe on the header to change pattern */
+  var bar = document.querySelector('.topbar'), hx = 0, hy = 0, ht = 0;
+  bar.addEventListener('touchstart', function (e) {
+    if (e.touches.length !== 1) return;
+    hx = e.touches[0].clientX; hy = e.touches[0].clientY; ht = Date.now();
+  }, { passive: true });
+  bar.addEventListener('touchend', function (e) {
+    if (document.body.classList.contains('tools-open')) return;
+    var t = e.changedTouches[0], dx = t.clientX - hx, dy = t.clientY - hy;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5 || Date.now() - ht > 700) return;
+    var n = neighbours(), target = dx < 0 ? n.next : n.prev;
+    if (!target) { toast(dx < 0 ? 'This is the last pattern' : 'This is the first pattern'); return; }
+    loadPattern(target.id);
+    if (navigator.vibrate) try { navigator.vibrate(8); } catch (err) {}
+  }, { passive: true });
+
+  /* ---------- 4. progress on phones ---------- */
+  var line = document.createElement('div');
+  line.className = 'tb-prog'; line.setAttribute('aria-hidden', 'true'); line.innerHTML = '<i></i>';
+  bar.appendChild(line);
+  var ring = document.createElement('button');
+  ring.type = 'button'; ring.className = 'prog-ring'; ring.innerHTML = '<span>0%</span>';
+  ring.onclick = function () { openAnalytics(); };
+  bar.insertBefore(ring, document.getElementById('toolsBtn'));
+
+  function syncProg() {
+    var pct = parseInt(document.getElementById('progPct').textContent, 10) || 0;
+    var sub = document.getElementById('progSub').textContent;
+    line.firstChild.style.width = pct + '%';
+    ring.style.setProperty('--p', pct);
+    ring.firstChild.textContent = pct + '%';
+    ring.setAttribute('aria-label', 'Overall mastery ' + pct + '%, ' + sub + '. Open analytics');
+    ring.title = 'Overall Mastery ' + pct + '% · ' + sub;
+  }
+
+  /* ---------- 5. cleaner practice cards ---------- */
+  window.renderPractice = function (p) {
+    document.getElementById('pracList').innerHTML = p.probs.map(function (pr) {
+      var done = !!solved[pr.id], nt = notes[pr.id] || '', id = esc(pr.id);
+      return '<div class="pcard">' +
+        '<div class="pc-title' + (done ? ' done' : '') + '">' + esc(pr.t) + '</div>' +
+        '<div class="pc-meta"><span class="diff diff-' + pr.d + '">' + pr.d + '</span>' +
+          '<a class="lclink" href="https://leetcode.com/problems/' + pr.slug + '/" target="_blank" rel="noopener noreferrer">LeetCode ↗</a>' +
+          '<button type="button" class="pc-hint" aria-expanded="false" aria-controls="h-' + id + '" onclick="var h=document.getElementById(\'h-' + id + '\');h.classList.toggle(\'hidden\');this.setAttribute(\'aria-expanded\',!h.classList.contains(\'hidden\'))">💡 Hint</button></div>' +
+        (pr.s ? '<p class="pc-desc">' + esc(pr.s) + '</p>' : '') +
+        '<div id="h-' + id + '" class="exp hidden" style="margin-top:8px;">💡 ' + esc(pr.h) + '</div>' +
+        '<label class="pc-solve' + (done ? ' on' : '') + '"><input type="checkbox" ' + (done ? 'checked' : '') + ' onchange="togSolved(\'' + id + '\')" />' +
+          '<span>' + (done ? '✓ Solved — in 1-3-7 revision' : 'Mark as Solved') + '</span></label>' +
+        '<textarea class="narea pc-note" rows="1" aria-label="Personal mistake note for ' + esc(pr.t) + '" placeholder="📝 Mistake note (tap to write, auto-saved)" oninput="saveNote(\'' + id + '\',this.value)">' + esc(nt) + '</textarea>' +
+      '</div>';
+    }).join('');
+  };
+
+  /* ---------- wrap core functions ---------- */
+  var _load = window.loadPattern, _sv = window.selectVariant, _tab = window.switchTab, _up = window.updateProg;
+  window.loadPattern = function () { var r = _load.apply(this, arguments); renderNav(); saveSpot(); return r; };
+  window.selectVariant = function () { var r = _sv.apply(this, arguments); saveSpot(); return r; };
+  window.switchTab = function () { var r = _tab.apply(this, arguments); saveSpot(); return r; };
+  window.updateProg = function () { var r = _up.apply(this, arguments); syncProg(); return r; };
+
+  /* ---------- 1. resume where you left off ---------- */
+  var last = SafeStore.get(KEY, null);
+  var lp = last && PATTERNS.find(function (p) { return p.id === last.pid; });
+  if (lp) {
+    loadPattern(lp.id);
+    var v = Number(last.v) || 0;
+    if (v > 0 && v < lp.variants.length) { document.getElementById('vSel').value = v; selectVariant(v); }
+  } else {
+    renderPractice(PATTERNS.find(function (p) { return p.id === curPid; }));
+    renderNav();
+  }
+  if (last && TABS.indexOf(last.tab) > -1 && last.tab !== curTab) switchTab(last.tab);
+  updateProg();
+})();
+</script>
+
+<script>
+/* ===== LAPTOP LAYER: tools dropdown, keyboard shortcuts, syntax highlighting,
+   sticky live code, 2-column practice grid ===== */
+(function () {
+  var css =
+    /* tools dropdown (laptop / desktop only) */
+    '.tm-wrap{position:relative;display:none}' +
+    '.tm-btn .tm-pomo{font-family:var(--mono);font-size:11px;color:var(--emerald)}' +
+    '.tm-btn .tm-caret{font-size:10px;opacity:.7;transition:transform .15s}' +
+    '.tm-btn[aria-expanded="true"] .tm-caret{transform:rotate(180deg)}' +
+    '.tmenu{position:absolute;right:0;top:calc(100% + 8px);z-index:80;width:260px;display:flex;flex-direction:column;gap:4px;padding:8px;' +
+      'background:var(--panel);border:1px solid var(--bstrong);border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.45)}' +
+    '.tmenu[hidden]{display:none}' +
+    'html[data-theme="light"] .tmenu{box-shadow:0 14px 34px rgba(15,23,42,.16)}' +
+    '.tmenu > .pill{width:100%;justify-content:flex-start;padding:9px 12px;font-size:13px;border-radius:9px}' +
+    '.tmenu > .pill[title="JSON Backup"]::after{content:"Backup / Restore"}' +
+    '.tmenu > .theme-btn::after{content:"Day / Night";font-size:13px;order:1}.tmenu > .theme-btn .kb{order:2}' +
+    '.tmenu > .pomo{justify-content:space-between;padding:7px 12px;font-size:13px}' +
+    '.kb{display:none}' +
+    '.tmenu .kb{display:inline-block;margin-left:auto;padding:1px 6px;border-radius:5px;border:1px solid var(--bstrong);background:var(--bg);' +
+      'font:700 10.5px var(--mono);color:var(--muted)}' +
+    '.tm-keys{display:none}' +
+    '.tmenu > .tm-keys{display:inline-flex}' +
+    '.tm-sep{height:1px;background:var(--border);margin:4px 2px}' +
+    '@media(min-width:861px){.tm-wrap{display:block}}' +
+    /* keyboard help */
+    '.keys-tbl{width:100%;border-collapse:collapse;font-size:13px}' +
+    '.keys-tbl td{padding:7px 4px;border-bottom:1px solid var(--border)}' +
+    '.keys-tbl td:first-child{width:130px;white-space:nowrap}' +
+    '.keys-tbl kbd{display:inline-block;min-width:24px;text-align:center;padding:2px 7px;margin-right:3px;border-radius:6px;border:1px solid var(--bstrong);' +
+      'border-bottom-width:2px;background:var(--bg);font:700 12px var(--mono)}' +
+    '.keys-h{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#a5b4fc;margin:14px 0 4px}' +
+    'html[data-theme="light"] .keys-h{color:#4338ca}' +
+    /* syntax highlighting */
+    '.hk{color:#c4b5fd}.ht{color:#7dd3fc}.hb{color:#67e8f9}.hf{color:#93c5fd}.hn{color:#fdba74}.hs{color:#86efac}.hc{color:#64748b;font-style:italic}.hp{color:#f9a8d4}' +
+    '#liveCode .cline:not(.active) [class^="h"]{opacity:.78}' +
+    'html[data-theme="light"] .hk{color:#7c3aed}html[data-theme="light"] .ht{color:#0369a1}html[data-theme="light"] .hb{color:#0e7490}' +
+    'html[data-theme="light"] .hf{color:#1d4ed8}html[data-theme="light"] .hn{color:#c2410c}html[data-theme="light"] .hs{color:#15803d}' +
+    'html[data-theme="light"] .hc{color:#64748b}html[data-theme="light"] .hp{color:#be185d}' +
+    /* sticky live-code column (2-column visualizer only) */
+    '@media(min-width:1101px){.code-col{position:sticky;top:calc(var(--tbh,64px) + 12px);align-self:start;' +
+      'max-height:calc(100vh - var(--tbh,64px) - 24px);overflow-y:auto}}' +
+    /* practice grid */
+    '@media(min-width:861px){#pracList{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:12px;align-items:stretch}' +
+      '#pracList .pcard{margin:0;display:flex;flex-direction:column}#pracList .pc-solve{margin-top:auto}' +
+      '#pracList .pc-desc{margin-bottom:10px}}';
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+  var desk = window.matchMedia('(min-width: 861px)');
+  function modalOpen() { return !!document.querySelector('.mback.open'); }
+  function typing(el) { return el && (['INPUT', 'TEXTAREA', 'SELECT'].indexOf(el.tagName) > -1 || el.isContentEditable); }
+
+  /* ---------- 1. Tools dropdown ---------- */
+  var tools = document.getElementById('toolsSheet');
+  var pick = {
+    roadmap: tools.querySelector('.pill[onclick^="openRoadmap"]'),
+    cheat: tools.querySelector('.pill[onclick*="cheatModal"]'),
+    quiz: tools.querySelector('.pill[onclick^="openQuiz"]'),
+    oa: tools.querySelector('.pill[onclick^="openOa"]'),
+    backup: tools.querySelector('.pill[title="JSON Backup"]'),
+    pomo: tools.querySelector('.pomo'),
+    theme: document.getElementById('themeBtn')
+  };
+  var keyOf = { roadmap: 'D', cheat: 'C', quiz: 'Q', oa: 'O', theme: 'T' };
+  Object.keys(keyOf).forEach(function (k) {
+    if (!pick[k]) return;
+    var kb = document.createElement('kbd'); kb.className = 'kb'; kb.textContent = keyOf[k];
+    pick[k].appendChild(kb); pick[k].setAttribute('aria-keyshortcuts', keyOf[k]);
+  });
+  var keysBtn = document.createElement('button');
+  keysBtn.type = 'button'; keysBtn.className = 'pill tm-keys';
+  keysBtn.innerHTML = '⌨️ Keyboard shortcuts<kbd class="kb">?</kbd>';
+  keysBtn.setAttribute('aria-keyshortcuts', 'Shift+/');
+  keysBtn.onclick = function () { closeMenu(); openKeys(); };
+
+  var wrap = document.createElement('div'); wrap.className = 'tm-wrap';
+  wrap.innerHTML = '<button type="button" id="tmBtn" class="pill tm-btn" aria-expanded="false" aria-controls="tmPanel">🧰 Tools <span class="tm-pomo"></span><span class="tm-caret" aria-hidden="true">▾</span></button>' +
+    '<div id="tmPanel" class="tmenu" hidden></div>';
+  tools.insertBefore(wrap, tools.querySelector('.streak'));
+  var tmBtn = wrap.querySelector('#tmBtn'), panel = wrap.querySelector('#tmPanel');
+
+  var order = ['roadmap', 'cheat', 'quiz', 'oa', 'backup', 'pomo', 'theme'], marks = {};
+  order.forEach(function (k) { if (pick[k]) { marks[k] = document.createComment('tm-' + k); pick[k].parentNode.insertBefore(marks[k], pick[k]); } });
+  function placeTools() {
+    if (desk.matches) {
+      order.forEach(function (k) { if (pick[k]) panel.appendChild(pick[k]); });
+      var sep = document.createElement('div'); sep.className = 'tm-sep'; panel.appendChild(sep);
+      panel.appendChild(keysBtn);
+    } else {
+      closeMenu();
+      order.forEach(function (k) { if (pick[k]) marks[k].parentNode.insertBefore(pick[k], marks[k].nextSibling); });
+      panel.innerHTML = '';
+    }
+  }
+  function focusables() { return Array.prototype.slice.call(panel.querySelectorAll('button')); }
+  function openMenu() { panel.hidden = false; tmBtn.setAttribute('aria-expanded', 'true'); var f = focusables()[0]; if (f) f.focus(); }
+  function closeMenu(refocus) { if (panel.hidden) return; panel.hidden = true; tmBtn.setAttribute('aria-expanded', 'false'); if (refocus) tmBtn.focus(); }
+  tmBtn.addEventListener('click', function () { panel.hidden ? openMenu() : closeMenu(); });
+  panel.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (b && !b.closest('.pomo') && !b.classList.contains('theme-btn')) closeMenu();
+  });
+  panel.addEventListener('keydown', function (e) {
+    var list = focusables(), i = list.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); e.stopPropagation(); list[(i + 1) % list.length].focus(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); list[(i - 1 + list.length) % list.length].focus(); }
+    else if (e.key === 'Escape') { e.stopPropagation(); closeMenu(true); }
+    else if (e.key === 'Tab' && ((e.shiftKey && i === 0) || (!e.shiftKey && i === list.length - 1))) closeMenu();
+  });
+  document.addEventListener('click', function (e) { if (!wrap.contains(e.target)) closeMenu(); });
+  desk.addEventListener && desk.addEventListener('change', placeTools);
+  placeTools();
+
+  /* running Pomodoro stays visible on the Tools button */
+  var pomoOut = tmBtn.querySelector('.tm-pomo'), pomoTxt = document.getElementById('pomoTxt');
+  function syncPomo() { pomoOut.textContent = (typeof pomoRun !== 'undefined' && pomoRun) ? '⏱ ' + pomoTxt.textContent : ''; }
+  new MutationObserver(syncPomo).observe(pomoTxt, { childList: true, characterData: true, subtree: true });
+  var _tp = window.togglePomo, _rp = window.resetPomo;
+  window.togglePomo = function () { var r = _tp.apply(this, arguments); syncPomo(); return r; };
+  window.resetPomo = function () { var r = _rp.apply(this, arguments); syncPomo(); return r; };
+
+  /* ---------- 2. Keyboard shortcuts ---------- */
+  var keys = document.createElement('div');
+  keys.id = 'keysModal'; keys.className = 'mback';
+  var K = function () { return Array.prototype.map.call(arguments, function (k) { return '<kbd>' + k + '</kbd>'; }).join(''); };
+  var row = function (k, t) { return '<tr><td>' + k + '</td><td>' + t + '</td></tr>'; };
+  keys.innerHTML = '<div class="mbox" style="max-width:560px;" role="dialog" aria-modal="true" aria-labelledby="keysTitle">' +
+    '<div class="mhead"><div><h2 id="keysTitle" style="font-size:16px;">⌨️ Keyboard Shortcuts</h2><p style="font-size:12px;color:var(--muted);">Work without the mouse</p></div>' +
+    '<button class="btns" onclick="closeModal(\'keysModal\')" aria-label="Close">✕</button></div><div class="mbody">' +
+    '<div class="keys-h">Visualizer</div><table class="keys-tbl">' +
+      row(K('Space'), 'Play / Pause') + row(K('←', '→'), 'Previous / next step') + row(K('R'), 'Reset steps') + '</table>' +
+    '<div class="keys-h">Move around</div><table class="keys-tbl">' +
+      row(K('1', '2', '3', '4'), 'Visualizer · Intuition · Code · Practice') + row(K('[', ']'), 'Previous / next pattern') +
+      row(K('/'), 'Search patterns (Enter opens the first match)') + '</table>' +
+    '<div class="keys-h">Tools</div><table class="keys-tbl">' +
+      row(K('Q'), 'Quiz (30s)') + row(K('O'), 'Blind OA') + row(K('A'), 'Analytics & revision') + row(K('C'), 'Cheat sheet') +
+      row(K('D'), 'Day-wise roadmap') + row(K('P'), 'Start / pause Pomodoro') + row(K('L'), 'Python ↔ C++') + row(K('T'), 'Day / Night mode') +
+      row(K('?'), 'This list') + row(K('Esc'), 'Close popup / menu') + '</table>' +
+    '</div></div>';
+  document.body.appendChild(keys);
+  keys.addEventListener('click', function (e) { if (e.target === keys) closeModal('keysModal'); });
+  function openKeys() { openModal('keysModal'); setTimeout(function () { var b = keys.querySelector('.mhead button'); if (b) b.focus(); }, 30); }
+
+  function patternStep(dir) {
+    var list = PATTERNS.slice().sort(function (a, b) { return Number(a.num) - Number(b.num); });
+    var i = list.findIndex(function (p) { return p.id === curPid; }), t = list[i + dir];
+    if (t) loadPattern(t.id); else toast(dir > 0 ? 'This is the last pattern' : 'This is the first pattern');
+  }
+  var TABS = ['visualizer', 'intuition', 'code', 'practice'];
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || typing(e.target)) return;
+    var k = e.key;
+    if (k === '?') { e.preventDefault(); if (keys.classList.contains('open')) closeModal('keysModal'); else { closeMenu(); openKeys(); } return; }
+    if (modalOpen() || !panel.hidden || document.body.classList.contains('tools-open')) return;
+    var low = k.length === 1 ? k.toLowerCase() : k;
+    if (k >= '1' && k <= '4') switchTab(TABS[Number(k) - 1]);
+    else if (k === '[') patternStep(-1);
+    else if (k === ']') patternStep(1);
+    else if (k === '/') {
+      e.preventDefault();
+      if (window.matchMedia('(max-width: 1024px)').matches) toggleSidebar(true);
+      var s = document.getElementById('pSearch'); s.focus(); s.select();
+    }
+    else if (low === 'q') openQuiz();
+    else if (low === 'o') openOa();
+    else if (low === 'a') openAnalytics();
+    else if (low === 'c') openModal('cheatModal');
+    else if (low === 'd') openRoadmap();
+    else if (low === 'p') togglePomo();
+  });
+  /* search box: Enter opens the first match, Esc leaves the box */
+  document.getElementById('pSearch').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { var b = document.querySelector('#sList .nbtn'); if (b) { b.click(); this.value = ''; renderSidebar(); this.blur(); } }
+    else if (e.key === 'Escape') { this.blur(); }
+  });
+  /* hover hints */
+  TABS.forEach(function (t, i) {
+    var b = document.getElementById('tab-' + t);
+    if (b) { b.title = (b.querySelector('.tab-l') || b).textContent.replace(/^\d+\.\s*/, '') + ' (' + (i + 1) + ')'; b.setAttribute('aria-keyshortcuts', String(i + 1)); }
+  });
+  var an = tools.querySelector('.pill-e'); if (an) { an.title = 'Analytics & revision (A)'; an.setAttribute('aria-keyshortcuts', 'A'); }
+  var lsw = tools.querySelector('.lsw'); if (lsw) lsw.title = 'Python ↔ C++ (L)';
+  var srch = document.getElementById('pSearch'); srch.setAttribute('aria-keyshortcuts', '/'); srch.title = 'Search patterns (/)';
+  tmBtn.title = 'Study tools · press ? for keyboard shortcuts';
+
+  /* ---------- 4. Syntax highlighting ---------- */
+  function words(s) { var o = {}; s.split(' ').forEach(function (w) { o[w] = 1; }); return o; }
+  var PY = {
+    kw: words('and as assert break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield'),
+    lit: words('True False None self'),
+    bi: words('len range min max sum sorted enumerate zip abs print list dict set tuple int str float bool map filter any all reversed heapq heappush heappop heapify deque defaultdict Counter collections append pop popleft appendleft extend get keys values items add remove discard bisect_left bisect_right inf float')
+  };
+  var CP = {
+    kw: words('auto break case catch class const continue default delete do else enum for friend if inline namespace new operator private protected public return sizeof static struct switch template this throw try typedef typename using virtual while'),
+    lit: words('true false nullptr NULL INT_MAX INT_MIN LLONG_MAX LLONG_MIN'),
+    ty: words('int long short char bool double float void unsigned signed size_t string vector pair map set unordered_map unordered_set queue stack priority_queue deque greater less list array multiset ListNode TreeNode Node'),
+    bi: words('push_back pop_back push pop top front back begin end size empty insert erase find count sort reverse max min swap make_pair emplace emplace_back first second abs accumulate lower_bound upper_bound std cout endl to_string')
+  };
+  var TOK = /(\/\/.*$|#.*$)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)|([^\sA-Za-z_\d"'#\/]+|\/)|(\s+)/g;
+  function e(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function sp(cls, s) { return '<span class="' + cls + '">' + e(s) + '</span>'; }
+  function hl(line, lang) {
+    var L = lang === 'cpp' ? CP : PY, out = '', m, last = 0;
+    TOK.lastIndex = 0;
+    while ((m = TOK.exec(line)) !== null) {
+      if (m.index > last) out += e(line.slice(last, m.index));
+      last = TOK.lastIndex;
+      if (m[1]) {
+        var isCom = lang === 'cpp' ? m[1].charAt(0) === '/' : m[1].charAt(0) === '#';
+        if (isCom) out += sp('hc', m[1]);
+        else if (lang === 'cpp' && m[1].charAt(0) === '#') out += sp('hp', m[1]);
+        else { out += e(m[1].charAt(0)); last = m.index + 1; TOK.lastIndex = last; }
+      }
+      else if (m[2]) out += sp('hs', m[2]);
+      else if (m[3]) out += sp('hn', m[3]);
+      else if (m[4]) {
+        var w = m[4], call = /^\s*\(/.test(line.slice(TOK.lastIndex));
+        if (L.kw[w]) out += sp('hk', w);
+        else if (L.lit[w]) out += sp('hn', w);
+        else if (L.ty && L.ty[w]) out += sp('ht', w);
+        else if (L.bi[w]) out += sp('hb', w);
+        else if (call || line.slice(m.index - 4, m.index) === 'def ') out += sp('hf', w);
+        else out += e(w);
+      }
+      else out += e(m[0]);
+      if (m[0] === '') TOK.lastIndex++;
+    }
+    if (last < line.length) out += e(line.slice(last));
+    return out;
+  }
+  function hlLines(sel) {
+    document.querySelectorAll(sel).forEach(function (el) {
+      if (el.getAttribute('data-hl') === gLang + el.textContent.length) return;
+      el.innerHTML = hl(el.textContent, gLang);
+      el.setAttribute('data-hl', gLang + el.textContent.length);
+    });
+  }
+  function hlStd() {
+    var c = document.getElementById('stdCode');
+    if (c) c.innerHTML = c.textContent.split('\n').map(function (l) { return hl(l, gLang); }).join('\n');
+    hlLines('#bugCode .bline > span:last-child');
+  }
+  var _rs = window.renderStep, _rc = window.renderCodeTab;
+  window.renderStep = function () { var r = _rs.apply(this, arguments); hlLines('#liveCode .cline > span:last-child'); return r; };
+  window.renderCodeTab = function () { var r = _rc.apply(this, arguments); hlStd(); return r; };
+
+  /* ---------- 5. Sticky live-code column ---------- */
+  var codeCol = document.getElementById('liveCode').closest('.split > div');
+  if (codeCol) codeCol.classList.add('code-col');
+  var bar = document.querySelector('.topbar');
+  function syncTbh() { document.documentElement.style.setProperty('--tbh', bar.offsetHeight + 'px'); }
+  if (window.ResizeObserver) new ResizeObserver(syncTbh).observe(bar); syncTbh();
+
+  /* Day/Night rewrites the theme button text: put its key hint back */
+  var _at = window.applyTheme;
+  window.applyTheme = function () {
+    var r = _at.apply(this, arguments), tb = document.getElementById('themeBtn');
+    if (tb && !tb.querySelector('.kb')) { var kb = document.createElement('kbd'); kb.className = 'kb'; kb.textContent = 'T'; tb.appendChild(kb); }
+    return r;
+  };
+
+  /* first paint with the new renderers */
+  renderStep(); renderCodeTab();
+
+  /* everything is in place: show the app (two frames so layout settles first) */
+  requestAnimationFrame(function () { requestAnimationFrame(function () { document.documentElement.classList.remove('booting'); }); });
+})();
+</script>
+
+<script>
+/* ===== PHONE LAYER 2: current-line strip, "Today" card, collapsible analogy ===== */
+(function () {
+  var css =
+    /* current code line under the visual (single-column layouts) */
+    '.cur-line{display:none}' +
+    '@media(max-width:1100px){.cur-line{display:flex;align-items:center;gap:8px;width:100%;margin-top:8px;padding:8px 10px;border-radius:9px;' +
+      'background:var(--code);border:1px solid rgba(99,102,241,.4);border-left:3px solid var(--indigo);color:inherit;text-align:left;' +
+      'font:12px/1.5 var(--mono);min-height:38px}}' +
+    '.cur-line[hidden]{display:none}' +
+    '.cur-line .cl-n{flex-shrink:0;color:var(--muted);font-weight:700}' +
+    '.cur-line .cl-c{flex:1;min-width:0;white-space:pre;overflow:hidden;text-overflow:ellipsis;font-weight:700;color:#fff}' +
+    'html[data-theme="light"] .cur-line .cl-c{color:#0f172a}' +
+    '.cur-line .cl-go{flex-shrink:0;font:700 10.5px var(--sans);color:var(--muted)}' +
+    /* Today card */
+    '.today{background:var(--panel);border:1px solid var(--border);border-radius:12px;overflow:hidden}' +
+    '.today-h{display:flex;align-items:center;gap:8px;width:100%;padding:11px 14px;color:inherit;text-align:left;font-size:13px;font-weight:800}' +
+    '.today-h .td-sum{flex:1;min-width:0;font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.today-h .td-car{font-size:11px;color:var(--muted);transition:transform .15s}' +
+    '.today-h[aria-expanded="false"] .td-car{transform:rotate(-90deg)}' +
+    '.today-b{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:stretch;padding:0 14px 14px}' +
+    '.today-b[hidden]{display:none}' +
+    '.td-box{min-width:0;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--border);font-size:12.5px}' +
+    '.td-box small{display:block;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}' +
+    '.td-rev small{color:#6ee7b7}.td-day small{color:#a5b4fc}' +
+    'html[data-theme="light"] .td-rev small{color:#047857}html[data-theme="light"] .td-day small{color:#4338ca}' +
+    '.td-box b{display:block;font-size:13px;line-height:1.35}' +
+    '.td-box p{margin-top:3px;font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+    '.td-done{margin-top:8px;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;cursor:pointer}' +
+    '.td-done input{width:18px;height:18px;accent-color:var(--emerald)}' +
+    '.td-start{min-width:120px;font-size:13px;border-radius:10px;padding:10px 16px}' +
+    '@media(max-width:860px){.today-b{grid-template-columns:1fr 1fr}.td-start{grid-column:1/-1;min-height:46px}.td-done{min-height:32px}}' +
+    '@media(max-width:860px){.today-h{padding:10px 12px}.today-b{gap:8px;padding:0 12px 12px}.td-box{padding:9px 10px}.td-box b{font-size:12.5px}.td-rev p{display:none}}' +
+    /* solid header: content no longer shows through while scrolling */
+    'html .topbar,html[data-theme="light"] .topbar{background:var(--bg)}' +
+    /* collapsible analogy (phones) */
+    '.an-tog{display:none}' +
+    '@media(max-width:860px){.banner{position:relative;cursor:pointer}' +
+      '.an-tog{display:flex;align-items:center;justify-content:center;position:absolute;right:6px;top:6px;width:34px;height:34px;border-radius:8px;' +
+        'color:var(--muted);font-size:12px}' +
+      '.banner > div:last-of-type{padding-right:30px;min-width:0}' +
+      '.banner.an-closed{padding:8px 12px;align-items:center}' +
+      '.banner.an-closed #aIcon{width:28px !important;height:28px !important;font-size:15px !important;border-radius:8px !important}' +
+      '.banner.an-closed #aText{margin-top:0 !important;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}' +
+      '.banner.an-closed .an-lbl{display:none}' +
+      '.banner .an-tog span{transition:transform .15s}.banner:not(.an-closed) .an-tog span{transform:rotate(180deg)}}';
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+  /* ---------- 1. current line strip under the visual ---------- */
+  var stage = document.getElementById('stage');
+  var strip = document.createElement('button');
+  strip.type = 'button'; strip.className = 'cur-line'; strip.hidden = true;
+  strip.innerHTML = '<span class="cl-n"></span><span class="cl-c"></span><span class="cl-go" aria-hidden="true">Code ↓</span>';
+  stage.parentNode.insertBefore(strip, stage.nextSibling);
+  strip.addEventListener('click', function () {
+    var lc = document.getElementById('liveCode');
+    lc.closest('.cpanel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+  function syncStrip() {
+    var act = document.querySelector('#liveCode .cline.active');
+    if (!act) { strip.hidden = true; return; }
+    var num = act.querySelector('.lnum'), code = act.querySelector('.lnum ~ span');
+    if (!code) { strip.hidden = true; return; }
+    var c = code.cloneNode(true), f = c.firstChild;
+    if (f && f.nodeType === 3) f.nodeValue = f.nodeValue.replace(/^\s+/, '');
+    strip.querySelector('.cl-n').textContent = num ? num.textContent : '';
+    var box = strip.querySelector('.cl-c'); box.innerHTML = ''; while (c.firstChild) box.appendChild(c.firstChild);
+    strip.setAttribute('aria-label', 'Current code line ' + (num ? num.textContent : '') + ': ' + code.textContent.trim() + '. Show full code');
+    strip.hidden = false;
+  }
+  var _rs = window.renderStep;
+  window.renderStep = function () { var r = _rs.apply(this, arguments); syncStrip(); return r; };
+
+  /* ---------- 2. "Today" card ---------- */
+  var TKEY = 'dp_todayOpen';
+  var card = document.createElement('section');
+  card.className = 'today'; card.setAttribute('aria-label', "Today's plan");
+  card.innerHTML = '<button type="button" class="today-h" aria-expanded="true" aria-controls="todayBody">📅 Today <span class="td-sum"></span><span class="td-car" aria-hidden="true">▾</span></button>' +
+    '<div id="todayBody" class="today-b"></div>';
+  var ws = document.querySelector('main.ws');
+  ws.insertBefore(card, ws.firstChild);
+  var head = card.querySelector('.today-h'), body = card.querySelector('.today-b');
+  function setOpen(o) { head.setAttribute('aria-expanded', o ? 'true' : 'false'); body.hidden = !o; SafeStore.set(TKEY, o); }
+  head.addEventListener('click', function () { setOpen(body.hidden); });
+
+  function todayDay() {
+    var all = [];
+    ROADMAP.forEach(function (w) { w.d.forEach(function (it) { all.push(it); }); });
+    all.sort(function (a, b) { return a.n - b.n; });
+    return { day: all.find(function (it) { return !compDays[it.n]; }) || null, total: all.length };
+  }
+  function renderToday() {
+    var due = getDue(), t = todayDay(), d = t.day;
+    var revHtml = due.length
+      ? '<b>' + due.length + ' revision' + (due.length > 1 ? 's' : '') + ' due</b><p>' + due.slice(0, 3).map(function (x) { return esc(x.pr.t); }).join(' · ') + '</p>'
+      : '<b>All caught up 🎉</b><p>Solve problems to fill the 1-3-7 queue</p>';
+    var dayHtml = d
+      ? '<b>Day ' + d.n + ' · ' + esc(d.g) + '</b>' +
+        '<label class="td-done"><input type="checkbox" onchange="togDay(' + d.n + ')" /> Mark day done</label>'
+      : '<b>Roadmap complete 🏆</b><p>All ' + t.total + ' days done</p>';
+    var label = due.length ? '🔁 Start revision' : (d ? '▶ Start Day ' + d.n : '⚡ Take a quiz');
+    body.innerHTML = '<div class="td-box td-rev"><small>🔁 Revisions</small>' + revHtml + '</div>' +
+      '<div class="td-box td-day"><small>🗓️ Roadmap</small>' + dayHtml + '</div>' +
+      '<button type="button" class="btnp td-start">' + label + '</button>';
+    body.querySelector('.td-start').onclick = function () {
+      if (due.length) openAnalytics();
+      else if (d) { loadPattern(d.p); switchTab('visualizer'); toast('Day ' + d.n + ': ' + d.g); }
+      else openQuiz();
+    };
+    card.querySelector('.td-sum').textContent = (due.length ? due.length + ' due' : 'No revisions') + (d ? ' · Day ' + d.n : ' · Roadmap done');
+  }
+  var _up = window.updateProg, _td = window.togDay;
+  window.updateProg = function () { var r = _up.apply(this, arguments); renderToday(); return r; };
+  window.togDay = function () { var r = _td.apply(this, arguments); renderToday(); return r; };
+  renderToday();
+  setOpen(SafeStore.get(TKEY, true) !== false);
+
+  /* ---------- 3. collapsible analogy on phones ---------- */
+  var SKEY = 'dp_anSeen', seen = SafeStore.get(SKEY, {});
+  var banner = document.querySelector('.banner');
+  var lbl = banner.querySelector('#aText').previousElementSibling; if (lbl) lbl.classList.add('an-lbl');
+  var tog = document.createElement('button');
+  tog.type = 'button'; tog.className = 'an-tog'; tog.innerHTML = '<span aria-hidden="true">▾</span>';
+  banner.appendChild(tog);
+  function setAn(open) {
+    banner.classList.toggle('an-closed', !open);
+    tog.setAttribute('aria-expanded', open ? 'true' : 'false');
+    tog.setAttribute('aria-label', open ? 'Collapse real-life analogy' : 'Expand real-life analogy');
+  }
+  banner.addEventListener('click', function () { setAn(banner.classList.contains('an-closed')); });
+  var _lp = window.loadPattern;
+  window.loadPattern = function (pid) {
+    var r = _lp.apply(this, arguments);
+    setAn(!seen[curPid]);
+    if (!seen[curPid]) { seen[curPid] = 1; SafeStore.set(SKEY, seen); }
+    return r;
+  };
+  setAn(!seen[curPid]); if (!seen[curPid]) { seen[curPid] = 1; SafeStore.set(SKEY, seen); }
+
+  renderStep();
+})();
+</script>
+
+<script>
+/* ===== FINAL LAYER: smarter sidebar (clue search, counts, legend, rail), practice badge,
+   celebrations & feedback, accessibility, command palette, side-by-side view, deep links,
+   tab title, click-a-code-line, analytics dashboard, first-run tour, PWA install ===== */
+(function () {
+  var css =
+    /* sidebar */
+    '.nb-l{display:flex;gap:7px;min-width:0;overflow:hidden;align-items:flex-start}' +
+    '.nb-t{display:flex;flex-direction:column;min-width:0}' +
+    '.nb-t > span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.nhint{font-size:10.5px;font-weight:500;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.nhint mark{background:rgba(245,158,11,.25);color:inherit;border-radius:3px;padding:0 2px}' +
+    '.nbtn.active .nhint{color:#e0e7ff}' +
+    '.nb-r{display:flex;align-items:center;gap:6px;flex-shrink:0}' +
+    '.ncount{font:700 10px var(--mono);color:var(--muted)}.nbtn.active .ncount{color:#e0e7ff}' +
+    '.slegend{display:flex;flex-wrap:wrap;gap:10px;padding:0 14px 8px;font-size:10.5px;color:var(--muted)}' +
+    '.slegend span{display:inline-flex;align-items:center;gap:5px}' +
+    '.nempty{padding:14px 8px;font-size:12px;color:var(--muted)}' +
+    '.side-tog{display:none}' +
+    '@media(min-width:1025px){.side-tog{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;' +
+      'border:1px solid var(--bstrong);color:var(--muted);font-size:14px}.side-tog:hover{color:inherit;border-color:var(--indigo)}' +
+      '.sidebar{transition:width .2s ease}' +
+      'html.side-mini .sidebar{width:68px}' +
+      'html.side-mini .brand{flex-direction:column;gap:8px;padding:12px 8px}' +
+      'html.side-mini .brand-l > div:last-child,html.side-mini .pbox,html.side-mini .s-search,html.side-mini .slegend,' +
+      'html.side-mini .nb-t,html.side-mini .nb-r{display:none}' +
+      'html.side-mini .cat{height:1px;padding:0;margin:8px 6px;background:var(--border);font-size:0}' +
+      'html.side-mini .snav{padding:6px 8px 24px}' +
+      'html.side-mini .nbtn{justify-content:center;padding:9px 0;font-size:17px}' +
+      'html.side-mini .side-tog span{display:inline-block;transform:rotate(180deg)}}' +
+    /* practice tab count */
+    '.tcount{margin-left:6px;padding:1px 6px;border-radius:99px;background:var(--emerald-s);color:#6ee7b7;font:800 10px var(--mono)}' +
+    'html[data-theme="light"] .tcount{color:#047857}' +
+    '@media(max-width:860px){.tbtn{position:relative}.tcount{position:absolute;top:4px;right:8px;margin:0}}' +
+    /* feedback animations */
+    '@keyframes fbPop{0%{transform:scale(.95)}60%{transform:scale(1.03)}100%{transform:none}}' +
+    '@keyframes fbShake{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}' +
+    '.fb-ok{animation:fbPop .35s ease}.fb-bad{animation:fbShake .4s ease}' +
+    'span.fb-ok,span.fb-bad{display:inline-block}' +
+    '.pc-solve.just{animation:fbPop .35s ease}' +
+    '.confetti{position:fixed;inset:0;pointer-events:none;z-index:120;overflow:hidden}' +
+    '.confetti i{position:absolute;top:-12px;width:8px;height:12px;border-radius:2px;animation:cfFall linear forwards}' +
+    '@keyframes cfFall{to{transform:translate3d(var(--dx),110vh,0) rotate(720deg);opacity:.9}}' +
+    /* hover polish */
+    '.pcard,.hcard,.pnav button{transition:transform .15s ease,border-color .15s ease}' +
+    '@media(hover:hover){.pcard:hover{border-color:var(--bstrong)}.hcard:hover{transform:translateY(-2px);border-color:var(--indigo)}' +
+      '.pnav button:hover{transform:translateY(-1px)}#liveCode .cline:not(.active):hover{background:rgba(99,102,241,.1)}}' +
+    '#liveCode .cline{cursor:pointer}' +
+    'html:not([data-theme="light"]) .lnum{color:#64748b}' +
+    /* side-by-side Intuition + Code (wide screens) */
+    '.duo-wrap{display:contents}' +
+    '@media(min-width:1400px){.ws.duo-on .duo-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}' +
+      '.ws.duo-on #panel-intuition.hidden{display:flex !important}.ws.duo-on #panel-code.hidden{display:block !important}' +
+      '.tbtn.co-active{background:var(--indigo-s);color:#c7d2fe}html[data-theme="light"] .tbtn.co-active{color:#4338ca}}' +
+    /* analytics dashboard */
+    '.an-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:18px}' +
+    '.an-stat{padding:12px 14px;border-radius:11px;background:var(--bg);border:1px solid var(--border)}' +
+    '.an-stat small{display:block;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}' +
+    '.an-stat b{display:block;margin-top:4px;font:800 20px var(--mono)}' +
+    '.an-stat span{font-size:11px;color:var(--muted)}' +
+    '@media(min-width:861px){#analyticsModal .mbox{max-width:1200px;height:90vh;max-height:90vh}' +
+      '#analyticsModal .hgrid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}}' +
+    /* command palette */
+    '#cmdModal{align-items:flex-start;padding-top:10vh}' +
+    '#cmdModal .mbox{max-width:620px}' +
+    '.cmd-in{width:100%;padding:14px 16px;border:0;border-bottom:1px solid var(--border);background:transparent;color:inherit;font-size:16px;outline:none}' +
+    '.cmd-list{max-height:min(60vh,460px);overflow-y:auto;padding:6px}' +
+    '.cmd-it{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;cursor:pointer}' +
+    '.cmd-it[aria-selected="true"]{background:var(--indigo-s);box-shadow:inset 0 0 0 1px rgba(99,102,241,.45)}' +
+    '.cmd-ic{width:22px;text-align:center;flex-shrink:0}' +
+    '.cmd-tx{flex:1;min-width:0}.cmd-tx b{display:block;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.cmd-tx span{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.cmd-kind{font:700 10px var(--mono);color:var(--muted);text-transform:uppercase;flex-shrink:0}' +
+    '.cmd-foot{display:flex;gap:14px;padding:8px 14px;border-top:1px solid var(--border);font-size:11px;color:var(--muted)}' +
+    '.cmd-empty{padding:18px;text-align:center;font-size:12.5px;color:var(--muted)}' +
+    '@media(max-width:860px){#cmdModal{align-items:flex-end;padding-top:0}}' +
+    /* tools extras */
+    '@media(min-width:861px){.tools > .m-only{display:none !important}}' +
+    '.inst-hidden{display:none !important}' +
+    /* tour */
+    '.tour{position:fixed;inset:0;z-index:110}' +
+    '.tour-spot{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(2,6,23,.72);transition:all .25s ease;pointer-events:none}' +
+    'html[data-theme="light"] .tour-spot{box-shadow:0 0 0 9999px rgba(15,23,42,.55)}' +
+    '.tour-card{position:fixed;width:min(320px,calc(100vw - 24px));padding:16px;border-radius:14px;background:var(--panel);border:1px solid var(--bstrong);' +
+      'box-shadow:0 20px 50px rgba(0,0,0,.5);transition:top .25s ease,left .25s ease}' +
+    '.tour-card h3{font-size:15px;margin-bottom:6px}.tour-card p{font-size:13px;color:var(--muted);line-height:1.5}' +
+    '.tour-foot{display:flex;align-items:center;justify-content:space-between;margin-top:14px;gap:8px}' +
+    '.tour-dots{display:flex;gap:5px}.tour-dots i{width:7px;height:7px;border-radius:50%;background:var(--bstrong)}.tour-dots i.on{background:var(--indigo)}';
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+  var desk = window.matchMedia('(min-width: 861px)'), wide = window.matchMedia('(min-width: 1025px)');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function buzz(p) { if (navigator.vibrate) try { navigator.vibrate(p); } catch (e) {} }
+  function flash(el, ok) {
+    if (!el) return; el.classList.remove('fb-ok', 'fb-bad'); void el.offsetWidth; el.classList.add(ok ? 'fb-ok' : 'fb-bad');
+  }
+  function cur() { return PATTERNS.find(function (p) { return p.id === curPid; }); }
+  function solvedCount(p) { return p.probs.filter(function (pr) { return solved[pr.id]; }).length; }
+
+  /* ---------- Sidebar: clue search, counts, legend, rail ---------- */
+  var search = document.getElementById('pSearch');
+  search.placeholder = 'Search patterns or clues (e.g. subarray)';
+  search.setAttribute('aria-label', 'Search patterns by name or interview clue');
+  search.parentNode.classList.add('s-search');
+  var legend = document.createElement('div');
+  legend.className = 'slegend'; legend.setAttribute('aria-hidden', 'true');
+  legend.innerHTML = '<span><i class="dot"></i>Not started</span><span><i class="dot part"></i>In progress</span><span><i class="dot done"></i>Done</span>';
+  search.parentNode.parentNode.insertBefore(legend, search.parentNode.nextSibling);
+
+  function hayOf(p) { return [p.name, p.num, p.cat, p.core || '', p.analogy || ''].concat(p.clues || []).join(' • ').toLowerCase(); }
+  function markTerms(txt, terms) {
+    var out = esc(txt);
+    terms.forEach(function (t) { var re = new RegExp('(' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'); out = out.replace(re, '<mark>$1</mark>'); });
+    return out;
+  }
+  window.renderSidebar = function () {
+    var q = (search.value || '').trim().toLowerCase(), terms = q.split(/\s+/).filter(Boolean);
+    var cats = []; PATTERNS.forEach(function (p) { if (cats.indexOf(p.cat) < 0) cats.push(p.cat); });
+    var html = cats.map(function (c) {
+      var items = PATTERNS.filter(function (p) {
+        if (p.cat !== c) return false;
+        var hay = hayOf(p); return terms.every(function (t) { return hay.indexOf(t) > -1; });
+      });
+      if (!items.length) return '';
+      return '<div class="cat">' + esc(c) + '</div>' + items.map(function (p) {
+        var sc = solvedCount(p), n = p.probs.length, dot = sc === n ? 'done' : (sc > 0 ? 'part' : '');
+        var nameHit = terms.every(function (t) { return (p.name + ' ' + p.num).toLowerCase().indexOf(t) > -1; });
+        var hint = '';
+        if (terms.length && !nameHit) {
+          var clue = (p.clues || []).find(function (cl) { return terms.some(function (t) { return cl.toLowerCase().indexOf(t) > -1; }); });
+          if (clue) hint = '<small class="nhint">' + markTerms(clue, terms) + '</small>';
+        }
+        return '<button class="nbtn ' + (p.id === curPid ? 'active' : '') + '" onclick="loadPattern(\'' + p.id + '\')" title="' + esc(p.num + '. ' + p.name + ' · ' + sc + '/' + n + ' solved') + '"' +
+          (p.id === curPid ? ' aria-current="page"' : '') + '>' +
+          '<span class="nb-l"><span aria-hidden="true">' + p.icon + '</span><span class="nb-t"><span>' + p.num + '. ' + esc(p.name) + '</span>' + hint + '</span></span>' +
+          '<span class="nb-r"><span class="ncount" aria-label="' + sc + ' of ' + n + ' solved">' + sc + '/' + n + '</span><span class="dot ' + dot + '" aria-hidden="true"></span></span></button>';
+      }).join('');
+    }).join('');
+    document.getElementById('sList').innerHTML = html || '<p class="nempty">No pattern matches “' + esc(q) + '”. Try words like subarray, sorted, tree, k-th.</p>';
+  };
+
+  var brand = document.querySelector('.sidebar .brand');
+  var sideTog = document.createElement('button');
+  sideTog.type = 'button'; sideTog.className = 'side-tog'; sideTog.innerHTML = '<span aria-hidden="true">«</span>';
+  brand.insertBefore(sideTog, brand.querySelector('.menu-btn'));
+  function setMini(on) {
+    document.documentElement.classList.toggle('side-mini', on);
+    sideTog.setAttribute('aria-label', on ? 'Expand sidebar' : 'Collapse sidebar');
+    sideTog.title = (on ? 'Expand' : 'Collapse') + ' sidebar (S)';
+    sideTog.setAttribute('aria-pressed', on ? 'true' : 'false');
+    SafeStore.set('dp_sideMini', on);
+  }
+  function toggleRail() { if (wide.matches) setMini(!document.documentElement.classList.contains('side-mini')); else toggleSidebar(true); }
+  sideTog.onclick = toggleRail;
+  setMini(!!SafeStore.get('dp_sideMini', false));
+
+  /* ---------- Practice tab count ---------- */
+  var tabP = document.getElementById('tab-practice'), tcount = document.createElement('span');
+  tcount.className = 'tcount'; tabP.appendChild(tcount);
+  function syncTabCount() {
+    var p = cur(); if (!p) return;
+    var sc = solvedCount(p), n = p.probs.length;
+    tcount.textContent = sc + '/' + n; tcount.setAttribute('aria-label', sc + ' of ' + n + ' problems solved');
+  }
+
+  /* ---------- Celebrations & answer feedback ---------- */
+  function confetti() {
+    if (reduce.matches) return;
+    var box = document.createElement('div'), cols = ['#6366f1', '#10b981', '#f59e0b', '#f43f5e', '#06b6d4', '#a855f7'];
+    box.className = 'confetti'; box.setAttribute('aria-hidden', 'true');
+    for (var i = 0; i < 70; i++) {
+      var c = document.createElement('i');
+      c.style.left = Math.random() * 100 + 'vw'; c.style.background = cols[i % cols.length];
+      c.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px');
+      c.style.animationDuration = (1.4 + Math.random() * 1.2) + 's'; c.style.animationDelay = Math.random() * 0.3 + 's';
+      box.appendChild(c);
+    }
+    document.body.appendChild(box); setTimeout(function () { box.remove(); }, 3000);
+  }
+  var _ts = window.togSolved;
+  window.togSolved = function (id) {
+    var p = PATTERNS.find(function (x) { return x.probs.some(function (pr) { return pr.id === id; }); });
+    var wasAll = p && solvedCount(p) === p.probs.length, wasOn = !!solved[id];
+    var r = _ts.apply(this, arguments);
+    if (!wasOn && solved[id]) {
+      buzz(12);
+      var inp = document.querySelector('#pracList input[onchange*="\'' + id + '\'"]');
+      if (inp) inp.closest('.pc-solve').classList.add('just');
+      if (p && !wasAll && solvedCount(p) === p.probs.length) {
+        confetti(); buzz([30, 50, 30]);
+        setTimeout(function () { toast('🎉 ' + p.name + ' mastered! All ' + p.probs.length + ' problems solved.'); }, 50);
+      }
+    }
+    syncTabCount();
+    return r;
+  };
+  var _aq = window.ansQuiz, _nq = window.nextQuiz;
+  window.nextQuiz = function () {
+    var r = _nq.apply(this, arguments), fb = document.getElementById('qFb');
+    if (fb) { fb.setAttribute('role', 'status'); fb.setAttribute('aria-live', 'polite'); }
+    return r;
+  };
+  window.ansQuiz = function (idx) {
+    var before = qScore, r = _aq.apply(this, arguments), ok = qScore > before;
+    buzz(ok ? 15 : [30, 40, 30]); flash(document.getElementById('qFb'), ok);
+    var btns = document.querySelectorAll('#qO button'); if (idx >= 0 && btns[idx]) flash(btns[idx], ok);
+    return r;
+  };
+  var _ro = window.rateOa;
+  window.rateOa = function (i, ok, btn) { var host = btn && btn.parentElement, r = _ro.apply(this, arguments); buzz(ok ? 15 : 25); flash(host, !!ok); return r; };
+  var _ap = window.ansPred;
+  window.ansPred = function () { var r = _ap.apply(this, arguments), fb = document.getElementById('predFb'), ok = /^✓/.test(fb.textContent); buzz(ok ? 12 : [30, 40, 30]); flash(fb, ok); return r; };
+  var _ab = window.ansBug;
+  window.ansBug = function () { var r = _ab.apply(this, arguments), fb = document.getElementById('bugFb'), ok = /^🎉/.test(fb.textContent); buzz(ok ? 15 : [30, 40, 30]); flash(fb, ok); return r; };
+  var _pb = window.pickBug;
+  window.pickBug = function () { var r = _pb.apply(this, arguments), fb = document.getElementById('bugFb'); if (/^✕/.test(fb.textContent)) { buzz(25); flash(fb, false); } return r; };
+  var _cb = window.checkBlanks;
+  window.checkBlanks = function () { var r = _cb.apply(this, arguments), fb = document.getElementById('blanksFb'), ok = /All correct/.test(fb.textContent); buzz(ok ? 15 : 25); flash(fb, ok); return r; };
+
+  /* ---------- Accessibility: live regions ---------- */
+  [['stepExp', 'polite'], ['predFb', 'polite'], ['bugFb', 'polite'], ['blanksFb', 'polite']].forEach(function (a) {
+    var el = document.getElementById(a[0]); if (el) el.setAttribute('aria-live', a[1]);
+  });
+  var toastEl = document.getElementById('toast'); toastEl.setAttribute('role', 'status'); toastEl.setAttribute('aria-live', 'polite');
+
+  /* ---------- Click a live-code line to jump to its step ---------- */
+  var live = document.getElementById('liveCode');
+  live.title = 'Click a line to jump to the step that runs it';
+  live.addEventListener('click', function (e) {
+    var row = e.target.closest('.cline'); if (!row) return;
+    var ln = Array.prototype.indexOf.call(live.children, row), j = -1, k;
+    for (k = sIdx + 1; k < steps.length; k++) if (steps[k].ln === ln) { j = k; break; }
+    if (j < 0) for (k = 0; k <= sIdx; k++) if (steps[k].ln === ln) { j = k; break; }
+    if (j < 0) { toast('Line ' + (ln + 1) + ' is not a separate step here'); return; }
+    jumpStep(j);
+  });
+
+  /* ---------- Intuition + Code side by side (wide screens) ---------- */
+  var ws = document.querySelector('main.ws'), pI = document.getElementById('panel-intuition'), pC = document.getElementById('panel-code');
+  var duo = document.createElement('div'); duo.className = 'duo-wrap';
+  pI.parentNode.insertBefore(duo, pI); duo.appendChild(pI); duo.appendChild(pC);
+  var duoMq = window.matchMedia('(min-width: 1400px)');
+  function syncDuo() {
+    var on = duoMq.matches && (curTab === 'intuition' || curTab === 'code');
+    ws.classList.toggle('duo-on', on);
+    document.getElementById('tab-intuition').classList.toggle('co-active', on && curTab === 'code');
+    document.getElementById('tab-code').classList.toggle('co-active', on && curTab === 'intuition');
+  }
+  duoMq.addEventListener && duoMq.addEventListener('change', syncDuo);
+
+  /* ---------- Analytics dashboard ---------- */
+  var _ra = window.renderAnalytics;
+  window.renderAnalytics = function () {
+    var r = _ra.apply(this, arguments), tot = 0, dn = 0, right = 0, tries = 0, mastered = 0, days = 0, dayTot = 0;
+    PATTERNS.forEach(function (p) { var sc = solvedCount(p); tot += p.probs.length; dn += sc; if (sc === p.probs.length) mastered++; });
+    Object.keys(pStats).forEach(function (k) { right += pStats[k].r || 0; tries += pStats[k].t || 0; });
+    ROADMAP.forEach(function (w) { w.d.forEach(function (it) { dayTot++; if (compDays[it.n]) days++; }); });
+    var card = function (l, v, s) { return '<div class="an-stat"><small>' + l + '</small><b>' + v + '</b><span>' + s + '</span></div>'; };
+    var box = document.createElement('div'); box.className = 'an-stats';
+    box.innerHTML = card('Solved', dn + '/' + tot, Math.round(tot ? dn / tot * 100 : 0) + '% of all problems') +
+      card('Drill accuracy', tries ? Math.round(right / tries * 100) + '%' : '—', tries + ' answers logged') +
+      card('Revisions due', getDue().length, '1-3-7 queue') +
+      card('Mastered', mastered + '/' + PATTERNS.length, 'patterns fully solved') +
+      card('Roadmap', days + '/' + dayTot, 'days completed') +
+      card('Streak', document.getElementById('streakNum').textContent + 'd', 'keep it going 🔥');
+    var an = document.getElementById('anBody'); an.insertBefore(box, an.firstChild);
+    return r;
+  };
+
+  /* ---------- Browser tab title ---------- */
+  var pomoTxt = document.getElementById('pomoTxt');
+  function syncTitle() {
+    var p = cur(); if (!p) return;
+    var base = p.num + ' ' + p.name + ' · DSA Studio';
+    document.title = (typeof pomoRun !== 'undefined' && pomoRun ? '⏱ ' + pomoTxt.textContent + ' · ' : '') + base;
+  }
+  new MutationObserver(syncTitle).observe(pomoTxt, { childList: true, characterData: true, subtree: true });
+  var _tp = window.togglePomo; window.togglePomo = function () { var r = _tp.apply(this, arguments); syncTitle(); return r; };
+
+  /* ---------- Deep links: #pattern/variant/tab ---------- */
+  var TABS = ['visualizer', 'intuition', 'code', 'practice'], applying = false, pending = null;
+  function stateHash() { return '#' + curPid + '/' + (curVar + 1) + '/' + curTab; }
+  function parseHash() {
+    var parts = decodeURIComponent(location.hash.slice(1)).split('/'), p = PATTERNS.find(function (x) { return x.id === parts[0]; });
+    if (!p) return null;
+    var v = Math.max(0, (parseInt(parts[1], 10) || 1) - 1); if (v >= p.variants.length) v = 0;
+    return { p: p, v: v, tab: TABS.indexOf(parts[2]) > -1 ? parts[2] : null };
+  }
+  function applyHash() {
+    var h = parseHash(); if (!h) return false;
+    applying = true;
+    try {
+      if (h.p.id !== curPid) loadPattern(h.p.id);
+      if (h.v !== curVar) { document.getElementById('vSel').value = h.v; selectVariant(h.v); }
+      if (h.tab && h.tab !== curTab) switchTab(h.tab);
+    } finally { applying = false; }
+    return true;
+  }
+  function replaceHash() { try { history.replaceState(history.state, '', stateHash()); } catch (e) {} }
+  function pushHash() {
+    var h = stateHash(); if (location.hash === h) return;
+    if (history.state && history.state.dsaUI) { pending = h; setTimeout(function () { if (pending) { var x = pending; pending = null; try { history.pushState(null, '', x); } catch (e) {} } }, 400); }
+    else try { history.pushState(null, '', h); } catch (e) {}
+  }
+  window.addEventListener('popstate', function () {
+    if (pending) { var x = pending; pending = null; try { history.pushState(null, '', x); } catch (e) {} return; }
+    if (history.state && history.state.dsaUI) return;
+    var h = parseHash(); if (h && (h.p.id !== curPid || h.v !== curVar || (h.tab && h.tab !== curTab))) applyHash();
+  });
+  window.addEventListener('hashchange', function () { if (!pending) applyHash(); });
+
+  /* ---------- wrap navigation once for all of the above ---------- */
+  var _lp = window.loadPattern, _sv = window.selectVariant, _st = window.switchTab, _up = window.updateProg;
+  window.loadPattern = function () { var r = _lp.apply(this, arguments); syncTabCount(); syncTitle(); syncDuo(); if (!applying) pushHash(); return r; };
+  window.selectVariant = function () { var r = _sv.apply(this, arguments); if (!applying) replaceHash(); return r; };
+  window.switchTab = function () { var r = _st.apply(this, arguments); syncDuo(); if (!applying) replaceHash(); return r; };
+  window.updateProg = function () { var r = _up.apply(this, arguments); syncTabCount(); return r; };
+
+  /* ---------- Command palette (Ctrl+K) ---------- */
+  var cmd = document.createElement('div');
+  cmd.id = 'cmdModal'; cmd.className = 'mback';
+  cmd.innerHTML = '<div class="mbox" role="dialog" aria-modal="true" aria-label="Search everything">' +
+    '<input class="cmd-in" type="text" role="combobox" aria-expanded="true" aria-controls="cmdList" aria-autocomplete="list" ' +
+      'placeholder="Search patterns, problems, tools, roadmap days…" autocomplete="off" spellcheck="false" />' +
+    '<div id="cmdList" class="cmd-list" role="listbox" aria-label="Results"></div>' +
+    '<div class="cmd-foot"><span>↑ ↓ move</span><span>Enter open</span><span>Esc close</span></div></div>';
+  document.body.appendChild(cmd);
+  var cIn = cmd.querySelector('.cmd-in'), cList = cmd.querySelector('#cmdList'), cItems = [], cSel = 0;
+  cmd.addEventListener('click', function (e) { if (e.target === cmd) closeModal('cmdModal'); });
+
+  function actions() {
+    var a = [], tabNames = { visualizer: '🎬 Visualizer', intuition: '💡 Intuition & Example', code: '💻 Code, Blanks & Bug Hunt', practice: '✅ Practice & Notes' };
+    TABS.forEach(function (t, i) { a.push({ k: 'tab', ic: tabNames[t].split(' ')[0], t: tabNames[t].slice(3), s: 'Switch tab · key ' + (i + 1), run: function () { switchTab(t); } }); });
+    [['⚡', 'Quiz (30s)', 'Spot the pattern · Q', function () { openQuiz(); }],
+     ['🕵️', 'Blind OA', 'Timed mock test · O', function () { openOa(); }],
+     ['📊', 'Analytics & revision', 'Heatmap + 1-3-7 queue · A', function () { openAnalytics(); }],
+     ['📋', 'Cheat sheet', 'Clue → pattern table · C', function () { openModal('cheatModal'); }],
+     ['🗓️', 'Roadmap', 'Day-wise plan · D', function () { openRoadmap(); }],
+     ['💾', 'Backup / Restore', 'Export or import progress', function () { openModal('backupModal'); }],
+     ['🌗', 'Day / Night mode', 'Toggle theme · T', function () { toggleTheme(); }],
+     ['⏱', 'Pomodoro start / pause', '25-minute focus timer · P', function () { togglePomo(); }],
+     ['🔤', 'Python ↔ C++', 'Switch code language · L', function () { setLang(gLang === 'python' ? 'cpp' : 'python'); }],
+     ['📐', 'Collapse / expand sidebar', 'Key S', function () { toggleRail(); }],
+     ['⌨️', 'Keyboard shortcuts', 'Key ?', function () { openModal('keysModal'); }],
+     ['🧭', 'Take the tour', '3 quick tips', function () { startTour(); }]
+    ].forEach(function (x) { a.push({ k: 'tool', ic: x[0], t: x[1], s: x[2], run: x[3] }); });
+    if (installEvt) a.push({ k: 'tool', ic: '📲', t: 'Install app', s: 'Add to home screen / desktop', run: doInstall });
+    PATTERNS.slice().sort(function (x, y) { return Number(x.num) - Number(y.num); }).forEach(function (p) {
+      a.push({ k: 'pattern', ic: p.icon, t: p.num + ' ' + p.name, s: p.cat + ' · ' + (p.clues || []).join(' · '), hay: hayOf(p), run: function () { loadPattern(p.id); } });
+      p.probs.forEach(function (pr) { a.push({ k: 'problem', ic: solved[pr.id] ? '✅' : '🧩', t: pr.t, s: p.name + ' · ' + pr.d, run: function () { loadPattern(p.id); switchTab('practice'); } }); });
+    });
+    ROADMAP.forEach(function (w) { w.d.forEach(function (it) { a.push({ k: 'day', ic: compDays[it.n] ? '✅' : '🗓️', t: 'Day ' + it.n + ' · ' + it.g, s: w.w, run: function () { loadPattern(it.p); switchTab('visualizer'); } }); }); });
+    return a;
+  }
+  function renderCmd() {
+    var q = cIn.value.trim().toLowerCase(), terms = q.split(/\s+/).filter(Boolean), all = actions();
+    if (!terms.length) cItems = all.filter(function (x) { return x.k === 'tool' || x.k === 'tab'; });
+    else {
+      cItems = all.map(function (x) {
+        var title = x.t.toLowerCase(), hay = (x.hay || (x.t + ' ' + x.s)).toLowerCase();
+        if (!terms.every(function (t) { return hay.indexOf(t) > -1; })) return null;
+        var sc = title.indexOf(terms[0]) === 0 ? 0 : (terms.every(function (t) { return title.indexOf(t) > -1; }) ? 1 : 2);
+        sc += { tool: 0, tab: 0, pattern: 0.1, problem: 0.2, day: 0.3 }[x.k];
+        return { x: x, sc: sc };
+      }).filter(Boolean).sort(function (a, b) { return a.sc - b.sc; }).slice(0, 40).map(function (o) { return o.x; });
+    }
+    cSel = 0;
+    cList.innerHTML = cItems.length ? cItems.map(function (x, i) {
+      return '<div id="cmd-' + i + '" class="cmd-it" role="option" aria-selected="' + (i === 0) + '" data-i="' + i + '">' +
+        '<span class="cmd-ic" aria-hidden="true">' + x.ic + '</span><span class="cmd-tx"><b>' + esc(x.t) + '</b><span>' + esc(x.s) + '</span></span>' +
+        '<span class="cmd-kind">' + x.k + '</span></div>';
+    }).join('') : '<div class="cmd-empty">Nothing found for “' + esc(q) + '”</div>';
+    cIn.setAttribute('aria-activedescendant', cItems.length ? 'cmd-0' : '');
+  }
+  function selCmd(i) {
+    if (!cItems.length) return;
+    cSel = (i + cItems.length) % cItems.length;
+    cList.querySelectorAll('.cmd-it').forEach(function (el, k) { el.setAttribute('aria-selected', k === cSel ? 'true' : 'false'); });
+    var el = document.getElementById('cmd-' + cSel); if (el) el.scrollIntoView({ block: 'nearest' });
+    cIn.setAttribute('aria-activedescendant', 'cmd-' + cSel);
+  }
+  function runCmd(i) { var x = cItems[i]; if (!x) return; closeModal('cmdModal'); setTimeout(x.run, 30); }
+  cIn.addEventListener('input', renderCmd);
+  cIn.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown') { e.preventDefault(); selCmd(cSel + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); selCmd(cSel - 1); }
+    else if (e.key === 'Enter') { e.preventDefault(); runCmd(cSel); }
+  });
+  cList.addEventListener('click', function (e) { var it = e.target.closest('.cmd-it'); if (it) runCmd(Number(it.getAttribute('data-i'))); });
+  function openCmd() {
+    document.querySelectorAll('.mback.open').forEach(function (m) { if (m.id !== 'cmdModal') closeModal(m.id); });
+    cIn.value = ''; renderCmd(); openModal('cmdModal'); cIn.focus(); setTimeout(function () { if (document.activeElement !== cIn) cIn.focus(); }, 30);
+  }
+  document.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'k' || e.key === 'K')) {
+      e.preventDefault();
+      if (cmd.classList.contains('open')) closeModal('cmdModal'); else openCmd();
+      return;
+    }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var t = e.target; if (t && (['INPUT', 'TEXTAREA', 'SELECT'].indexOf(t.tagName) > -1 || t.isContentEditable)) return;
+    if (document.querySelector('.mback.open') || document.querySelector('.tour')) return;
+    if (e.key === 's' || e.key === 'S') toggleRail();
+  });
+
+  /* ---------- Extra tool entries (desktop menu + phone sheet) ---------- */
+  var installEvt = null;
+  function doInstall() { if (!installEvt) return; installEvt.prompt(); installEvt.userChoice.then(function () { installEvt = null; syncInstall(); }); }
+  var sheet = document.getElementById('toolsSheet'), panel = document.getElementById('tmPanel');
+  function mk(cls, html, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.innerHTML = html; b.onclick = fn; return b; }
+  var deskItems = [
+    mk('pill', '🔎 Search everything<kbd class="kb">Ctrl K</kbd>', function () { openCmd(); }),
+    mk('pill', '🧭 Take the tour', function () { startTour(); }),
+    mk('pill inst-hidden', '📲 Install app', doInstall)
+  ];
+  var phoneItems = [
+    mk('pill m-only', '🔎 Search all', function () { openCmd(); }),
+    mk('pill m-only', '🧭 Tour', function () { startTour(); }),
+    mk('pill m-only pill-e inst-hidden', '📲 Install app', doInstall)
+  ];
+  deskItems[0].setAttribute('aria-keyshortcuts', 'Control+K');
+  phoneItems.forEach(function (b) { sheet.insertBefore(b, sheet.querySelector('.streak')); });
+  function placeDesk() { if (desk.matches && panel) deskItems.forEach(function (b) { panel.appendChild(b); }); }
+  desk.addEventListener && desk.addEventListener('change', placeDesk);
+  placeDesk();
+  function syncInstall() { [deskItems[2], phoneItems[2]].forEach(function (b) { b.classList.toggle('inst-hidden', !installEvt); }); }
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; syncInstall(); });
+  window.addEventListener('appinstalled', function () { installEvt = null; syncInstall(); toast('📲 Installed! Open it from your home screen.'); });
+
+  /* keyboard help: list the new keys */
+  var keysBody = document.querySelector('#keysModal .mbody');
+  if (keysBody) {
+    keysBody.insertAdjacentHTML('beforeend', '<div class="keys-h">More</div><table class="keys-tbl">' +
+      '<tr><td><kbd>Ctrl</kbd><kbd>K</kbd></td><td>Search everything (patterns, problems, tools, days)</td></tr>' +
+      '<tr><td><kbd>S</kbd></td><td>Collapse / expand sidebar</td></tr>' +
+      '<tr><td>Click a code line</td><td>Jump to the step that runs it</td></tr></table>' +
+      '<div style="margin-top:14px;"><button class="btns" onclick="closeModal(\'keysModal\');startTour();">🧭 Take the tour again</button></div>');
+  }
+
+  /* ---------- First-run tour ---------- */
+  function tourSteps() {
+    return desk.matches ? [
+      { el: '#stage', t: '🎬 Step through the visual', d: 'Space plays or pauses, ← → move one step. Click any line of the live code to jump to it.' },
+      { el: '#tmBtn', t: '🧰 Study tools', d: 'Quiz, Blind OA, roadmap, Pomodoro and backup live here. Ctrl+K searches everything.' },
+      { el: '.tabs', t: '📑 Four tabs', d: 'Keys 1–4 switch tabs, [ and ] change pattern, and ? shows every shortcut.' }
+    ] : [
+      { el: '#stage', t: '👆 Swipe the visual', d: 'Swipe left or right on the visual to move steps. Swipe on the header to change pattern.' },
+      { el: '#toolsBtn', t: '⚙️ Study tools', d: 'Quiz, Blind OA, roadmap, analytics, Pomodoro and Day/Night live here.' },
+      { el: '.tabs', t: '📑 Four tabs', d: 'Visualize → Intuition → Code → Practice. Tick problems as Solved in Practice.' }
+    ];
+  }
+  var tourEl = null, tourI = 0, tourList = [], tourPrevFocus = null;
+  function placeTour() {
+    if (!tourEl) return;
+    var s = tourList[tourI], el = document.querySelector(s.el), spot = tourEl.querySelector('.tour-spot'), card = tourEl.querySelector('.tour-card');
+    if (!el) return;
+    var r = el.getBoundingClientRect(), pad = 6, vw = window.innerWidth, vh = window.innerHeight;
+    spot.style.left = (r.left - pad) + 'px'; spot.style.top = (r.top - pad) + 'px';
+    spot.style.width = (r.width + pad * 2) + 'px'; spot.style.height = (r.height + pad * 2) + 'px';
+    var ch = card.offsetHeight, cw = card.offsetWidth;
+    var top = r.bottom + 14 + ch < vh ? r.bottom + 14 : Math.max(12, r.top - 14 - ch);
+    var left = Math.min(Math.max(12, r.left + r.width / 2 - cw / 2), vw - cw - 12);
+    card.style.top = top + 'px'; card.style.left = left + 'px';
+  }
+  function showTour() {
+    var s = tourList[tourI];
+    tourEl.querySelector('h3').textContent = s.t;
+    tourEl.querySelector('p').textContent = s.d;
+    tourEl.querySelector('.tour-dots').innerHTML = tourList.map(function (_, i) { return '<i class="' + (i === tourI ? 'on' : '') + '"></i>'; }).join('');
+    var nx = tourEl.querySelector('.tour-next'); nx.textContent = tourI === tourList.length - 1 ? 'Got it ✓' : 'Next →';
+    var el = document.querySelector(s.el);
+    if (el && s.el !== '.tabs' && s.el.indexOf('Btn') < 0) el.scrollIntoView({ block: 'center' });
+    placeTour(); setTimeout(placeTour, 60); nx.focus();
+  }
+  function endTour() {
+    if (!tourEl) return;
+    tourEl.remove(); tourEl = null; SafeStore.set('dp_tour', 1);
+    window.removeEventListener('resize', placeTour); window.removeEventListener('scroll', placeTour, true);
+    if (tourPrevFocus && tourPrevFocus.focus) tourPrevFocus.focus();
+  }
+  window.startTour = function () {
+    if (tourEl) return;
+    document.querySelectorAll('.mback.open').forEach(function (m) { closeModal(m.id); });
+    if (typeof toggleTools === 'function' && document.body.classList.contains('tools-open')) toggleTools(false);
+    switchTab('visualizer');
+    tourList = tourSteps(); tourI = 0; tourPrevFocus = document.activeElement;
+    tourEl = document.createElement('div'); tourEl.className = 'tour';
+    tourEl.innerHTML = '<div class="tour-spot"></div><div class="tour-card" role="dialog" aria-modal="true" aria-labelledby="tourT" aria-describedby="tourD">' +
+      '<h3 id="tourT"></h3><p id="tourD"></p><div class="tour-foot"><div class="tour-dots" aria-hidden="true"></div>' +
+      '<div class="grp"><button type="button" class="btns tour-skip">Skip</button><button type="button" class="btnp tour-next"></button></div></div></div>';
+    document.body.appendChild(tourEl);
+    tourEl.querySelector('.tour-skip').onclick = endTour;
+    tourEl.querySelector('.tour-next').onclick = function () { if (tourI < tourList.length - 1) { tourI++; showTour(); } else endTour(); };
+    tourEl.addEventListener('keydown', function (e) {
+      if (e.key !== 'Tab') e.stopPropagation(); /* no app shortcuts while the tour is open */
+      if (e.key === 'Escape') endTour();
+      else if (e.key === 'Tab') { var b = tourEl.querySelectorAll('button'), f = b[0], l = b[b.length - 1];
+        if (e.shiftKey && document.activeElement === f) { e.preventDefault(); l.focus(); } else if (!e.shiftKey && document.activeElement === l) { e.preventDefault(); f.focus(); } }
+    });
+    window.addEventListener('resize', placeTour); window.addEventListener('scroll', placeTour, true);
+    showTour();
+  };
+
+  /* ---------- PWA: service worker (only over http/https) ---------- */
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+
+  /* ---------- boot ---------- */
+  renderSidebar(); syncTabCount(); syncTitle();
+  if (location.hash && parseHash()) applyHash();
+  syncDuo(); replaceHash();
+  if (!SafeStore.get('dp_tour', 0)) setTimeout(function () { if (!document.querySelector('.mback.open')) startTour(); }, 700);
+})();
+</script>
 
 </body>
 </html>
