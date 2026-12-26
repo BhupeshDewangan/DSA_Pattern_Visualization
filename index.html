@@ -7384,5 +7384,221 @@ function toggleTheme() {
 })();
 </script>
 
+<!-- ===== mobile3-ux: overflow fix, Netlify badge, visual-first phone layout ===== -->
+<style id="m3-css">
+/* 1. Nothing may push the page wider than the screen */
+.ws > *, .split > *, .code-col, .cpanel, .cbody, #panel-visualizer, #panel-code, .duo-wrap > * { min-width: 0; }
+.cline > span:last-child { min-width: 0; }
+.spd-chips, .mplay, .td-quick { display: none; }
+
+@media (max-width: 860px) {
+  .main { overflow-x: clip; }
+  /* long code lines wrap inside the panel (hanging under their own text) */
+  .cbody { overflow-x: hidden; }
+  .cline > span:last-child { white-space: pre-wrap !important; overflow-wrap: anywhere; }
+
+  /* 3. drawer: full height, list separated from the legend */
+  .sidebar { height: 100vh; height: 100dvh; }
+  .snav { border-top: 1px solid var(--border); padding-top: 8px; }
+
+  #panel-visualizer > .card:first-child { padding-bottom: 10px; }
+  #panel-visualizer > .card:first-child > .row:first-child { padding-bottom: 0 !important; margin-bottom: 0 !important; border-bottom: 0 !important; }
+
+  /* 4/6. input + options in a collapsible card, placed right below the visual */
+  .m-input { padding: 0 !important; overflow: hidden; }
+  .m-input > summary { list-style: none; display: flex; align-items: center; gap: 10px; padding: 12px 13px; min-height: 52px; cursor: pointer; }
+  .m-input > summary::-webkit-details-marker { display: none; }
+  .m-input > summary b { flex: none; font-size: 13.5px; }
+  .m-input > summary .mi-sum { flex: 1; min-width: 0; font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .m-input > summary .mi-car { flex: none; color: var(--muted); transition: transform .2s; }
+  .m-input[open] > summary .mi-car { transform: rotate(180deg); }
+  .m-input[open] > summary { border-bottom: 1px solid var(--border); }
+  .m-input > .mi-body { padding: 4px 13px 13px; }
+  .m-input .iobox { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .m-input .iobox code { overflow-wrap: anywhere; font-size: 12px; }
+  .m-input .iobox > div { padding: 9px 10px; }
+  #ciWrap > span { font-size: 11.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+
+  /* 7. speed as chips */
+  #spdSlider, #spdLbl { display: none; }
+  .spd-chips { display: flex; gap: 4px; flex: 1; }
+  .spd-chips button { flex: 1; min-height: 36px; border-radius: 8px; border: 1px solid var(--bstrong); background: transparent; color: var(--muted);
+    font-family: var(--mono); font-size: 12.5px; font-weight: 700; cursor: pointer; }
+  .spd-chips button.on { background: var(--indigo-s); border-color: var(--indigo); color: #c7d2fe; }
+  html[data-theme="light"] .spd-chips button.on { color: #4338ca; }
+
+  /* 7. floating mini player when the controls are scrolled away */
+  .mplay { position: fixed; left: 10px; right: 10px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 29;
+    display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 12px; border-radius: 14px;
+    background: var(--panel); border: 1px solid var(--bstrong); box-shadow: 0 10px 30px rgba(0,0,0,.45);
+    transform: translateY(16px); opacity: 0; pointer-events: none; transition: transform .2s ease, opacity .2s ease; }
+  .mplay.show { transform: none; opacity: 1; pointer-events: auto; }
+  .ws { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }  /* room so the last card can scroll above the mini player */
+  .mplay .mp-step { flex: 1; min-width: 0; font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mplay button { min-width: 48px; min-height: 42px; border-radius: 10px; border: 1px solid var(--bstrong); background: transparent; color: inherit; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .mplay button.mp-play { min-width: 64px; background: var(--indigo); border-color: var(--indigo); color: #fff; }
+  html[data-theme="light"] .mplay { box-shadow: 0 8px 24px rgba(15,23,42,.18); }
+
+  /* 5. compact Today card: one row, button centred, caret in line with the analogy caret */
+  .today { position: relative; }
+  .today-h { min-height: 52px; padding: 8px 12px; }
+  .today-h .td-car { width: 20px; text-align: center; flex: none; }
+  .td-quick { position: absolute; top: 50%; right: 40px; transform: translateY(-50%);
+    align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 10px; border: 0;
+    background: var(--indigo); color: #fff; font: inherit; font-size: 13px; font-weight: 800; line-height: 1; white-space: nowrap; cursor: pointer;
+    box-shadow: 0 4px 12px rgba(99,102,241,.35); }
+  .today.td-closed .td-quick { display: inline-flex; }
+  .today.td-closed .td-sum { padding-right: 104px; }
+
+  /* 10. analogy card: icon and toggle centred, 44px toggle in the same column as the Today caret */
+  .banner { align-items: center; padding-right: 12px; }
+  .banner > div:last-of-type { padding-right: 34px !important; }
+  .banner #aText { line-height: 1.5; }
+  .an-tog { top: 50% !important; right: 0 !important; transform: translateY(-50%); width: 44px !important; height: 44px !important; }
+}
+</style>
+<script>
+/* mobile3-ux */
+(function () {
+  'use strict';
+  var mq = window.matchMedia('(max-width: 860px)');
+  function $(s, r) { return (r || document).querySelector(s); }
+
+  /* ---------- 2. Hide the "Powered by Netlify" badge Netlify injects on deploy ---------- */
+  function isOurs(el) { return el.id === 'm3-css' || el.closest('.shell, .mback, .tour, .toast, .mobback, .mplay'); }
+  function hideBadge() {
+    var hits = [];
+    document.querySelectorAll('body > *').forEach(function (el) {
+      if (/^(SCRIPT|STYLE|LINK|NOSCRIPT)$/.test(el.tagName) || isOurs(el)) return;
+      var tag = el.tagName.toLowerCase();
+      var sig = tag + ' ' + el.id + ' ' + (typeof el.className === 'string' ? el.className : '') + ' ' + (el.getAttribute('src') || '') + ' ' + (el.textContent || '').slice(0, 300);
+      if (/netlify/i.test(sig) || tag === 'iframe' || tag.indexOf('-') > 0) {
+        var cs = getComputedStyle(el), fixedInside = cs.position === 'fixed' || el.querySelector('[style*="fixed"]');
+        if (/netlify/i.test(sig) || fixedInside) hits.push(el);
+      }
+    });
+    hits.forEach(function (el) { el.style.setProperty('display', 'none', 'important'); });
+  }
+  hideBadge();
+  new MutationObserver(function (ms) {
+    for (var i = 0; i < ms.length; i++) if (ms[i].addedNodes.length) { hideBadge(); break; }
+  }).observe(document.body, { childList: true });
+
+  /* ---------- 4/6. Visual first: input & options move into a collapsible card below the visual ---------- */
+  var panel = $('#panel-visualizer'), cardA = $('#panel-visualizer > .card'), split = $('#panel-visualizer > .split');
+  var vizCard = split.firstElementChild, ioBox = $('#ioBox');
+  var moveSet = [$('#ciWrap').parentElement, $('#ciErr'), ioBox, $('#opsBar').parentElement];
+  var IKEY = 'dp_mInputOpen';
+  var mIn = document.createElement('details');
+  mIn.className = 'card m-input';
+  mIn.innerHTML = '<summary><b>✏️ Input &amp; options</b><span class="mi-sum"></span><span class="mi-car" aria-hidden="true">▾</span></summary><div class="mi-body"></div>';
+  var miBody = mIn.querySelector('.mi-body'), miSum = mIn.querySelector('.mi-sum');
+  mIn.open = SafeStore.get(IKEY, false) === true;
+  mIn.addEventListener('toggle', function () { SafeStore.set(IKEY, mIn.open); });
+  function syncSum() { var c = $('.io-in code', ioBox); miSum.textContent = c ? c.textContent.trim() : ''; }
+  new MutationObserver(syncSum).observe(ioBox, { childList: true, subtree: true, characterData: true });
+  syncSum();
+  function layout() {
+    if (mq.matches) {
+      if (mIn.parentNode) return;
+      moveSet.forEach(function (el) { miBody.appendChild(el); });
+      split.insertBefore(mIn, vizCard.nextSibling);
+    } else {
+      if (!mIn.parentNode) return;
+      moveSet.forEach(function (el) { cardA.appendChild(el); });
+      mIn.remove();
+    }
+  }
+  layout();
+
+  /* ---------- 7. speed chips ---------- */
+  var spd = $('#spdSlider'), spdBox = document.createElement('div');
+  spdBox.className = 'spd-chips'; spdBox.setAttribute('role', 'group'); spdBox.setAttribute('aria-label', 'Playback speed');
+  spdBox.innerHTML = ['0.5', '1', '1.5', '2', '2.5'].map(function (v) { return '<button type="button" data-s="' + v + '">' + v + 'x</button>'; }).join('');
+  spd.parentElement.insertBefore(spdBox, spd);
+  function syncSpd() { spdBox.querySelectorAll('button').forEach(function (b) { var a = Number(b.dataset.s) === Number(spd.value); b.classList.toggle('on', a); b.setAttribute('aria-pressed', a ? 'true' : 'false'); }); }
+  spdBox.addEventListener('click', function (e) { var b = e.target.closest('button[data-s]'); if (!b) return; spd.value = b.dataset.s; setSpeed(b.dataset.s); });
+  var _ss = window.setSpeed;
+  window.setSpeed = function () { var r = _ss.apply(this, arguments); syncSpd(); return r; };
+  syncSpd();
+
+  /* ---------- 7. mini player ---------- */
+  var ctrls = $('#stepSlider').parentElement, playBtn = $('#playBtn'), stepTag = $('#stepTag'), expEl = $('#stepExp');
+  var mp = document.createElement('div');
+  mp.className = 'mplay'; mp.setAttribute('role', 'toolbar'); mp.setAttribute('aria-label', 'Step controls');
+  mp.innerHTML = '<span class="mp-step"></span><button type="button" class="mp-back" aria-label="Previous step">←</button>' +
+    '<button type="button" class="mp-play"></button><button type="button" class="mp-next" aria-label="Next step">→</button>';
+  document.body.appendChild(mp);
+  var mpStep = mp.querySelector('.mp-step'), mpPlay = mp.querySelector('.mp-play');
+  mp.querySelector('.mp-back').onclick = function () { stepBack(); };
+  mp.querySelector('.mp-next').onclick = function () { stepNext(); };
+  mpPlay.onclick = function () { togglePlay(); };
+  function syncMp() {
+    var playing = /pause/i.test(playBtn.textContent);
+    mpPlay.textContent = playing ? '⏸' : '▶';
+    mpPlay.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+    mpStep.textContent = (stepTag.textContent || '').trim();
+    mpStep.title = (expEl.textContent || '').trim();
+  }
+  new MutationObserver(syncMp).observe(playBtn, { childList: true, characterData: true, subtree: true });
+  new MutationObserver(syncMp).observe(stepTag, { childList: true, characterData: true, subtree: true });
+  syncMp();
+  var ticking = false;
+  function placeMp() {
+    ticking = false;
+    var show = false;
+    if (mq.matches && !panel.classList.contains('hidden') && panel.offsetParent && !document.body.classList.contains('m-sheet')) {
+      var top = ($('header.topbar') || { offsetHeight: 57 }).offsetHeight;
+      var cr = ctrls.getBoundingClientRect(), pr = panel.getBoundingClientRect();
+      show = cr.bottom < top + 4 && pr.bottom > 160;
+    }
+    mp.classList.toggle('show', show);
+    mp.setAttribute('aria-hidden', show ? 'false' : 'true');
+    mp.querySelectorAll('button').forEach(function (b) { b.tabIndex = show ? 0 : -1; });
+  }
+  function queue() { if (!ticking) { ticking = true; requestAnimationFrame(placeMp); } }
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', queue);
+  var _st = window.switchTab;
+  window.switchTab = function () { var r = _st.apply(this, arguments); queue(); return r; };
+  placeMp();
+
+  /* ---------- 5. Today card: collapsed on phones once, with a quick start button ---------- */
+  var today = $('.today');
+  if (today) {
+    var head = $('.today-h', today), body = $('.today-b', today);
+    var quick = document.createElement('button');
+    quick.type = 'button'; quick.className = 'td-quick';
+    today.insertBefore(quick, body);
+    quick.onclick = function () { var s = $('.td-start', body); if (s) s.click(); };
+    function syncQuick() {
+      var s = $('.td-start', body), t = s ? s.textContent.trim() : '';
+      quick.textContent = /revision/i.test(t) ? '🔁 Revise' : (t.replace(/^▶\s*Start\s*/i, '▶ ') || '▶ Start');
+      quick.setAttribute('aria-label', t || 'Start');
+      today.classList.toggle('td-closed', body.hidden);
+      var d = $('.td-day b', body), sum = $('.td-sum', today);
+      if (sum && d && body.hidden) sum.title = d.textContent;
+    }
+    new MutationObserver(syncQuick).observe(body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+    if (mq.matches && SafeStore.get('dp_todayM', false) !== true) {
+      SafeStore.set('dp_todayM', true);
+      if (!body.hidden) head.click();
+    }
+    syncQuick();
+  }
+
+  /* 3. opening the drawer brings the current pattern into view */
+  var _ts = window.toggleSidebar;
+  window.toggleSidebar = function (open) {
+    var r = _ts.apply(this, arguments);
+    if (open) setTimeout(function () { var a = $('#sList .nbtn.active'); if (a) a.scrollIntoView({ block: 'center' }); }, 30);
+    return r;
+  };
+
+  if (mq.addEventListener) mq.addEventListener('change', function () { layout(); queue(); });
+  else if (mq.addListener) mq.addListener(function () { layout(); queue(); });
+})();
+</script>
+
 </body>
 </html>
